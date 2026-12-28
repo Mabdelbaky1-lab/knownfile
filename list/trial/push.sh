@@ -7,6 +7,11 @@ mkdir -p "$R"; cd "$R"
 [ "$(git branch --show-current)" = trial-files ]
 find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 mkdir -p src .github/workflows; cp "$L"/src/*.rs src/; mkdir -p core; cp -r "$L/../core/src" "$L/../core/Cargo.toml" core/; sed 's#"../core"#"core"#' "$L/Cargo.toml" > Cargo.toml; cp "$L/copy.sh" "$L"/trial/{auth.py,lookup.py,look.py,list.sh,want.tsv} .; cp -r "$L/data" data; cp "$L/trial/trial.yml" .github/workflows/
+case "$1" in *daily*) # the real daily workflow, with the folders as they are in the project
+  rm -rf ./* ; mkdir -p list; cp -r "$L"/{src,data,Cargo.toml,Cargo.lock,copy.sh} list/; cp -r "$L/../core" core; rm -rf core/target core/dist core/tests core/examples
+  [ -s "$L/../lab/log.tsv" ] && cp "$L/../lab/log.tsv" list/data/log.tsv
+  python3 -I "$L/trial/daily.py" "$L/../.github/workflows/list.yml" .github/workflows/trial.yml;;
+esac
 [ -f "$L/trial/extra.sh" ] && cp "$L/trial/extra.sh" .
 LC_ALL=C sed -i '' -e 's/knownfile/trial/g; s/KNOWNFILE/TRIAL/g; s/KnownFile/Trial/g' $(grep -rlI -i knownfile --exclude-dir=.git .)
 ! grep -rIi knownfile --exclude-dir=.git .
