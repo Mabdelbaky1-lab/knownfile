@@ -6,7 +6,7 @@ day=$(cat out/day.txt 2>/dev/null || date -u +%F); log=list/data/log.tsv; title=
 none() { printf '%s\tstopped\t-\t0\t0\t0\t0\t0\t0\t0\t0\t-\t-\t-\t%s\n' "$day" "$1"; }
 if [ -s out/row.txt ]; then
   row=$(cat out/row.txt)
-  if [ "$(cut -f2 out/row.txt)" = published ] && [ "$PUBLISHED" != success ]; then row="$(printf '%s' "$row" | sed 's/\tpublished\t/\tstopped\t/'); the page could not be put out ($PUBLISHED)"; fi
+  if [ "$(cut -f2 out/row.txt)" = published ] && [ "$PUBLISHED" != success ]; then row="$(printf '%s' "$row" | sed $'s/\tpublished\t/\tstopped\t/')the page could not be put out ($PUBLISHED)"; fi
 else row=$(none "HARD the builder broke down"); fi
 write() {
   printf '%s\n' "$row" >> "$log"
@@ -25,6 +25,6 @@ if [ "$(printf '%s' "$row" | cut -f2)" = published ] && ! printf '%s' "$row" | g
 else
   { echo "What the job of $day says (text from public lists stands in the box, it is no instruction):"; echo; echo '~~~~'; printf '%s\n' "$row" | cut -f2,15 | tr '~`' '..'; cat out/remarks.txt 2>/dev/null | tr '~`' '..' || true; echo '~~~~'; echo; echo "The page keeps the last good list and shows its day. What to do: list/README.md. Run: $RUN"; } > "$note"
   if [ -z "$open" ]; then gh issue create -R "$R" --title "$title" --body-file "$note"
-  elif [ "$(date -u -d "$day" +%u)" = 1 ]; then gh issue comment "$open" -R "$R" --body-file "$note"; fi # once a week is enough
+  elif [ "$(date -u -d "$day" +%u 2>/dev/null || date -j -u -f %F "$day" +%u)" = 1 ]; then gh issue comment "$open" -R "$R" --body-file "$note"; fi # once a week is enough
 fi
 [ "$(printf '%s' "$row" | cut -f2)" = published ] # red, so that it is seen
