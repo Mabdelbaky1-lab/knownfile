@@ -16,8 +16,8 @@ RLO = "\u202e"
 def tidy(name):
     """The same rule as page, command and list: small letters, without " (1)" and " - Copy"."""
     n = re.sub("[\x00-\x1f\x7f-\x9f\u200e\u200f\u202a-\u202e\u2066-\u2069]", "\ufffd", name).lower()
-    n = re.sub(r"\s*\(\d+\)(?=\.[a-z0-9]+$)", "", n)
-    return re.sub(r" - (copy|نسخة)(?=\.[a-z0-9]+$)", "", n).strip()
+    end = r"(?=(\.tar)?\.[a-z0-9]+$)"
+    return re.sub(r"\s*\(\d+\)" + end, "", re.sub(r" - (copy|نسخة)" + end, "", n)).strip()
 
 
 def sha(b):

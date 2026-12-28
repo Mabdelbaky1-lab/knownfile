@@ -2,8 +2,9 @@
 use crate::git::Error;
 use crate::sha::{hex, sha, unhex, Sha};
 use crate::sources::Source;
-use crate::text::{clean, day_number, day_text, host, tidy};
+use crate::text::{clean, day_number, day_text, host};
 use crate::timeline::State;
+use knownfile_core::name::tidy;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::Path;
 

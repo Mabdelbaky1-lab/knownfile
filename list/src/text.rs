@@ -1,4 +1,4 @@
-//! Small helpers for text that other people wrote: clean it, take addresses apart, tidy file names, count days.
+//! Small helpers for text that other people wrote: clean it, take addresses apart, count days.
 
 /// Signs that nobody sees or that turn the reading direction. They never get into the list.
 fn hidden(c: char) -> bool {
@@ -28,37 +28,6 @@ pub fn clean(s: &str, max: usize) -> String {
         }
     }
     o
-}
-
-/// The rule for "same file name" of page, command and list: small letters, without " (1)" and " - Copy".
-/// samples/names.tsv holds examples; core/ must give the same.
-pub fn tidy(name: &str) -> String {
-    let shown: String = name.chars().map(|c| if matches!(c, '\0'..='\x1f' | '\x7f'..='\u{9f}' | '\u{200e}' | '\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}') { '\u{fffd}' } else { c }).collect();
-    let mut n = shown.to_lowercase();
-    if let Some(dot) = n.rfind('.') {
-        let end = &n[dot + 1..];
-        if !end.is_empty() && end.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit()) {
-            let end = n[dot..].to_string();
-            let mut stem = n[..dot].to_string();
-            if stem.ends_with(')') {
-                if let Some(o) = stem.rfind('(') {
-                    let d = &stem[o + 1..stem.len() - 1];
-                    if !d.is_empty() && d.bytes().all(|b| b.is_ascii_digit()) {
-                        stem.truncate(o);
-                        stem.truncate(stem.trim_end().len());
-                    }
-                }
-            }
-            for c in [" - copy", " - نسخة"] {
-                if let Some(s) = stem.strip_suffix(c) {
-                    stem = s.to_string();
-                    break;
-                }
-            }
-            n = stem + &end;
-        }
-    }
-    n.trim().to_string()
 }
 
 /// The computer that an address really leads to: "https://good.com@bad.com/x" leads to bad.com.
@@ -155,7 +124,7 @@ pub fn day_number(s: &str) -> Option<i64> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::sha::{hex, sha};
+    use knownfile_core::name::{key, tidy};
 
     #[test]
     fn names_of_the_samples() {
@@ -166,7 +135,7 @@ mod tests {
             let name = crate::json::read(c[0]).unwrap();
             let want = crate::json::read(c[1]).unwrap();
             assert_eq!(tidy(name.text()), want.text());
-            assert_eq!(hex(&sha(tidy(name.text()).as_bytes()))[..16], *c[2]);
+            assert_eq!(key(name.text()), c[2]);
             n += 1;
         }
         assert!(n >= 38);

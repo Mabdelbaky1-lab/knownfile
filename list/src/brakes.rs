@@ -5,6 +5,7 @@ use crate::git::Error;
 use crate::join::{self, Line};
 use crate::sha::{hex, unhex};
 use crate::text::{day_number, day_text};
+use knownfile_core as core;
 use std::collections::HashMap;
 use std::path::Path;
 use std::process::{Command, Stdio};
@@ -94,6 +95,19 @@ pub fn check(dir: &Path, twin: Option<&Path>, log: &str, fixed: &str, reports: &
         a.hard.push(format!("form: an entry of tomorrow: {}", l.text()));
     }
 
+    // and once more with the reader that page and command use
+    for p in 0..4096 {
+        let p = format!("{p:03x}");
+        let (t, n) = (std::fs::read_to_string(dir.join("p").join(format!("{p}.txt")))?, std::fs::read_to_string(dir.join("n").join(format!("{p}.txt")))?);
+        if let Some(e) = core::list::read_piece(&t, &p).err().or(core::list::read_names(&n, &format!("n/{p}")).err()) {
+            a.hard.push(format!("form: the page could not read {p}: {e}"));
+            break;
+        }
+    }
+    if let Err(e) = core::list::read_visitors(&std::fs::read_to_string(dir.join("visitor.tsv"))?) {
+        a.hard.push(format!("form: the page could not read visitor.tsv: {e}"));
+    }
+
     // 2. the same input must give the same bytes
     if let Some(t) = twin {
         match join::read(t) {
@@ -181,7 +195,7 @@ pub fn check(dir: &Path, twin: Option<&Path>, log: &str, fixed: &str, reports: &
         let mut d: Vec<i64> = rows[at + 1..].iter().rev().take_while(|r| r.result == "stopped" && !r.rest.contains("HARD") && near(r)).map(|r| r.day).filter(|d| *d < day).collect();
         d.dedup();
         if d.len() + 1 >= DAYS_TO_OPEN {
-            a.row.rest += &format!("; let through on day {}: {}", d.len() + 1, a.soft.join("; "));
+            a.row.rest += &format!("{}let through on day {}: {}", if a.row.rest.ends_with('\t') { "" } else { "; " }, d.len() + 1, a.soft.join("; "));
             a.soft.clear();
         }
     }
