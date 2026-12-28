@@ -130,7 +130,7 @@ fn around(f: &File, lines: &[&str], list_day: &str, today: &str) -> J {
     let text = piece(which, list_day, &lines.iter().map(String::as_str).collect::<Vec<_>>());
     let path = format!("p/{which}.txt");
     decide(f, today, &|p| match p {
-        "now.json" => Some(r#"{"form":1,"day":"2026-12-28","earliest":"2020-01-01","name_signs":3}"#.into()),
+        "now.json" => Some(format!(r#"{{"form":1,"day":"{list_day}","earliest":"2020-01-01","name_signs":3}}"#)),
         p if p == path => Some(text.clone()),
         p if p.starts_with("n/") => Some(piece(p.trim_end_matches(".txt"), list_day, &[])),
         _ => None,
@@ -138,11 +138,15 @@ fn around(f: &File, lines: &[&str], list_day: &str, today: &str) -> J {
     .0
 }
 
-const CURRENT: &str = "{}\t\t2026-01-01\t\twinget\tA.B\t1.0\tx64\ta.org\tProgram\tMaker\tb-1.0.exe\t";
+fn doubts(a: &J) -> String {
+    a.get("doubts").list().iter().map(J::str).collect::<Vec<_>>().join(" ")
+}
+
+const CURRENT: &str = "{}\t\t2026-01-01\t\twinget\tA.B\t1.0\tx64\ta.org\tProgram\t\tb-1.0.exe\t";
 const YOUNG: &str = "{}\t\t2026-12-27\t\tscoop-Main\tb\t1.0\t\ta.org\tb\t\tb-1.0.exe\t";
 const OLD: &str = "{}\told\t2025-01-01\t\tcask\tb\t0.9\t\ta.org\tOther\t\tb-0.9.dmg\t";
-const REPLACED: &str = "{}\treplaced\t2026-11-02\t2026-11-20\twinget\tA.B\t1.0\tx64\ta.org\tProgram\tMaker\tb-1.0.exe\t";
-const WITHDRAWN: &str = "{}\twithdrawn\t2026-11-22\t2026-11-26\twinget\tC.D\t1.0\tx64\ta.org\tProgram\tMaker\tb-1.0.exe\thttps://a.org/1";
+const REPLACED: &str = "{}\treplaced\t2026-11-02\t2026-11-20\twinget\tA.B\t1.0\tx64\ta.org\tProgram\t\tb-1.0.exe\t";
+const WITHDRAWN: &str = "{}\twithdrawn\t2026-11-22\t2026-11-26\twinget\tC.D\t1.0\tx64\ta.org\tProgram\t\tb-1.0.exe\thttps://a.org/1";
 
 #[test]
 fn several_lines_for_one_fingerprint() {
@@ -179,6 +183,15 @@ fn seven_days() {
                                                                       // A clock that runs years ahead does not make a new file look old, one that stands still changes nothing.
     assert_eq!(at("2026-12-27", DAY, "2031-01-01").get("key").str(), "fresh");
     assert_eq!(at("2026-12-01", DAY, "2009-01-01").get("key").str(), "known");
+    // Two weeks later nobody can say whether the file is still on the list. The year is the case of a project that nobody looks after any more.
+    for (today, tone, exit) in [("2027-01-11", "blue", 0), ("2027-01-12", "gold", 4), ("2027-12-28", "gold", 4)] {
+        let a = at("2026-12-01", DAY, today);
+        assert_eq!((a.get("key").str(), a.get("tone").str(), a.get("exit").num()), ("known", tone, Some(exit)), "{today}");
+        assert_eq!(doubts(&a), if exit == 0 { "" } else { "aged" });
+        let a = around(&f, &[OLD], DAY, today);
+        assert_eq!((a.get("key").str(), a.get("exit").num()), ("old", Some(exit)), "{today}");
+        assert_eq!(around(&f, &[WITHDRAWN], DAY, today).get("key").str(), "withdrawn");
+    }
     // The list has stood still for ten days: say so, and do not send people back to a day that is over.
     let a = at("2026-12-17", "2026-12-18", DAY);
     assert_eq!((a.get("key").str(), a.get("stale").yes(), a.get("later").str()), ("fresh", true, "2026-12-29"));
@@ -221,17 +234,139 @@ fn a_leftover_piece_is_fetched_again_once() {
         let times = std::cell::Cell::new(0);
         let (a, asked) = decide(&f, DAY, &|p| match p {
             "now.json" => Some(r#"{"form":1,"earliest":"2026-12-28"}"#.into()),
-            _ if p.starts_with("p/") => {
+            _ if p == format!("p/{which}.txt") => {
                 times.set(times.get() + 1);
                 Some(piece(&which, if times.get() == 1 { "2026-12-20" } else { second }, &[&CURRENT.replace("{}", &f.hash[3..32])]))
             }
             _ => None,
         });
-        assert_eq!((a.get("key").str(), asked.len()), (key, 3));
+        assert_eq!((a.get("key").str(), asked.len()), (key, 4), "the day and the piece, both twice");
     }
     // a later form of the list is not guessed at
     let a = decide(&f, DAY, &|p| if p == "now.json" { Some(r#"{"form":2}"#.into()) } else { real(p) }).0;
     assert_eq!(a.get("key").str(), "listfail");
+}
+
+/// A report came in, and some store on the way still holds the piece from before it.
+#[test]
+fn a_piece_from_before_the_report() {
+    let f = file("b-1.0.exe", b"MZ\0 one");
+    let which = f.hash[..3].to_owned();
+    let now = r#"{"form":1,"day":"2026-12-28","earliest":"2026-12-26","edition":"0000000b"}"#;
+    let old = |day: &str| piece(&which, day, &[&CURRENT.replace("{}", &f.hash[3..32])]);
+    let new = piece(&which, DAY, &[&WITHDRAWN.replace("{}", &f.hash[3..32])]).replacen(" 1\n", " 1 0000000b\n", 1);
+    let same_day = old(DAY).replacen(" 1\n", " 1 0000000a\n", 1);
+    for first in [old("2026-12-26"), old("2026-12-27"), same_day.clone(), old(DAY)] {
+        // the second question goes past the store
+        let times = std::cell::Cell::new(0);
+        let look = |second: &str| {
+            times.set(0);
+            decide(&f, DAY, &|p| match p {
+                "now.json" => Some(now.into()),
+                _ if p.starts_with("p/") => {
+                    times.set(times.get() + 1);
+                    Some(if times.get() == 1 { first.clone() } else { second.to_owned() })
+                }
+                _ => None,
+            })
+            .0
+        };
+        assert_eq!(look(&new).get("key").str(), "withdrawn");
+        let a = look(&first);
+        assert_eq!((a.get("key").str(), a.get("tone").str(), a.get("exit").num()), ("known", "gold", Some(4)), "still the old one: never blue");
+        assert_eq!(doubts(&a), "behind");
+    }
+    // now.json did not come: nobody knows whether the piece is the newest
+    let a = decide(&f, DAY, &|p| p.starts_with("p/").then(|| old(DAY))).0;
+    assert_eq!((a.get("key").str(), a.get("exit").num(), doubts(&a).as_str()), ("known", Some(4), "behind"));
+    // now.json is the older of the two: that is fine
+    let a = decide(&f, DAY, &|p| Some(if p == "now.json" { now.replace("-28", "-27") } else { old(DAY) })).0;
+    assert_eq!((a.get("key").str(), a.get("exit").num()), ("known", Some(0)));
+}
+
+/// The program is real and on the list, the name is the lie.
+#[test]
+fn a_disguise_that_a_list_knows() {
+    let kinds: [(&str, &[u8]); 7] = [
+        ("invoice-2026.pdf.exe", b"MZ\0 one"),
+        ("photo\u{202e}gnp.exe", b"MZ\0 one"),
+        ("contract.pdf", b"MZ\0 one"),
+        ("\u{62f}\u{639}\u{648}\u{629}.pdf.apk", b"PK\x03\x04 one"),
+        ("photo.jpg.iso", b"one"),
+        ("invoice.docm.exe", b"MZ\0 one"),
+        ("bill.pdf.settingcontent-ms", b"one"),
+    ];
+    for (name, content) in kinds {
+        let f = file(name, content);
+        for line in [CURRENT, YOUNG, OLD, REPLACED] {
+            let a = around(&f, &[line], DAY, DAY);
+            assert_eq!((a.get("key").str(), a.get("tone").str(), a.get("exit").num()), ("disguised", "red", Some(5)), "{name}");
+            assert!(["Program", "b", "Other"].contains(&a.get("entry").get("name").str()));
+        }
+        let a = around(&f, &[CURRENT, WITHDRAWN], DAY, DAY);
+        assert_eq!(a.get("key").str(), "withdrawn", "the report comes first");
+        assert!(around(&f, &[], DAY, DAY).get("entry").is_null());
+    }
+}
+
+/// Marks that the daily job sets.
+#[test]
+fn entries_with_a_mark() {
+    let f = file("b-1.0.exe", b"MZ\0 one");
+    let marked = |line: &str, mark: &str| line.replace("\tProgram\t\t", &format!("\tProgram\t{mark}\t")).replace("\tOther\t\t", &format!("\tOther\t{mark}\t"));
+    let look = |lines: &[&str]| {
+        let a = around(&f, lines, DAY, DAY);
+        (a.get("key").str().to_owned(), a.get("tone").str().to_owned(), a.get("exit").num(), doubts(&a))
+    };
+    let is = |key: &str, tone: &str, exit, doubts: &str| (key.to_owned(), tone.to_owned(), Some(exit), doubts.to_owned());
+    let (stranger, said) = (marked(CURRENT, "maker"), marked(OLD, "said"));
+    assert_eq!(look(&[&stranger]), is("known", "gold", 4, "maker"));
+    assert_eq!(look(&[&stranger, &CURRENT.replace("A.B", "C.D")]), is("known", "blue", 0, ""), "the older publisher has the same file");
+    assert_eq!(look(&[&said]), is("old", "gold", 4, "said"));
+    assert_eq!(look(&[OLD]), is("old", "steel", 0, ""));
+    assert_eq!(look(&[&marked(REPLACED, "said")]), is("replaced", "gold", 4, "said"));
+    assert_eq!(look(&[&marked(WITHDRAWN, "said")]).0, "withdrawn");
+}
+
+#[test]
+fn a_script_that_a_list_knows_by_name() {
+    for (name, content, listed, key, why) in [
+        ("Tool3-24.5.0-arm64.sh", &b"#!/bin/sh\nother"[..], true, "nameclue", ""),
+        ("Tool3-24.5.0-arm64.sh", b"#!/bin/sh\nother", false, "script", "script"),
+        ("install.sh", b"#!/bin/sh\nother", true, "script", "script"),
+        ("x.msc", b"<?xml", true, "script", "starter"),
+        ("x.docm", b"PK\x03\x04", true, "script", "macros"),
+    ] {
+        let (f, there) = (file(name, content), "abc".to_owned() + &"1".repeat(29));
+        let k = name::key(name);
+        let look = |names: bool| {
+            decide(&f, DAY, &|p| match p {
+                "now.json" => Some(r#"{"form":1}"#.into()),
+                "p/abc.txt" => Some(piece("abc", DAY, &[&CURRENT.replace("{}", &there[3..])])),
+                p if p.starts_with("n/") => names.then(|| piece(&format!("n/{}", &k[..3]), DAY, &if listed { vec![format!("{k}\t{there}")] } else { vec![] }.iter().map(String::as_str).collect::<Vec<_>>())),
+                p => Some(piece(&p[2..5], DAY, &[])),
+            })
+            .0
+        };
+        let a = look(true);
+        assert_eq!((a.get("key").str(), a.get("why").str()), (key, why), "{name}");
+        assert_eq!(look(false).get("key").str(), "script", "without the names it stays a script");
+    }
+}
+
+#[test]
+fn files_for_phones() {
+    for (name, phone) in [("game-1.2.apk", true), ("game.XAPK", true), ("game.ipa", true), ("game.exe", false), ("game.zip", false)] {
+        let a = around(&file(name, b"PK\x03\x04 x"), &[], DAY, DAY);
+        assert_eq!((a.get("key").str(), a.get("phone").yes()), ("unknown", phone), "{name}");
+    }
+}
+
+#[test]
+fn two_copies_prove_nothing() {
+    let h = "a".repeat(64);
+    let a = one(&[("do", "compare"), ("a", &h), ("b", &h)]);
+    assert_eq!((a.get("key").str(), a.get("tone").str(), a.get("exit").num()), ("same", "grey", Some(3)));
 }
 
 #[test]
@@ -244,6 +379,12 @@ fn loaders_with_a_version_in_the_name() {
         ("Firefox Setup 162.0.2.msi", "unknown"),
         ("My Firefox Setup 1.0.exe", "unknown"),
         ("firefox setup.exe", "unknown"),
+        // the star stands for a version, not for any words
+        ("Firefox Setup 163.0b4.exe", "visitor"),
+        ("Firefox Setup 140.7.0esr.exe", "visitor"),
+        ("Firefox Setup 999 (free).exe", "unknown"),
+        ("Firefox Setup crack.exe", "unknown"),
+        ("Firefox Setup .exe", "unknown"),
         ("xx.exe", "unknown"),
     ] {
         let f = file(name, b"MZ\0\0 made anew");
@@ -275,8 +416,8 @@ fn what_name_and_first_bytes_say() {
         ("photo\u{202e}exe.png", b"\x89PNG", Other),
         ("prices.csv", b"MZN;100;200", Other),
         ("prices.csv", mz, Disguised("inside")),
-        ("run.bat", b"@echo off", Script),
-        ("install", b"#!/bin/sh\n", Script),
+        ("run.bat", b"@echo off", Script("script")),
+        ("install", b"#!/bin/sh\n", Script("script")),
         ("tool-installer.run", b"#!/bin/sh\n", Program),
         ("tool", b"\xcf\xfa\xed\xfe", Program),
         ("tool", b"\xca\xfe\xba\xbe\0\0\0\x02", Program),
@@ -288,6 +429,44 @@ fn what_name_and_first_bytes_say() {
         ("", b"", Other),
         ("exe", b"", Other),
         ("برنامج.exe", b"x", Program),
+        // a phone program that is dressed as an invitation, and everything else that installs or holds a program
+        ("دعوة زفاف.pdf.apk", b"PK\x03\x04", Disguised("endings")),
+        ("photo.jpg.apk", b"PK\x03\x04", Disguised("endings")),
+        ("photo.jpg.xapk", b"PK\x03\x04", Disguised("endings")),
+        ("invoice.pdf.jar", b"PK\x03\x04", Disguised("endings")),
+        ("invoice.pdf.iso", b"", Disguised("endings")),
+        ("invoice.pdf.img", b"", Disguised("endings")),
+        ("invoice.pdf.vhdx", b"", Disguised("endings")),
+        ("invoice.pdf.dmg", b"", Disguised("endings")),
+        ("invoice.pdf.pkg", b"xar!", Disguised("endings")),
+        ("invoice.pdf.msix", b"PK\x03\x04", Disguised("endings")),
+        ("invoice.pdf.appx", b"PK\x03\x04", Disguised("endings")),
+        ("invoice.pdf.py", b"", Disguised("endings")),
+        ("invoice.pdf.command", b"", Disguised("endings")),
+        ("invoice.pdf.reg", b"", Disguised("endings")),
+        ("invoice.pdf.msc", b"<?xm", Disguised("endings")),
+        ("invoice.pdf.settingcontent-ms", b"", Disguised("endings")),
+        ("invoice.docm.exe", mz, Disguised("endings")),
+        ("invoice.zip.exe", mz, Disguised("endings")),
+        ("invoice.htm.exe", mz, Disguised("endings")),
+        ("tool-1.2.apk", b"PK\x03\x04", Program),
+        ("PortableGit-2.56.7z.exe", mz, Program),
+        ("template.html.js", b"", Script("script")),
+        ("build.zip.py", b"", Script("script")),
+        ("report.pdf.url", b"", Script("starter")), // browsers name a link after its paper
+        ("report.pdf.zip", b"PK\x03\x04", Program),
+        ("report.msc", b"<?xm", Script("starter")),
+        ("help.chm", b"ITSF", Script("starter")),
+        ("setup.application", b"<?xm", Script("starter")),
+        ("x.appref-ms", b"", Script("starter")),
+        ("x.settingcontent-ms", b"", Script("starter")),
+        ("x.jnlp", b"", Script("starter")),
+        ("x.workflow", b"", Script("starter")),
+        ("x.mobileconfig", b"<?xm", Script("starter")),
+        ("x.docm", b"PK\x03\x04", Script("macros")),
+        ("x.xlsm", b"PK\x03\x04", Script("macros")),
+        ("addin.xll", mz, Program),
+        ("x.air", b"PK\x03\x04", Program),
     ] {
         assert_eq!(name::kind(n, head), kind, "{n}");
     }
@@ -361,8 +540,9 @@ fn typed_fingerprints() {
     }
     // typed: a miss is a miss, no name is asked for
     let q = format!(
-        r#"{{"do":"decide","name":"","hash":"9b6{}","typed":true,"today":"{DAY}","got":{{"now.json":null,"p/9b6.txt":{}}}}}"#,
+        r#"{{"do":"decide","name":"","hash":"9b6{}","typed":true,"today":"{DAY}","got":{{"now.json":{},"p/9b6.txt":{}}}}}"#,
         "0".repeat(61),
+        J::Str(real("now.json").unwrap()).write(),
         J::Str(real("p/9b6.txt").unwrap()).write()
     );
     let a = json::read(&knownfile_core::ask(&q)).unwrap();
@@ -489,6 +669,7 @@ fn lines_are_written_as_they_are_read() {
     assert!(bad(&|e| e.name = "a\tb".into()));
     assert!(bad(&|e| e.name = "a\nb".into()));
     assert!(bad(&|e| e.hash.make_ascii_uppercase()));
+    assert!(bad(&|e| e.mark = "Some Maker".into()));
     assert!(bad(&|e| e.src.clear()));
 }
 

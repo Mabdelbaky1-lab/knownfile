@@ -142,12 +142,31 @@ fn program(e: &str) -> bool {
         e,
         "exe msi msix msixbundle appx appxbundle msu msp cab com scr pif cpl dmg pkg mpkg xip ipa apk xapk apkm apks aab deb \
          rpm appimage flatpak snap run zip 7z rar gz tgz xz txz bz2 tbz tbz2 zst tar lzma iso img vhd vhdx jar xpi crx vsix \
-         nupkg",
+         nupkg air war xll",
     )
 }
 
 fn script(e: &str) -> bool {
     one_of(e, "bat cmd ps1 psm1 vbs vbe js jse wsf wsh hta sh bash zsh command reg lnk py pyw scpt applescript")
+}
+
+/// No program itself, but opening it starts one, changes settings or leads somewhere.
+fn starter(e: &str) -> bool {
+    one_of(
+        e,
+        "msc chm application appref-ms settingcontent-ms library-ms search-ms jnlp url website scf wsc sct ps1xml inf diagcab gadget \
+         workflow scptd tool terminal webloc inetloc fileloc mobileconfig desktop",
+    )
+}
+
+/// Papers of Office that can hold a program.
+fn macros(e: &str) -> bool {
+    one_of(e, "docm dotm xlsm xltm xlam xlsb pptm potm ppsm ppam")
+}
+
+/// Files for phones. No list of ours holds any.
+pub fn for_phones(name: &str) -> bool {
+    one_of(ending(&tidy(name)), "apk xapk apkm apks aab ipa")
 }
 
 /// Papers, pictures, sound and films.
@@ -159,9 +178,20 @@ fn paper(e: &str) -> bool {
     )
 }
 
-/// What stands behind the ending of a paper in a name with two endings.
+/// What stands behind the ending of a paper in a name with two endings. None of 28,119 file names of the list is caught by this
+/// (tried on 28 December 2026). Links (.url, .webloc) are left out: browsers name them after the paper that they lead to.
 fn second_face(e: &str) -> bool {
-    one_of(e, "exe scr com pif msi bat cmd ps1 vbs vbe js jse wsf wsh lnk hta cpl")
+    one_of(
+        e,
+        "exe scr com pif msi bat cmd ps1 vbs vbe js jse wsf wsh lnk hta cpl py command reg \
+         apk xapk apkm apks aab jar iso img vhd vhdx dmg pkg msix msixbundle appx appxbundle \
+         msc chm application appref-ms settingcontent-ms library-ms search-ms jnlp scf wsc sct",
+    )
+}
+
+/// The first ending in such a name. Pages and archives count too, but not before .js and .py: people who write programs have such files.
+fn first_face(e: &str, second: &str) -> bool {
+    paper(e) || macros(e) || (one_of(e, "htm html zip") && !matches!(second, "js" | "py"))
 }
 
 /// The first bytes of a program for Windows, Linux or the Mac.
@@ -191,7 +221,8 @@ fn packed(head: &[u8]) -> bool {
 pub enum Kind {
     /// A program that looks like something else, and what gave it away.
     Disguised(&'static str),
-    Script,
+    /// `script`, `starter` or `macros`
+    Script(&'static str),
     Other,
     Program,
 }
@@ -200,12 +231,14 @@ pub enum Kind {
 pub fn kind(name: &str, head: &[u8]) -> Kind {
     let n = tidy(name);
     let (e, inside) = (ending(&n), program_inside(head, name));
+    // Some endings of Windows have a line in them: .settingcontent-ms
+    let whole = cut::last(&n, b'.').map_or("", |x| x.1);
     if name.chars().any(turning) && (inside || program(e) || script(e)) {
         return Kind::Disguised("turned");
     }
-    if second_face(e) {
-        let front = cut::trim_end(to(&n, n.len() - e.len()), filler);
-        if paper(ending(front)) {
+    if second_face(whole) {
+        let front = cut::trim_end(to(&n, n.len() - whole.len()), filler);
+        if first_face(ending(front), whole) {
             return Kind::Disguised("endings");
         }
     }
@@ -213,10 +246,16 @@ pub fn kind(name: &str, head: &[u8]) -> Kind {
         return Kind::Disguised("inside");
     }
     if script(e) || (head.starts_with(b"#!") && !program(e)) {
-        return Kind::Script;
+        return Kind::Script("script");
     }
     if inside || program(e) || (e.is_empty() && packed(head)) {
         return Kind::Program;
+    }
+    if starter(whole) {
+        return Kind::Script("starter");
+    }
+    if macros(e) {
+        return Kind::Script("macros");
     }
     Kind::Other
 }

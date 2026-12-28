@@ -11,6 +11,12 @@ const PER_PAGE: usize = 20;
 /// Below one of these a project is "young or little known".
 const FEW_STARS: i64 = 20;
 const YOUNG_DAYS: i64 = 90;
+/// The visitor alone has named the project, and a name with one other letter is quickly made. So blue only from here on.
+const WELL_KNOWN_STARS: i64 = 1000;
+const WELL_KNOWN_DAYS: i64 = 365;
+/// A version of the last days that few people have fetched: nobody may have noticed yet that something is wrong with it.
+const NEW_DAYS: i64 = 7;
+const FEW_DOWNLOADS: i64 = 100;
 
 /// `owner/project` from what a person typed or pasted: the address of any page of the project, or just the two names.
 pub fn repo_of(text: &str) -> Option<String> {
@@ -147,20 +153,27 @@ fn search(q: &J, typed: &str, file: &str, hash: &str, today: i64) -> Result<J, J
     }
 
     let young = p.stars < FEW_STARS || p.age < YOUNG_DAYS;
+    let renamed = !p.repo.eq_ignore_ascii_case(typed);
     let mut g = Fields::default();
     g.texts(&[("repo", &p.repo), ("created", &p.created), ("parent", &p.parent)])
         .nums(&[("stars", p.stars), ("files", files), ("compared", files - nodigest), ("nodigest", nodigest), ("versions", versions)])
         .yes("fork", about.get("fork").yes())
         .yes("young", young)
-        .yes("renamed", !p.repo.eq_ignore_ascii_case(typed));
+        .yes("renamed", renamed)
+        .texts(&[("typed", typed)]);
     let mut next = J::Null;
     let mut a = if let Some((release, asset)) = hit {
         let published = release.get("published_at").text().unwrap_or(release.get("created_at").str());
+        let downloads = asset.get("download_count").num().unwrap_or(0);
+        let new = downloads < FEW_DOWNLOADS && day::read(published).is_none_or(|d| today - d < NEW_DAYS);
         g.texts(&[("hash", hash), ("tag", release.get("tag_name").str()), ("published", published), ("file", asset.get("name").str())])
-            .nums(&[("downloads", asset.get("download_count").num().unwrap_or(0))]);
-        // A young or little known project is a reason to look closer, even when the file is its own.
-        if young {
+            .nums(&[("downloads", downloads)])
+            .yes("new", new);
+        // The file is the project's own. Whether it is the right project is another question.
+        if young || new {
             dressed("project", ("gold", 4, 4))
+        } else if p.stars < WELL_KNOWN_STARS || p.age < WELL_KNOWN_DAYS || renamed {
+            dressed("project", ("steel", 8, 4))
         } else {
             answer("project")
         }

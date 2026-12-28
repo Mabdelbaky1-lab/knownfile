@@ -241,7 +241,7 @@ fn odd_names() {
         let head = heads[dice.below(heads.len())];
         let kind = name::kind(&n, head);
         if name::program_inside(head, &n) {
-            assert!(matches!(kind, name::Kind::Program | name::Kind::Disguised(_) | name::Kind::Script), "{n:?}");
+            assert!(matches!(kind, name::Kind::Program | name::Kind::Disguised(_) | name::Kind::Script(_)), "{n:?}");
         }
         name::numbered(&n);
         name::unfinished(&n);
@@ -409,19 +409,30 @@ fn github_answers() {
         let a = quick(n, &[release("v1.7", &[("x.exe", &other)])]);
         assert_eq!(a.get("g").get("source").yes(), source, "{n}");
     }
-    // young or little known
-    for (stars, created, young) in
-        [(19, "2010-01-01", true), (20, "2010-01-01", false), (9000, "2026-10-01", true), (9000, "2026-09-29", false)]
-    {
-        let a = look(
-            "t",
-            HASH,
-            answer(200, &project(stars, created), &[]),
-            vec![answer(200, &format!("[{}]", release("v1", &[("t", &good)])), &[])],
-        );
+    // Young or little known, a version that nobody has tried yet, a name that leads elsewhere. Blue is only for projects that many know.
+    let v = release("v1", &[("t", &good)]);
+    let since = |day: &str, downloads: i64| {
+        v.replace("2026-12-01T", &format!("{day}T")).replace("\"download_count\":7", &format!("\"download_count\":{downloads}"))
+    };
+    for (stars, created, version, young, new, tone) in [
+        (19, "2010-01-01", &v, true, false, "gold"),
+        (20, "2010-01-01", &v, false, false, "steel"),
+        (9000, "2026-10-01", &v, true, false, "gold"),
+        (9000, "2026-09-29", &v, false, false, "steel"),
+        (9000, "2025-12-29", &v, false, false, "steel"), // 364 days
+        (9000, "2025-12-28", &v, false, false, "blue"),
+        (999, "2010-01-01", &v, false, false, "steel"),
+        (1000, "2010-01-01", &v, false, false, "blue"),
+        (20, "2026-09-29", &since("2026-12-27", 3), false, true, "gold"),
+        (9000, "2010-01-01", &since("2026-12-22", 99), false, true, "gold"),
+        (9000, "2010-01-01", &since("2026-12-22", 100), false, false, "blue"),
+        (9000, "2010-01-01", &since("2026-12-21", 3), false, false, "blue"),
+    ] {
+        let a = look("t", HASH, answer(200, &project(stars, created), &[]), vec![answer(200, &format!("[{version}]"), &[])]);
         assert_eq!(
-            (a.get("g").get("young").yes(), a.get("tone").str(), a.get("exit").num()),
-            (young, if young { "gold" } else { "blue" }, Some(if young { 4 } else { 0 }))
+            (a.get("g").get("young").yes(), a.get("g").get("new").yes(), a.get("tone").str(), a.get("exit").num()),
+            (young, new, tone, Some(if tone == "blue" { 0 } else { 4 })),
+            "{stars} {created} {version}"
         );
     }
     // more pages
@@ -483,6 +494,8 @@ fn github_gives_something_else() {
     let moved = p.replace("Maker/Tool", "New/Home");
     let a = look("t", HASH, ok(&moved), vec![ok(&good)]);
     assert_eq!((a.get("g").get("repo").str(), a.get("g").get("renamed").yes()), ("New/Home", true));
+    let a = look("t", HASH, ok(&moved.replace(":50,", ":5000,")), vec![ok(&good)]);
+    assert_eq!((a.get("g").get("typed").str(), a.get("tone").str(), a.get("exit").num()), ("maker/tool", "steel", Some(4)));
 
     let mut dice = Dice(7);
     for _ in 0..20_000 {

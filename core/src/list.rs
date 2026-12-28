@@ -10,6 +10,11 @@ use alloc::{borrow::ToOwned, string::String, vec::Vec};
 pub const PIECE_SIGNS: usize = 3;
 pub const KEPT_SIGNS: usize = 32;
 
+/// Marks in field 11. An older entry of another publisher has the same program name.
+pub const OTHER_MAKER: &str = "maker";
+/// The change that took it off speaks of a harmful program, and no person has read it yet.
+pub const SAID_BAD: &str = "said";
+
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Entry {
     /// The first 32 signs of the fingerprint.
@@ -25,7 +30,8 @@ pub struct Entry {
     pub arch: String,
     pub host: String,
     pub name: String,
-    pub maker: String,
+    /// Empty, `maker` or `said`. See `OTHER_MAKER` and `SAID_BAD`.
+    pub mark: String,
     pub file: String,
     /// Address of a public report, only for `withdrawn`.
     pub link: String,
@@ -39,7 +45,7 @@ fn address(s: &str) -> bool {
 
 /// Checks the 13 fields of one line of a piece.
 fn check(f: &[&str; 13]) -> Result<(), &'static str> {
-    let [rest, state, came, state_day, src, id, _, _, _, name, _, _, link] = *f;
+    let [rest, state, came, state_day, src, id, _, _, _, name, mark, _, link] = *f;
     let state_dated = matches!(state, "replaced" | "withdrawn");
     let dated = |d: &str, needed: bool| if d.is_empty() { !needed } else { day::exact(d) };
     if !is_hex(rest, KEPT_SIGNS - PIECE_SIGNS) {
@@ -52,6 +58,8 @@ fn check(f: &[&str; 13]) -> Result<(), &'static str> {
         Err("list")
     } else if id.is_empty() && name.is_empty() {
         Err("name")
+    } else if !matches!(mark, "" | OTHER_MAKER | SAID_BAD) {
+        Err("mark")
     } else if (state == "withdrawn" || !link.is_empty()) && !address(link) {
         // "Do not open" may only stand where a public report exists. The page makes a link of it, so nothing but https.
         Err("report")
@@ -77,7 +85,7 @@ impl Entry {
             &self.arch,
             &self.host,
             &self.name,
-            &self.maker,
+            &self.mark,
             &self.file,
             &self.link,
         ];
@@ -114,6 +122,9 @@ impl<'a> Line<'a> {
             self.f[9]
         }
     }
+    pub fn mark(&self) -> &'a str {
+        self.f[10]
+    }
     pub fn file(&self) -> &'a str {
         self.f[11]
     }
@@ -123,8 +134,8 @@ impl<'a> Line<'a> {
     }
 
     pub fn entry(&self) -> Entry {
-        let [rest, state, day, state_day, src, id, ver, arch, host, name, maker, file, link] = self.f.map(str::to_owned);
-        Entry { hash: cat(&[self.which, &rest]), state, day, state_day, src, id, ver, arch, host, name, maker, file, link }
+        let [rest, state, day, state_day, src, id, ver, arch, host, name, mark, file, link] = self.f.map(str::to_owned);
+        Entry { hash: cat(&[self.which, &rest]), state, day, state_day, src, id, ver, arch, host, name, mark, file, link }
     }
 
     /// Where anybody can read this entry. Empty if there is no such page.
@@ -170,9 +181,10 @@ fn encode(part: &str) -> Option<String> {
     (!matches!(part, "" | "." | "..")).then_some(s)
 }
 
-/// First line `#knownfile 1 <which> <day> <lines>`, then exactly that many lines, each with a line feed at its end.
-/// Gives the day and the first `width` fields of all lines, one after the other. Further fields are left alone, so that the form can grow.
-fn body<'a>(text: &'a str, which: &str, width: usize) -> Result<(&'a str, Vec<&'a str>), &'static str> {
+/// First line `#knownfile 1 <which> <day> <lines> <edition>`, then exactly that many lines, each with a line feed at its end.
+/// The edition tells two lists of one day apart; `now.json` names it too. A list may do without.
+/// Gives day, edition and the first `width` fields of all lines, one after the other. Further fields are left alone, so that the form can grow.
+fn body<'a>(text: &'a str, which: &str, width: usize) -> Result<([&'a str; 2], Vec<&'a str>), &'static str> {
     if text.chars().any(|c| c.is_control() && !matches!(c, '\t' | '\n')) {
         return Err("control sign");
     }
@@ -186,7 +198,8 @@ fn body<'a>(text: &'a str, which: &str, width: usize) -> Result<(&'a str, Vec<&'
     }
     let day = head.next().filter(|d| day::exact(d)).ok_or("day")?;
     let mut count = head.next().and_then(crate::json::read).and_then(|n| n.num()).ok_or("first line")?;
-    if head.next().is_some() {
+    let edition = head.next().unwrap_or("");
+    if head.next().is_some() || !(edition.is_empty() || is_hex(edition, 8)) {
         return Err("first line");
     }
     let mut all = Vec::new();
@@ -200,11 +213,12 @@ fn body<'a>(text: &'a str, which: &str, width: usize) -> Result<(&'a str, Vec<&'
     if count != 0 {
         return Err("number of lines");
     }
-    Ok((day, all))
+    Ok(([day, edition], all))
 }
 
 pub struct Piece<'a> {
     pub day: &'a str,
+    pub edition: &'a str,
     lines: Vec<Line<'a>>,
 }
 
@@ -213,7 +227,7 @@ pub fn read_piece<'a>(text: &'a str, which: &'a str) -> Result<Piece<'a>, &'stat
     if !is_hex(which, PIECE_SIGNS) {
         return Err("name of the piece");
     }
-    let (day, all) = body(text, which, 13)?;
+    let ([day, edition], all) = body(text, which, 13)?;
     let mut lines = Vec::new();
     let mut last = "";
     for f in all.as_chunks::<13>().0 {
@@ -224,7 +238,7 @@ pub fn read_piece<'a>(text: &'a str, which: &'a str) -> Result<Piece<'a>, &'stat
         last = f[0];
         lines.push(Line { which, f: *f });
     }
-    Ok(Piece { day, lines })
+    Ok(Piece { day, edition, lines })
 }
 
 impl<'a> Piece<'a> {
@@ -252,6 +266,7 @@ impl<'a> Piece<'a> {
 
 pub struct Names<'a> {
     pub day: &'a str,
+    pub edition: &'a str,
     /// Key and fingerprint in turn.
     lines: Vec<&'a str>,
 }
@@ -259,7 +274,7 @@ pub struct Names<'a> {
 /// Reads `n/<signs>.txt`; `which` is `n/4af`.
 pub fn read_names<'a>(text: &'a str, which: &str) -> Result<Names<'a>, &'static str> {
     let signs = which.strip_prefix("n/").filter(|s| (1..=8).contains(&s.len()) && is_hex(s, s.len())).ok_or("name of the piece")?;
-    let (day, lines) = body(text, which, 2)?;
+    let ([day, edition], lines) = body(text, which, 2)?;
     let mut last = "";
     for [key, hash] in lines.as_chunks::<2>().0 {
         if !is_hex(key, 16) || !key.starts_with(signs) || !is_hex(hash, KEPT_SIGNS) {
@@ -270,7 +285,7 @@ pub fn read_names<'a>(text: &'a str, which: &str) -> Result<Names<'a>, &'static 
         }
         last = key;
     }
-    Ok(Names { day, lines })
+    Ok(Names { day, edition, lines })
 }
 
 impl<'a> Names<'a> {
