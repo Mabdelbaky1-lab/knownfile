@@ -23,7 +23,7 @@ for (const p of pages) for (const m of read(p).matchAll(/\]\(([^)\s]+)\)|(?:src|
 // English and Arabic tell the same: as many chapters, rows and commands, the same addresses, the same numbers.
 const [en, ar] = ['README.md', 'README.ar.md'].map(read), count = (s, r) => (s.match(r) || []).length;
 for (const [what, r] of [['chapters', /^## /gm], ['rows of tables', /^\|/gm], ['blocks of code', /^```/gm], ['pictures', /<img /g], ['numbered lines', /^\d+\. /gm], ['points', /^- /gm]]) if (count(en, r) !== count(ar.replace(/<!--[^]*?-->/, ''), r)) say(`README: ${count(en, r)} ${what} in English, ${count(ar.replace(/<!--[^]*?-->/, ''), r)} in Arabic`);
-const web = s => [...new Set((s.match(/https:\/\/[^)\s"]+/g) || []).map(a => a.replace('#lang=ar', '').replace('-ar.yml', '.yml')))].sort().join('\n');
+const web = s => [...new Set((s.match(/https:\/\/[^)\s"]+/g) || []).map(a => a.replace('?lang=ar', '').replace('-ar.yml', '.yml')))].sort().join('\n');
 if (web(en) !== web(ar)) say('README: the two languages have other addresses');
 for (const n of ['69 ', '85', '21 ', '30', '4,096', '32', '64']) if (!en.includes(n.trim()) || !ar.includes(n.trim())) say('README: the number ' + n + ' stands only in one language');
 for (const [p, line] of [['README.md', 'AI tools helped in the process.'], ['README.ar.md', 'ساعدت أدوات الذكاء الاصطناعي في العمل.']]) if (count(read(p), new RegExp(line, 'g')) !== 1) say(p + ': the line about AI tools');

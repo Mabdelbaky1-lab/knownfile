@@ -1,12 +1,13 @@
 // The words. Both languages have the same keys and the same {fields}, and nothing promises more than we can prove.
-// node tests/words.mjs            looks at words.js and at every page for people (.md, .html)
+// node tests/words.mjs            looks at words.js, at the page's own words in page/words-page.js, and at every page for people (.md, .html)
 // node tests/words.mjs OTHER.js   looks at another word file, for trying out the test itself
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const { W, NAME } = new Function(readFileSync(process.argv[2] || join(root, 'words.js'), 'utf8') + '\nreturn { W, NAME }')();
+const own = join(root, 'page/words-page.js'), source = readFileSync(process.argv[2] || join(root, 'words.js'), 'utf8') + (!process.argv[2] && existsSync(own) ? '\n' + readFileSync(own, 'utf8') : '');
+const { W } = new Function(source + '\nreturn { W }')();
 let bad = 0;
 const say = s => { bad++; console.log('BAD', s) };
 const flat = (o, at = '', out = {}) => { for (const [k, v] of Object.entries(o)) typeof v === 'string' ? out[at + k] = v : flat(v, at + k + '.', out); return out };
