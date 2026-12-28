@@ -1,6 +1,6 @@
 # Samples: the form of the list, and 30 files to test with
 
-- `real/p/`: five real pieces of the list. 7-Zip 26.06 is in `9b6`, PDFCreator Free 6.3.1 in `533` (taken off) and `842` (the file that took its place), HubDev in `107`.
+- `real/p/`: real lines from five pieces of the list, shortened (a whole piece has about 300 lines and 50 KB). 7-Zip 26.06 is in `9b6`, PDFCreator Free 6.3.1 in `533` (taken off) and `842` (the file that took its place), HubDev in `107`.
 - `list/v1/`: a small made-up list. It knows some of the made-up files. One piece is missing, one is cut off, one belongs to another place: on purpose.
 - `files/`: 30 made-up files, none is a program. `expected.tsv` says under which name each one is to be tested (two names are not allowed on Windows, so the files have numbers) and which answer it must give **on 28 December 2026**.
 - `part/`: two loaders that differ only in their signature part, as makers do it for each visitor. The list knows the fingerprint without that part, in a line with the list `own-part`.
