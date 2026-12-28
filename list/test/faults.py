@@ -22,7 +22,7 @@ FAULTS = [  # file, what stands there, what comes instead, what it would mean
     ("own.rs", "want == is ||", "true ||", "any signer is good"),
     ("own.rs", "u.add(&b[..k]);", "", "the fingerprint without the signature part is wrong"),
     ("brakes.rs", "if a.row.n[i] < last.n[i] * SHARE {", "if false {", "a list that has lost a part goes out"),
-    ("brakes.rs", '&& !r.rest.contains("HARD") ', "", "(no test: days with a hard brake would count)"),
+    ("brakes.rs", '&& !r.rest.contains("HARD") ', "", "days with a hard brake would count"),
     ("brakes.rs", "if now.get(\"whole\").text() != whole {", "if false {", "one changed sign is not noticed"),
     ("brakes.rs", "if k > PACKED {", "if false {", "a piece may grow without end"),
     ("main.rs", "if whole != want {", "if false {", "a false last list is used"),

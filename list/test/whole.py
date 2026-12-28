@@ -284,6 +284,8 @@ try:
             open(less, "a").write(row)
         say(c == (3 if k < 2 else 0), "%s: %s" % (day, row.split("\t")[1] + ", " + row.strip().split("\t")[-1][:120]))
 
+    say(check(B, log=data("log4.tsv", "".join(open(less).readlines()[:-1]).replace("soft less", "HARD form")))[0] == 3, "days on which a hard brake held do not count")
+
     print("a list that does not answer")
     src3 = T + "/copies3"
     shutil.copytree(src, src3)
