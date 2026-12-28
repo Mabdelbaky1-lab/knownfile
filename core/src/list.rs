@@ -37,38 +37,27 @@ fn address(s: &str) -> bool {
         && s.bytes().all(|c| (0x21..0x7f).contains(&c) && !matches!(c, b'"' | b'\'' | b'<' | b'>' | b'\\' | b'`'))
 }
 
-/// Checks one line of a piece and gives its first 13 fields. Further fields are left alone, so that the form can grow.
-fn fields(line: &str) -> Result<[&str; 13], &'static str> {
-    let mut f = [""; 13];
-    let mut parts = cut::tabs(line);
-    for place in &mut f {
-        *place = parts.next().ok_or("too few fields")?;
-    }
-    let [rest, state, came, state_day, src, id, _, _, _, name, _, _, link] = f;
-    if !is_hex(rest, KEPT_SIGNS - PIECE_SIGNS) {
-        return Err("fingerprint");
-    }
-    if line.chars().any(|c| c.is_control() && c != '\t') {
-        return Err("control sign");
-    }
-    if !matches!(state, "" | "old" | "replaced" | "withdrawn") {
-        return Err("state");
-    }
+/// Checks the 13 fields of one line of a piece.
+fn check(f: &[&str; 13]) -> Result<(), &'static str> {
+    let [rest, state, came, state_day, src, id, _, _, _, name, _, _, link] = *f;
+    let state_dated = matches!(state, "replaced" | "withdrawn");
     let dated = |d: &str, needed: bool| if d.is_empty() { !needed } else { day::exact(d) };
-    if !dated(came, !state.is_empty()) || !dated(state_day, matches!(state, "replaced" | "withdrawn")) {
-        return Err("day");
+    if !is_hex(rest, KEPT_SIGNS - PIECE_SIGNS) {
+        Err("fingerprint")
+    } else if !state_dated && !matches!(state, "" | "old") {
+        Err("state")
+    } else if !dated(came, !state.is_empty()) || !dated(state_day, state_dated) {
+        Err("day")
+    } else if src.is_empty() || !src.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-') {
+        Err("list")
+    } else if id.is_empty() && name.is_empty() {
+        Err("name")
+    } else if (state == "withdrawn" || !link.is_empty()) && !address(link) {
+        // "Do not open" may only stand where a public report exists. The page makes a link of it, so nothing but https.
+        Err("report")
+    } else {
+        Ok(())
     }
-    if src.is_empty() || !src.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-') {
-        return Err("list");
-    }
-    if id.is_empty() && name.is_empty() {
-        return Err("name");
-    }
-    // "Do not open" may only stand where a public report exists. The page makes a link of it, so nothing but https.
-    if (state == "withdrawn" || !link.is_empty()) && !address(link) {
-        return Err("report");
-    }
-    Ok(f)
 }
 
 impl Entry {
@@ -92,12 +81,11 @@ impl Entry {
             &self.file,
             &self.link,
         ];
-        if f.iter().any(|x| x.bytes().any(|c| c == b'\t')) {
-            return Err("tab in a field");
+        if f.iter().any(|x| x.chars().any(char::is_control)) {
+            return Err("control sign");
         }
-        let line = f.join("\t");
-        fields(&line)?;
-        Ok(line)
+        check(&f)?;
+        Ok(f.join("\t"))
     }
 }
 
@@ -183,7 +171,11 @@ fn encode(part: &str) -> Option<String> {
 }
 
 /// First line `#knownfile 1 <which> <day> <lines>`, then exactly that many lines, each with a line feed at its end.
-fn body<'a>(text: &'a str, which: &str) -> Result<(&'a str, Vec<&'a str>), &'static str> {
+/// Gives the day and the first `width` fields of all lines, one after the other. Further fields are left alone, so that the form can grow.
+fn body<'a>(text: &'a str, which: &str, width: usize) -> Result<(&'a str, Vec<&'a str>), &'static str> {
+    if text.chars().any(|c| c.is_control() && !matches!(c, '\t' | '\n')) {
+        return Err("control sign");
+    }
     let mut lines = cut::split(text.strip_suffix("\n").ok_or("cut off")?, |c| c == b'\n');
     let mut head = cut::split(lines.next().unwrap_or(""), |c| c == b' ');
     if head.next() != Some("#knownfile") || head.next() != Some("1") {
@@ -193,15 +185,22 @@ fn body<'a>(text: &'a str, which: &str) -> Result<(&'a str, Vec<&'a str>), &'sta
         return Err("another piece");
     }
     let day = head.next().filter(|d| day::exact(d)).ok_or("day")?;
-    let count = head.next().and_then(crate::json::read).and_then(|n| n.num());
+    let mut count = head.next().and_then(crate::json::read).and_then(|n| n.num()).ok_or("first line")?;
     if head.next().is_some() {
         return Err("first line");
     }
-    let lines: Vec<&str> = lines.collect();
-    if count != Some(lines.len() as i64) {
+    let mut all = Vec::new();
+    for line in lines {
+        count -= 1;
+        let mut parts = cut::tabs(line);
+        for _ in 0..width {
+            all.push(parts.next().ok_or("too few fields")?);
+        }
+    }
+    if count != 0 {
         return Err("number of lines");
     }
-    Ok((day, lines))
+    Ok((day, all))
 }
 
 pub struct Piece<'a> {
@@ -214,16 +213,18 @@ pub fn read_piece<'a>(text: &'a str, which: &'a str) -> Result<Piece<'a>, &'stat
     if !is_hex(which, PIECE_SIGNS) {
         return Err("name of the piece");
     }
-    let (day, lines) = body(text, which)?;
-    let mut read: Vec<Line> = Vec::new();
-    for line in lines {
-        let f = fields(line)?;
-        if read.last().is_some_and(|l| l.f[0] > f[0]) {
+    let (day, all) = body(text, which, 13)?;
+    let mut lines = Vec::new();
+    let mut last = "";
+    for f in all.as_chunks::<13>().0 {
+        check(f)?;
+        if last > f[0] {
             return Err("order");
         }
-        read.push(Line { which, f });
+        last = f[0];
+        lines.push(Line { which, f: *f });
     }
-    Ok(Piece { day, lines: read })
+    Ok(Piece { day, lines })
 }
 
 impl<'a> Piece<'a> {
@@ -244,33 +245,31 @@ impl<'a> Piece<'a> {
 
 pub struct Names<'a> {
     pub day: &'a str,
-    lines: Vec<(&'a str, &'a str)>,
+    /// Key and fingerprint in turn.
+    lines: Vec<&'a str>,
 }
 
 /// Reads `n/<signs>.txt`; `which` is `n/4af`.
 pub fn read_names<'a>(text: &'a str, which: &str) -> Result<Names<'a>, &'static str> {
     let signs = which.strip_prefix("n/").filter(|s| (1..=8).contains(&s.len()) && is_hex(s, s.len())).ok_or("name of the piece")?;
-    let (day, lines) = body(text, which)?;
-    let mut read = Vec::new();
-    for line in lines {
-        let mut f = cut::tabs(line);
-        match (f.next(), f.next()) {
-            (Some(key), Some(hash)) if is_hex(key, 16) && key.starts_with(signs) && is_hex(hash, KEPT_SIGNS) => {
-                if read.last().is_some_and(|l: &(&str, &str)| l.0 > key) {
-                    return Err("order");
-                }
-                read.push((key, hash));
-            }
-            _ => return Err("line"),
+    let (day, lines) = body(text, which, 2)?;
+    let mut last = "";
+    for [key, hash] in lines.as_chunks::<2>().0 {
+        if !is_hex(key, 16) || !key.starts_with(signs) || !is_hex(hash, KEPT_SIGNS) {
+            return Err("line");
         }
+        if last > *key {
+            return Err("order");
+        }
+        last = key;
     }
-    Ok(Names { day, lines: read })
+    Ok(Names { day, lines })
 }
 
 impl<'a> Names<'a> {
     /// The first 32 signs of the entry with this key (`name::key`).
     pub fn find(&self, key: &str) -> Option<&'a str> {
-        self.lines.iter().find(|l| l.0 == key).map(|l| l.1)
+        self.lines.as_chunks::<2>().0.iter().find(|l| l[0] == key).map(|l| l[1])
     }
 }
 
@@ -278,19 +277,12 @@ impl<'a> Names<'a> {
 pub type App<'a> = [&'a str; 5];
 
 pub fn read_visitors(text: &str) -> Result<Vec<App<'_>>, &'static str> {
-    let mut apps = Vec::new();
-    for line in body(text, "visitor")?.1 {
-        let mut app = [""; 5];
-        let mut parts = cut::tabs(line);
-        for place in &mut app {
-            *place = parts.next().ok_or("too few fields")?;
-        }
-        if app[0].is_empty() || app[1].is_empty() || !day::exact(app[3]) || line.chars().any(|c| c.is_control() && c != '\t') {
-            return Err("line");
-        }
-        apps.push(app);
+    let (_, all) = body(text, "visitor", 5)?;
+    let apps = all.as_chunks::<5>().0;
+    if apps.iter().any(|a| a[0].is_empty() || a[1].is_empty() || !day::exact(a[3])) {
+        return Err("line");
     }
-    Ok(apps)
+    Ok(apps.to_vec())
 }
 
 /// Used when `visitor.tsv` did not load: the four that we saw on 28 December 2026.

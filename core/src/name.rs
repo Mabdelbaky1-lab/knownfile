@@ -168,7 +168,7 @@ fn second_face(e: &str) -> bool {
 pub fn program_inside(head: &[u8], name: &str) -> bool {
     match head {
         // A text may begin with the letters MZ too; a program always has a zero byte nearby.
-        [b'M', b'Z', ..] => !matches!(ending(&tidy(name)), "txt" | "csv") || head.iter().any(|c| *c == 0),
+        [b'M', b'Z', ..] => !matches!(ending(&tidy(name)), "txt" | "csv") || head.contains(&0),
         [0x7f, b'E', b'L', b'F', ..] => true,
         [0xfe, 0xed, 0xfa, 0xce | 0xcf, ..] | [0xce | 0xcf, 0xfa, 0xed, 0xfe, ..] => true,
         // For several kinds of Mac at once: a small number follows. Java's classes begin alike, with a number from 45 on.
