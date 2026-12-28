@@ -14,7 +14,12 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const plusDays = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 // Signs that cannot be seen or that turn a name around become a mark. The core does the same.
 const seen = s => String(s).replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u061c\u200b\u200e\u200f\u2028-\u202e\u2060-\u2064\u2066-\u2069\u2800\u3164\ufeff\uffa0]/g, '\ufffd');
-const full = e => !e.ver || e.name.endsWith(e.ver) ? e.name : e.name + ' ' + e.ver;
+/** Program and version. "Python 3.14" and "3.14.11" give "Python 3.14.11". The command does the same (say.rs). */
+const full = e => {
+  if (!e.ver || e.name.endsWith(e.ver)) return e.name;
+  const at = e.name.lastIndexOf(' '), last = e.name.slice(at + 1);
+  return (at > 0 && /^[\d.]+$/.test(last) && e.ver.startsWith(last + '.') ? e.name.slice(0, at) : e.name) + ' ' + e.ver;
+};
 const day = d => { try { return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-u-nu-latn-ca-gregory' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(d.length === 10 ? d + 'T12:00:00Z' : d)) } catch { return d } };
 const num = n => new Intl.NumberFormat('en-US').format(n);
 const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10) };

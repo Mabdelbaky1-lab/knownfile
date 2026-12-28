@@ -55,7 +55,13 @@ pub fn plain(template: &str, fields: &[(&str, String)]) -> String {
 /// "7-Zip 26.06"
 fn program(e: &Value) -> String {
     let (name, version) = (e.text("name").unwrap_or(""), e.text("ver").unwrap_or(""));
-    if name.ends_with(version) { name.trim().to_string() } else { format!("{name} {version}").trim().to_string() }
+    if name.ends_with(version) {
+        return name.trim().to_string();
+    }
+    // "Python 3.14" and "3.14.11"
+    let short =
+        name.rsplit_once(' ').filter(|(_, last)| last.bytes().all(|c| c.is_ascii_digit() || c == b'.') && version.strip_prefix(last).is_some_and(|rest| rest.starts_with('.')));
+    format!("{} {version}", short.map_or(name, |s| s.0)).trim().to_string()
 }
 
 /// `a` is an answer of the core, `file` the name of the file.
@@ -169,6 +175,8 @@ mod tests {
         let p = |n: &str, v: &str| program(&json(&format!(r#"{{"name":"{n}","ver":"{v}"}}"#)).unwrap());
         assert_eq!(p("7-Zip", "26.06"), "7-Zip 26.06");
         assert_eq!(p("Python 3.14", "3.14"), "Python 3.14");
+        assert_eq!(p("Python 3.14", "3.14.11"), "Python 3.14.11");
+        assert_eq!(p("Python 3.1", "3.14.11"), "Python 3.1 3.14.11");
         assert_eq!(p("Hello", ""), "Hello");
     }
 

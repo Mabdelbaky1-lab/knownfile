@@ -102,7 +102,9 @@ fn choose(mut v: Vec<Line>, today: i64) -> Vec<Line> {
     v.sort_by(|a, b| (today - a.day < 7, rank(&a.list), &a.list, a.day, &a.id, &a.version).cmp(&(today - b.day < 7, rank(&b.list), &b.list, b.day, &b.id, &b.version)));
     let first = v[0].list.clone();
     let mut names = HashSet::new();
-    v.retain(|l| l.list == first && names.insert(plain(&l.name)));
+    // Scoop has only short names such as libreoffice-pre. If winget or Homebrew has just taken the same file in, its name helps.
+    let better = |l: &Line| first.starts_with("scoop-") && matches!(l.list.as_str(), "winget" | "cask");
+    v.retain(|l| (l.list == first || better(l)) && names.insert(plain(&l.name)));
     v.truncate(PROGRAMS);
     v
 }
@@ -406,6 +408,8 @@ mod tests {
         // long ago, or under another version: known
         assert_eq!(said(vec![line("replaced", "cask", "a", "1.0", 9, 900), line("", "scoop-Main", "a", "1.0", 9, 0)]), [" scoop-Main a"]);
         assert_eq!(said(vec![line("replaced", "cask", "a", "1.0", 9, 995), line("", "scoop-Main", "a", "1.1", 9, 0)]), [" scoop-Main a"]);
+        // the same, but winget has a name that says more: both, the one that is known for longer first
+        assert_eq!(said(vec![line("", "winget", "Good Office", "1", 999, 0), line("", "scoop-Main", "office-pre", "1", 9, 0)]), [" scoop-Main office-pre", " winget Good Office"]);
         // known for long in Scoop, since yesterday in winget: not new
         assert_eq!(said(vec![line("", "winget", "A", "1", 999, 0), line("", "scoop-Main", "a", "1", 9, 0)]), [" scoop-Main a"]);
     }
