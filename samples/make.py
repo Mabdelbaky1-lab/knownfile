@@ -65,6 +65,21 @@ S = [
 ]
 
 
+def loader(note):
+    """The outside of a Windows program without any code, with a made-up signature part that ends with `note`. Gives the file and its fingerprint without that part."""
+    note = note.encode().ljust(64, b"\0")
+    head = bytearray(b"MZ".ljust(60, b"\0") + (64).to_bytes(4, "little") + b"PE\0\0" + b"\x4c\x01" + bytes(18) + b"\x0b\x01" + bytes(94))
+    head[64 + 24 + 92:64 + 24 + 96] = (16).to_bytes(4, "little")
+    head += bytes(128)
+    front = bytes(head) + b"KnownFile sample. Not a program.\n".ljust(5000 - len(head), b" ")
+    sign = (8 + 64 + 64).to_bytes(4, "little") + b"\0\x02\x02\0" + b"made-up signature".ljust(64, b"\0") + note
+    e = 64 + 24 + 96 + 32
+    b = bytearray(front + sign)
+    b[e:e + 8] = len(front).to_bytes(4, "little") + len(sign).to_bytes(4, "little")
+    c = 64 + 24 + 64
+    return bytes(b), sha(bytes(b[:c]) + bytes(b[c + 4:e]) + bytes(b[e + 8:len(front)]))
+
+
 def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "wb") as f:
@@ -95,6 +110,16 @@ def main():
         for i in range(6):
             h = p + sha(("neighbour %s %d" % (p, i)).encode())[3:]
             pieces[p].append("\t".join([h[3:32]] + E("", "2025-0%d-1%d" % (i + 1, i), "", "winget", "Neighbour.App%d" % i, "%d.0" % i, "x86", "example.net", "Neighbour %d" % i, "Neighbour", "neighbour-%s-%d.0.exe" % (p, i))))
+    # A loader that is made anew for each visitor: known by its fingerprint without the signature part
+    a, part = loader("visitor 1")
+    b, same = loader("visitor 2")
+    assert part == same and sha(a) != sha(b)
+    for h in (sha(a), sha(b), part):
+        pieces.setdefault(h[:3], [])
+    pieces[part[:3]].append("\t".join([part[3:32]] + E("", "2026-12-01", "", "own-part", "visitor-loader", "", "", "example.com", "Visitor Loader", "Sample Maker", "VisitorLoader.exe")))
+    write(os.path.join(HERE, "part", "1.bin"), a)
+    write(os.path.join(HERE, "part", "2.bin"), b)
+    write(os.path.join(HERE, "part", "expected.tsv"), "#file\tname\tfingerprint\twithout the signature part\n" + "".join("%d.bin\tVisitorLoader.exe\t%s\t%s\n" % (i, sha(x), part) for i, x in ((1, a), (2, b))))
     root = os.path.join(HERE, "list", "v1")
     shutil.rmtree(os.path.join(HERE, "list"), True)
     shutil.rmtree(os.path.join(HERE, "files"), True)

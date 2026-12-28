@@ -217,6 +217,17 @@ mod tests {
         assert_eq!((v[1].state.as_str(), v[2].list.as_str()), ("", "own-part"), "the two kinds do not push each other out");
     }
     #[test]
+    fn two_loaders_one_program() {
+        let d = concat!(env!("CARGO_MANIFEST_DIR"), "/../samples/part/");
+        let seen: Vec<Seen> = ["1.bin", "2.bin"].iter().map(|f| count(&Path::new(d).join(f)).unwrap()).collect();
+        let t = std::fs::read_to_string(format!("{d}expected.tsv")).unwrap();
+        for (l, s) in t.lines().skip(1).zip(&seen) {
+            assert_eq!(l.split('\t').skip(2).collect::<Vec<_>>(), [hex(&s.whole), hex(&s.part)]);
+        }
+        assert!(seen[0].part == seen[1].part && seen[0].whole != seen[1].whole);
+        assert!(count(&Path::new(d).join("expected.tsv")).is_err());
+    }
+    #[test]
     fn finds_an_address() {
         let w = |s: &str| s.split(' ').map(str::to_string).collect::<Vec<_>>();
         let p = r#"<a href="https://x.com/other.exe"> <a href='https://sourceforge.net/p/pidgin-2.exe?a=1&amp;b=2'>"#;

@@ -3,8 +3,8 @@
  "day": "2026-12-28",
  "earliest": "2026-12-26",
  "name_signs": 3,
- "fingerprints": 187,
- "lines": 188,
+ "fingerprints": 188,
+ "lines": 189,
  "names": 9,
  "sources": {
   "winget": "2026-12-28",
@@ -12,5 +12,5 @@
   "scoop": "2026-12-28",
   "own": "2026-12-28"
  },
- "whole": "087e6b854b65db6ecf06fd3927a4e29732b7b03ae79f717d20f8ccbab3ae3ade"
+ "whole": "d14d2ed5ab09cb413b92674ef0de6446bbde732693f4d7a65ab76027bdd28a58"
 }
