@@ -1,0 +1,7 @@
+#knownfile 1 fec 2026-12-28 6
+3198b1db024808ca518edd2aef698		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4	Neighbour	neighbour-fec-4.0.exe	
+3dcf74c6a2b07495d8afc05527479		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0	Neighbour	neighbour-fec-0.0.exe	
+ace8e864acc9ba7e4c9786da21ab7		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1	Neighbour	neighbour-fec-1.0.exe	
+bd97245a3a227845d38e62aea49ea		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2	Neighbour	neighbour-fec-2.0.exe	
+e30c64bd59b59172ab1ed99801a61		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3	Neighbour	neighbour-fec-3.0.exe	
+e488aa15b6d225e4fb43bf3003c7a		2025-06-15		winget	Neighbour.App5	5.0	x86	example.net	Neighbour 5	Neighbour	neighbour-fec-5.0.exe	
