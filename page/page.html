@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="/*POLICY*/">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title data-t="title"></title>
+<meta name="description" content="/*ABOUT*/">
+<!--HEAD-->
+</head>
+<body>
+<a class="skip" href="#check" data-t="skip"></a>
+<header>
+  <span class="brand"><span id="mark"></span><b dir="ltr" lang="en">/*NAME-EN*/</b><i></i><b lang="ar" dir="rtl">/*NAME-AR*/</b></span>
+  <span class="tools"><button type="button" id="theme"></button><button type="button" id="lang"></button></span>
+</header>
+<main>
+  <section class="top" id="check">
+    <h1 data-t="h1"></h1>
+    <p class="sub" data-t="sub"></p>
+    <noscript><p class="listnote">/*NEEDJS*/</p></noscript>
+    <p id="listnote" class="listnote" role="status" hidden></p>
+    <div id="loom">
+      <div class="ready">
+        <p class="drop"><span class="d1" data-t="drop"></span><span class="d2" data-t="dropPhone"></span><span class="d3" data-t="let"></span></p>
+        <p class="pickers"><button type="button" class="main" id="pick" data-t="choose"></button><button type="button" class="line2" id="pickfolder" data-t="folder"></button></p>
+        <p class="stays"><strong data-t="noopen"></strong> <span data-t="stays"></span></p>
+      </div>
+      <div class="pair">
+        <p class="drop" id="pairhead"></p>
+        <p class="pickers"><button type="button" class="main" id="pickpair"></button><button type="button" class="line2" id="nopair" data-t="two.stop"></button></p>
+        <p class="stays"><span id="pairfirst"></span> <span data-t="two.offline"></span></p>
+      </div>
+      <div class="reading">
+        <p class="drop" id="busyname"></p>
+        <p class="stays"><span id="busysub"></span> <span id="busycount"></span></p>
+        <div id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="busyname"><i></i></div>
+        <button type="button" class="line2" id="stop" data-t="stop"></button>
+      </div>
+      <div class="edge"><div id="edge"></div><div id="growing"></div></div>
+    </div>
+    <div id="answer" hidden></div>
+    <p id="note" role="status"></p>
+    <div id="under">
+      <p id="listday"></p>
+      <button type="button" class="plain" id="two" data-t="two.b"></button>
+    </div>
+    <div id="worried"></div>
+    <input type="file" id="one" multiple hidden tabindex="-1"><input type="file" id="many" webkitdirectory hidden tabindex="-1">
+  </section>
+  <section class="examples" aria-labelledby="tryh">
+    <h2 id="tryh" data-t="tryH"></h2><p data-t="tryP"></p>
+    <div id="exs"></div>
+  </section>
+  <section class="toy" aria-labelledby="toyh">
+    <div><h2 id="toyh" data-t="toyH"></h2><p data-t="toyP"></p>
+      <label for="toytext" data-t="toyL"></label><input id="toytext" type="text" autocomplete="off" spellcheck="false" maxlength="80" aria-describedby="toysay"><p id="toysay" role="status"></p></div>
+    <div class="cloths"><div id="toya" class="blue"></div><div id="toyb"></div></div>
+  </section>
+  <section class="can" aria-labelledby="canh">
+    <h2 id="canh" data-t="canH"></h2>
+    <div class="two"><div><h3 data-t="canT"></h3><ul data-l="can"></ul></div><div><h3 data-t="cannotT"></h3><ul data-l="cannot"></ul></div>
+    <div><h3 data-t="privT"></h3><ul data-l="priv"></ul></div>
+    <div><h3 data-t="trialT"></h3><p data-t="trial"></p><h3 data-t="offT"></h3><p data-t="off"></p></div></div>
+  </section>
+  <section class="piece" aria-labelledby="pieceh">
+    <h2 id="pieceh" data-t="listH"></h2><p id="listp"></p>
+    <form id="fpform" class="fp-form" novalidate><h3 data-t="fpH"></h3><label for="fp" data-t="fpL"></label><div class="row"><input id="fp" dir="ltr" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="fperr"><button type="submit" class="second" data-t="fpB"></button></div><p id="fperr" class="err" role="alert"></p></form>
+  </section>
+</main>
+<footer><p><span data-t="foot"></span> <a id="wrong" data-t="wrong" rel="noopener noreferrer" target="_blank" href="/*REPO*//issues/new?template=wrong-entry.yml"></a> <a id="source" data-t="source" rel="noopener noreferrer" target="_blank" href="/*REPO*/"></a></p><p data-t="credit"></p><p data-t="ai"></p></footer>
+<!--SCRIPTS-->
+</body>
+</html>
