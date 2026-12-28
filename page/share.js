@@ -28,7 +28,8 @@ async function drawPicture(o) {
   if (document.fonts && document.fonts.load) await Promise.all([`600 50px ${head}`, `600 30px ${body}`, `400 26px ${body}`, '600 30px "Kufi Arabic"'].map(f => document.fonts.load(f, 'Aa ملف').catch(() => 0)));
   x.fillStyle = '#fff'; x.fillRect(0, 0, 1200, 630);
   x.fillStyle = tint; x.fillRect(0, 0, 1200, 150);
-  if (o.hash) for (const [cx, cy, w, inner] of patternCells(o.hash)) { x.fillStyle = inner ? light : dark; x.fillRect(cx * 9.375, cy * 9.375, w * 9.375 + .3, 9.7) }
+  const at = n => Math.round(n * 9.375);   // whole points, or fine lines would show between the cells
+  if (o.hash) for (const [cx, cy, w, inner] of patternCells(o.hash)) { x.fillStyle = inner ? light : dark; const l = at(cx), y = at(cy); x.fillRect(l, y, at(cx + w) - l, at(cy + 1) - y) }
   else { x.fillStyle = light; for (let i = 0; i < 1200; i += 18.75) x.fillRect(i, 0, 1.5, 150) }
   x.fillStyle = dark; x.fillRect(0, 150, 1200, 8);
   x.direction = o.rtl ? 'rtl' : 'ltr'; x.textAlign = o.rtl ? 'right' : 'left'; x.textBaseline = 'alphabetic';

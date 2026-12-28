@@ -69,7 +69,7 @@ function say(a, nameless = !a.file || !a.file.name) {
     const g = a.g;
     Object.assign(v, { repo: g.repo, ver: g.tag, day: g.published && day(g.published), n: num(g.compared), r: num(g.versions), k: num(g.nodigest) });
     o.b = [x.b];
-    if (k === 'project') { if (g.fork) o.b.push(x.fork); if (g.young) o.b.push(x.young); o.limit = x.limit } else { if (g.same) o.b.push(x.same); if (g.nodigest) o.b.push(x.nodig); if (g.source) { o.go = w.archive.go; o.b.push(w.archive.b); o.s = [] } }
+    if (k === 'project') { if (g.fork) o.b.push(x.fork); if (g.young) { o.b.push(x.young); o.go = w.go.young } o.limit = x.limit } else { if (g.same) o.b.push(x.same); if (g.nodigest) o.b.push(x.nodig); if (g.source) { o.go = w.archive.go; o.b.push(w.archive.b); o.s = [] } }
   } else {
     if (a.second) Object.assign(v, { a: a.file.name, b: a.second.name });
     if (a.app) Object.assign(v, { name: a.app.name, signer: a.app.signer, seen: day(a.app.day) });
@@ -130,7 +130,7 @@ function details(a) {
     if (e.id) rows.push([w.entry, bdi(`${e.src}: ${e.id} ${e.ver}`)]);
     if (e.arch && e.arch !== 'mac') rows.push([w.kind, bdi(e.arch)]);
     if (e.url) rows.push(['', outside(e.url, w.open)]);
-    if (!a.example) rows.push(['', outside(REPO + '/issues', t().wrong)]);
+    if (!a.example) rows.push(['', outside(REPO + '/issues/new?template=wrong-entry.yml', t().wrong)]);
   }
   if (a.g) rows.push([w.cmp, w.cmpg]);
   return el('details', { class: 'more' }, el('summary', {}, w.h), el('dl', {}, rows.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)])));
@@ -231,6 +231,7 @@ function drawAnswer(a, focus) {
       ['nameclue', 'replaced'].includes(a.key) && !a.shared && compareButton(a),
       a.key === 'noproject' && a.more && olderButton(a),
       a.key === 'visitor' && signature(),
+      ['script', 'noprogram', 'nameclue', 'replaced'].includes(a.key) && !a.shared && el('details', { class: 'more', open: !!a.err }, el('summary', {}, w.ask.g), githubForm(a)),
       OPENED.includes(a.key) && openedPanel(w.opened.h2),
       o.limit && el('section', { class: 'limit' }, el('h3', {}, w.limitH), el('p', {}, o.limit)),
       details(a),

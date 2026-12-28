@@ -53,6 +53,7 @@ function web() {
   for (const m of ['simd', 'plain']) copyFileSync(join(here, `../core/dist/${m}.wasm`), join(to, m + '.wasm'));
   const js = script(['simd', 'plain'].map(m => m + '.wasm' + v(bytes(`../core/dist/${m}.wasm`))), null), style = css(f => 'fonts/' + f);
   put('page.js', js); put('style.css', style);
+  // card.png is the picture that other sites show beside a link to the page. It was drawn with drawPicture() of share.js.
   const card = existsSync(join(here, 'card.png')); if (card) copyFileSync(join(here, 'card.png'), join(to, 'card.png'));
   const meta = [['og:type', 'website'], ['og:url', PUBLIC], ['og:title', W.en.title], ['og:description', W.en.about], ['og:locale', 'en'], ['og:locale:alternate', 'ar'], ...(card ? [['og:image', PUBLIC + 'card.png'], ['og:image:width', '1200'], ['og:image:height', '630']] : [])].map(([k, c]) => `<meta property="${k}" content="${escape(c)}">`).join('\n');
   put('index.html', page({ policy: `${common}; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com`, head: `${iconLink}\n<link rel="canonical" href="${PUBLIC}">\n${meta}\n<link rel="stylesheet" href="style.css${v(style)}">`, scripts: `<script src="page.js${v(js)}"></script>` }));
