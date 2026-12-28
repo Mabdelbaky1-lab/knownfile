@@ -43,7 +43,7 @@ Tests: `cargo test --offline`, then `cargo build --release --offline`, `python3 
 | **Not covered** | A bad file with the maker's real signature. A bad file that nobody notices. Our repository or GitHub itself broken into |
 
 ## The brakes
-Hard, open only when the fault is gone: a line with a wrong form, a piece that page and command could not read, other bytes in the second try, an old fingerprint missing or more than 4 of 20 with other words, a report that did not arrive, a piece over 40 KB packed, less than 300,000 / 6,000 / 4,000 entries of winget / Homebrew / Scoop, a day before that of the last list.
+Hard, open only when the fault is gone: a line with a wrong form, more than 100 strange entries left out (a single one is left out and the list goes on), a piece that page and command could not read, other bytes in the second try, an old fingerprint missing or more than 4 of 20 with other words, a report that did not arrive, a piece over 40 KB packed, less than 300,000 / 6,000 / 4,000 entries of winget / Homebrew / Scoop, a day before that of the last list.
 Soft, open by themselves when the same state has lasted three days: less than 98 % of the last list (all together, each list, file names), the flood, the many exchanged files.
 When a brake holds, nothing is published. The page goes on with the last good list and says how old it is; `log.tsv` has a line with the reason, an issue is opened, the run is red.
 When one list does not answer or has a new form, its part of the last good list stays and the others go on. `now.json` has the day of each list.

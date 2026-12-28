@@ -140,7 +140,7 @@ pub fn run(log: &Log, contents: &HashMap<Oid, Manifest>) -> Vec<Rec> {
             // One file for several kinds of computer: name them all
             let mut arch: Vec<&str> = vec![];
             for i in m.items.iter().filter(|i| i.print == print) {
-                if !arch.contains(&i.arch.as_str()) && arch.len() < 4 {
+                if !i.arch.is_empty() && !arch.contains(&i.arch.as_str()) && arch.len() < 4 {
                     arch.push(&i.arch);
                 }
             }
@@ -170,7 +170,7 @@ mod tests {
 
     #[test]
     fn one_file_for_two_kinds_of_computer() {
-        let map = HashMap::from([([1; 20], m("a", "1", &[(1, "x64"), (1, "arm64"), (1, "x64")]))]);
+        let map = HashMap::from([([1; 20], m("a", "1", &[(1, "x64"), (1, ""), (1, "arm64"), (1, "x64")]))]);
         let log = Log { paths: vec!["p".into()], commits: vec![Commit { hash: [0; 20], day: 9, changes: vec![(0, Some([1; 20]))] }] };
         assert_eq!(run(&log, &map)[0].item.arch, "x64, arm64");
     }

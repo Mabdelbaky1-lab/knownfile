@@ -16,6 +16,7 @@ const FLOOR: [(usize, f64, &str); 3] = [(1, 300_000.0, "winget"), (2, 6_000.0, "
 const NEW_A_DAY: f64 = 10_000.0; // normal: about 1,300
 const REPLACED_A_DAY: f64 = 1_000.0; // files exchanged under the same version number
 const PACKED: usize = 40_000; // bytes of one piece as it travels
+const LEFT_OUT: usize = 100; // strange entries; normal: none
 const DAYS_TO_OPEN: usize = 3;
 
 #[derive(Clone, Debug)]
@@ -91,6 +92,10 @@ pub fn check(dir: &Path, twin: Option<&Path>, log: &str, fixed: &str, reports: &
     let one = |k: &str| *c.by.get(k).unwrap_or(&0) as f64;
     a.row.n = [c.fingerprints as f64, one("winget"), one("cask"), one("scoop"), one("own"), sum(" replaced"), sum(" withdrawn"), names as f64];
     a.row.whole = whole.clone();
+    let left_out = now.get("left_out").text().parse::<usize>().unwrap_or(usize::MAX);
+    if left_out > LEFT_OUT {
+        a.hard.push(format!("form: {left_out} entries had a form that the page could not read and were left out"));
+    }
     if let Some(l) = lines.iter().find(|l| l.day > day || l.sday > day) {
         a.hard.push(format!("form: an entry of tomorrow: {}", l.text()));
     }

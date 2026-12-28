@@ -232,6 +232,7 @@ try:
     B2 = T + "/b2"
     shutil.copytree(B, B2)
     edit(P, "26.06", "26.07")(B2)
+    spoil("101 strange entries left out", "left out", edit("/now.json", '"left_out": 0', '"left_out": 101'))
     spoil("the second try gives other bytes", "twice", lambda d: None, "--twin", B2)
     spoil("an old fingerprint is missing", "fixed", lambda d: {"fixed": data("f2.tsv", FIXED + "\t".join([fp("not there")[:32], "2025-01-10", "winget", "example.com", "X"]) + "\n")})
     spoil("old fingerprints have other names", "say something else", lambda d: {"fixed": data("f3.tsv", FIXED.replace("\tApp", "\tOther"))})

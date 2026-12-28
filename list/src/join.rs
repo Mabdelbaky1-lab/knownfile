@@ -253,7 +253,18 @@ pub fn write(out: &Path, all: Vec<Line>, m: &Meta) -> Result<(Counts, String), E
     for l in all {
         by.entry(l.key).or_default().push(l);
     }
-    let lines: Vec<Line> = by.into_values().flat_map(|v| choose(v, m.today)).collect();
+    let mut lines: Vec<Line> = by.into_values().flat_map(|v| choose(v, m.today)).collect();
+    // One strange entry of other people must not hold up the whole list: what the strict readers would refuse stays out.
+    let n = lines.len();
+    lines.retain(|l| {
+        let (k, t) = (hex(&l.key), l.text());
+        let good = Line::read(&k[..3], &t).is_ok() && knownfile_core::list::read_piece(&format!("#knownfile 1 {} 2026-12-28 1\n{t}\n", &k[..3]), &k[..3]).is_ok();
+        if !good {
+            eprintln!("left out: {}", t.replace('\t', " | "));
+        }
+        good
+    });
+    let left_out = n - lines.len();
     let names = names(&lines);
     let mut c = count(&lines);
     c.names = names.len();
@@ -301,7 +312,7 @@ pub fn write(out: &Path, all: Vec<Line>, m: &Meta) -> Result<(Counts, String), E
     let whole = hex(&whole.end());
     let q = |v: Vec<String>| v.join(",\n");
     let j = format!(
-        "{{\n \"form\": 1,\n \"day\": \"{day}\",\n \"earliest\": \"{}\",\n \"name_signs\": {NAME_SIGNS},\n \"fingerprints\": {},\n \"lines\": {},\n \"names\": {},\n \"sources\": {{\n{}\n }},\n \"by\": {{\n{}\n }},\n \"whole\": \"{whole}\"\n}}\n",
+        "{{\n \"form\": 1,\n \"day\": \"{day}\",\n \"earliest\": \"{}\",\n \"name_signs\": {NAME_SIGNS},\n \"fingerprints\": {},\n \"lines\": {},\n \"names\": {},\n \"left_out\": {left_out},\n \"sources\": {{\n{}\n }},\n \"by\": {{\n{}\n }},\n \"whole\": \"{whole}\"\n}}\n",
         day_text(m.today - 2),
         c.fingerprints,
         c.lines,
@@ -415,6 +426,19 @@ mod tests {
         assert_eq!(get(&[mk(1, "A.A", "a.exe", 1, "old"), mk(2, "A.A", "a.exe", 1, "")], "a.exe"), Some(2));
         assert_eq!(get(&[mk(1, "A.A", "a.exe", 1, "old")], "a.exe"), Some(1));
         assert_eq!(get(&[mk(1, "A.A", "a.exe", 1, "replaced")], "a.exe"), None);
+    }
+
+    #[test]
+    fn a_strange_entry_does_not_hold_up_the_others() {
+        let d = std::env::temp_dir().join(format!("kf-strange-{}", std::process::id()));
+        let odd = Line { key: [8; 16], arch: "arm, ".into(), ..line("", "cask", "b", "1", 9, 0) };
+        let days = BTreeMap::from([("cask".to_string(), 9)]);
+        write(&d, vec![line("", "winget", "A.A", "1", 9, 0), odd], &Meta { today: 1000, sources: &days, visitor: "" }).unwrap();
+        let (l, names, _) = read(&d).unwrap();
+        let now = std::fs::read_to_string(d.join("now.json")).unwrap();
+        std::fs::remove_dir_all(&d).unwrap();
+        assert_eq!((l.len(), l[0].id.as_str(), names), (1, "A.A", 1));
+        assert!(now.contains("\"left_out\": 1,"));
     }
 
     #[test]

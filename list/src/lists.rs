@@ -579,4 +579,40 @@ mod tests {
         assert_eq!((m.items[0].file.as_str(), m.items[1].arch.as_str()), ("a.zip", "32bit"));
         assert_eq!(scoop("x", "{").bad, 1);
     }
+
+    /// Damaged and hostile files must never stop the builder. The same dice every time.
+    #[test]
+    fn damaged_files_do_no_harm() {
+        let seeds = [
+            format!("PackageIdentifier: A.B\nPackageVersion: \"1.0\"\nInstallers:\n- Architecture: x64\n  InstallerUrl: 'https://a.com/ä%20b.exe?x=%zz#'\n  InstallerSha256: {A}\nPublisher: é # x\n"),
+            format!("cask \"b\" do\n  arch arm: \"a\", intel: \"x\"\n  on_arm do\n    version \"1.2,3:é\"\n    sha256 arm: \"{A}\",\n      intel: \"{B}\"\n  end\n  language \"en\" do\n    \"en\"\n  end\n  url \"https://a.com/#{{version.csv.first.gsub(\"é\",\"\")}}-#{{version.csv[1]}}#{{arch}}.dmg\"\n  name 'B'\nend\n"),
+            format!("{{\"version\":\"1\",\"url\":[\"https://a.com/é.zip\"],\"hash\":\"sha256:{A}\",\"architecture\":{{\"64bit\":{{\"hash\":[\"{B}\",\"\\u00e9\"]}}}}}}"),
+        ];
+        let mut d = 0x2545_f491_4f6c_dd1du64;
+        let mut dice = |n: usize| {
+            d ^= d << 13;
+            d ^= d >> 7;
+            d ^= d << 17;
+            (d % n as u64) as usize
+        };
+        const SIGNS: &[&str] = &["\"", "'", "#{", "}", "(", ")", "[", "]", ":", ",", "\\", "\n", " ", "é", "\u{202e}", "- ", "end", " do", "version", ".", "%", "@", "/"];
+        for i in 0..60_000 {
+            let mut t: Vec<char> = seeds[i % 3].chars().collect();
+            for _ in 0..=dice(6) {
+                let at = dice(t.len());
+                match dice(3) {
+                    0 => drop(t.remove(at)),
+                    1 => t.splice(at..at, SIGNS[dice(SIGNS.len())].chars()).for_each(drop),
+                    _ => t.truncate(t.len().max(2) - dice(t.len() / 8 + 1).min(t.len() - 1)),
+                }
+            }
+            let t: String = t.into_iter().collect();
+            for m in [winget(&t), cask("x", &t), scoop("x", &t)] {
+                for i in m.items {
+                    assert!(!i.file.contains(['/', '\n', '\t', '\u{202e}']) && !i.host.contains(['@', '/']), "{i:?}");
+                }
+            }
+            let _ = winget_words(&t, true);
+        }
+    }
 }
