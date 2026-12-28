@@ -26,15 +26,19 @@ pub struct Line {
     pub arch: String,
     pub host: String,
     pub name: String,
+    /// Empty, `maker` (an older entry of another publisher has this name) or `said` (the change that took it off speaks of a harmful program,
+    /// and no person has read it yet).
+    pub mark: String,
     pub file: String,
+    /// Address of the report, with `said` that of the change.
     pub report: String,
 }
 
 impl Line {
-    /// Field 11 was meant for the maker. In winget private persons stand there, and no answer needs it: it stays empty.
+    /// Names of makers are left out: in winget private persons stand there, and no answer needs them.
     pub fn text(&self) -> String {
         let sday = if self.state.is_empty() { String::new() } else { day_text(self.sday) };
-        [&hex(&self.key)[3..], &self.state, &day_text(self.day), &sday, &self.list, &self.id, &self.version, &self.arch, &self.host, &self.name, "", &self.file, &self.report].join("\t")
+        [&hex(&self.key)[3..], &self.state, &day_text(self.day), &sday, &self.list, &self.id, &self.version, &self.arch, &self.host, &self.name, &self.mark, &self.file, &self.report].join("\t")
     }
     /// Strict on purpose: the brakes use it to read what was written.
     pub fn read(piece: &str, l: &str) -> Result<Line, String> {
@@ -63,11 +67,14 @@ impl Line {
         if !f[8].is_empty() && host(&format!("https://{}/", f[8])) != f[8] {
             return bad("host");
         }
-        if (f[1] == "withdrawn") != f[12].starts_with("https://") {
+        if !matches!((f[10], f[1]), ("", _) | ("maker", "") | ("said", "old" | "replaced")) {
+            return bad("mark");
+        }
+        if (f[1] == "withdrawn" || f[10] == "said") != f[12].starts_with("https://") {
             return bad("report");
         }
         let s = |i: usize| f[i].to_string();
-        Ok(Line { key, state: s(1), day, sday, list: s(4), id: s(5), version: s(6), arch: s(7), host: s(8), name: s(9), file: s(11), report: s(12) })
+        Ok(Line { key, state: s(1), day, sday, list: s(4), id: s(5), version: s(6), arch: s(7), host: s(8), name: s(9), mark: s(10), file: s(11), report: s(12) })
     }
 }
 
@@ -90,6 +97,9 @@ fn plain(s: &str) -> String {
 fn choose(mut v: Vec<Line>, today: i64) -> Vec<Line> {
     if v.iter().any(|l| l.state == "withdrawn") {
         v.retain(|l| l.state == "withdrawn");
+    } else if v.iter().any(|s| s.mark == "said" && !v.iter().any(|l| l.state.is_empty() && l.list == s.list)) {
+        // One list speaks of a harmful program, even if another one still has the file
+        v.retain(|l| l.mark == "said");
     } else if v.iter().any(|l| l.state.is_empty()) {
         // One list has replaced the file a short time ago, another still has it under the same version: the careful one counts.
         // This is how it looks when a bad file is found and not all lists know it yet.
@@ -98,8 +108,8 @@ fn choose(mut v: Vec<Line>, today: i64) -> Vec<Line> {
     } else if v.iter().any(|l| l.state == "replaced") {
         v.retain(|l| l.state == "replaced");
     }
-    // A list that has known it for longer than a week goes before one that has just taken it in
-    v.sort_by(|a, b| (today - a.day < 7, rank(&a.list), &a.list, a.day, &a.id, &a.version).cmp(&(today - b.day < 7, rank(&b.list), &b.list, b.day, &b.id, &b.version)));
+    // The first publisher with this name goes before a later one, and a list that has known it for longer than a week before one that has just taken it in
+    v.sort_by(|a, b| (!a.mark.is_empty(), today - a.day < 7, rank(&a.list), &a.list, a.day, &a.id, &a.version).cmp(&(!b.mark.is_empty(), today - b.day < 7, rank(&b.list), &b.list, b.day, &b.id, &b.version)));
     let first = v[0].list.clone();
     let mut names = HashSet::new();
     // Scoop has only short names such as libreoffice-pre. If winget or Homebrew has just taken the same file in, its name helps.
@@ -109,12 +119,41 @@ fn choose(mut v: Vec<Line>, today: i64) -> Vec<Line> {
     v
 }
 
+/// In winget the publisher stands first in the name of an entry: `lencx.ChatGPT`.
+fn publisher(id: &str) -> String {
+    id.split('.').next().unwrap_or("").to_lowercase()
+}
+
+/// Anybody can propose an entry with the name of a well-known program. Marks those whose program name an older entry of another publisher has.
+fn other_makers(lines: &mut [Line]) {
+    // for each name and publisher: the first day, and whether there is still something today
+    let mut by: HashMap<String, HashMap<String, (i64, bool)>> = HashMap::new();
+    for l in lines.iter() {
+        let e = by.entry(plain(&l.name)).or_default().entry(publisher(&l.id)).or_insert((l.day, false));
+        *e = (e.0.min(l.day), e.1 || l.state.is_empty());
+    }
+    for l in lines.iter_mut().filter(|l| l.state.is_empty()) {
+        let (all, own) = (&by[&plain(&l.name)], publisher(&l.id));
+        if all.iter().any(|(p, (first, there))| *p != own && *there && *first < all[&own].0) {
+            l.mark = "maker".into();
+        }
+    }
+}
+
+/// `1.1.zip`, `v2.0.dmg`, `Setup-x64.exe`: nothing in such a name says which program it is, so it must not lead to one.
+fn says_nothing(file: &str) -> bool {
+    const GENERAL: [&str; 24] = ["v", "setup", "install", "installer", "release", "win", "windows", "mac", "macos", "linux", "app", "main", "master", "latest", "download", "portable", "x", "arm", "amd", "bit", "beta", "version", "update", "file"];
+    let n = file.to_lowercase();
+    let stem = n.rsplit_once('.').map_or(n.as_str(), |x| x.0);
+    stem.strip_suffix(".tar").unwrap_or(stem).split(|c: char| !c.is_alphabetic()).all(|w| w.is_empty() || GENERAL.contains(&w))
+}
+
 /// The fingerprint to which a file name leads: the newest file of the program that had this name first.
 /// A name that many programs use (setup.exe) says nothing and is left out.
 fn names(lines: &[Line]) -> BTreeMap<[u8; 8], Key> {
     let mut by: HashMap<String, Vec<usize>> = HashMap::new();
     for (i, l) in lines.iter().enumerate() {
-        if !l.file.is_empty() && l.list != "own-part" && matches!(l.state.as_str(), "" | "old") {
+        if !l.file.is_empty() && l.list != "own-part" && matches!(l.state.as_str(), "" | "old") && !says_nothing(&l.file) {
             by.entry(tidy(&l.file)).or_default().push(i);
         }
     }
@@ -124,7 +163,7 @@ fn names(lines: &[Line]) -> BTreeMap<[u8; 8], Key> {
         let v: Vec<&Line> = v.into_iter().map(|i| &lines[i]).filter(|l| l.state.is_empty() == live).collect();
         let best = v.iter().map(|l| rank(&l.list)).min().unwrap_or(0);
         let v: Vec<&Line> = v.into_iter().filter(|l| rank(&l.list) == best).collect();
-        let family = |l: &Line| if l.list == "winget" { l.id.split('.').next().unwrap_or("").to_lowercase() } else { l.id.to_lowercase() };
+        let family = |l: &Line| if l.list == "winget" { publisher(&l.id) } else { l.id.to_lowercase() };
         let families: HashSet<String> = v.iter().map(|l| family(l)).collect();
         if families.len() > 3 {
             continue;
@@ -150,10 +189,26 @@ pub fn reports(text: &str) -> Result<Vec<Line>, Error> {
         let print = unhex::<32>(f[0]).ok_or_else(|| format!("reports.tsv: no whole fingerprint: {l}"))?;
         // Written and read once more, so that the same strict rules hold as for every other line
         let h = hex(&print);
-        let t = [&h[3..32], "withdrawn", f[1], f[2], f[3], f[4], f[5], f[6], f[7], f[8], f[9], f[10], f[11]].join("\t");
+        let t = [&h[3..32], "withdrawn", f[1], f[2], f[3], f[4], f[5], f[6], f[7], f[8], "", f[10], f[11]].join("\t"); // the maker is there for the person who reads the file
         out.push(Line::read(&h[..3], &t).map_err(|e| format!("reports.tsv: {e}"))?);
     }
     Ok(out)
+}
+
+/// read.tsv: a change of a list spoke of a harmful program, a person has read about it, and there was nothing. Takes the mark away.
+pub fn clear(lines: &mut [Line], text: &str) -> Result<(), Error> {
+    let mut good = HashSet::new();
+    for l in text.lines().filter(|l| !l.is_empty() && !l.starts_with('#')) {
+        let f: Vec<&str> = l.split('\t').collect();
+        match unhex::<32>(f[0]) {
+            Some(p) if f.len() == 3 && day_number(f[1]).is_some() && f[2].starts_with("https://") => good.insert(<Key>::try_from(&p[..16]).unwrap()),
+            _ => return Err(format!("read.tsv: a line needs fingerprint, day and address: {l}").into()),
+        };
+    }
+    for l in lines.iter_mut().filter(|l| l.mark == "said" && good.contains(&l.key)) {
+        (l.mark, l.report) = (String::new(), String::new());
+    }
+    Ok(())
 }
 
 /// A report can be of today although the list is of yesterday (or the clock of the writer is ahead).
@@ -197,8 +252,20 @@ pub fn own(text: &str) -> Result<Vec<Line>, Error> {
         .collect())
 }
 
+/// Where anybody can read the change of a list.
+pub fn change(list: &str, oid: &[u8; 20]) -> String {
+    let repo = match list {
+        "winget" => "microsoft/winget-pkgs".to_string(),
+        "cask" => "Homebrew/homebrew-cask".to_string(),
+        "scoop-Games" => "Calinou/scoop-games".to_string(),
+        n => format!("ScoopInstaller/{}", n.trim_start_matches("scoop-")),
+    };
+    format!("https://github.com/{repo}/commit/{}", hex(oid))
+}
+
 pub fn from_source(s: &Source) -> Vec<Line> {
-    s.recs
+    let said = |r: &crate::timeline::Rec| r.gone.filter(|g| r.state != State::Live && s.flagged.contains(g));
+    let mut v: Vec<Line> = s.recs
         .iter()
         .map(|r| Line {
             key: r.print[..16].try_into().unwrap(),
@@ -211,11 +278,16 @@ pub fn from_source(s: &Source) -> Vec<Line> {
             arch: r.item.arch.clone(),
             host: r.item.host.clone(),
             name: r.name.clone(),
+            mark: if said(r).is_some() { "said".into() } else { String::new() },
             file: r.item.file.clone(),
-            report: String::new(),
+            report: said(r).map(|g| change(&s.list, &g)).unwrap_or_default(),
         })
         .filter(|l| !l.id.is_empty() && !l.name.is_empty())
-        .collect()
+        .collect();
+    if s.list == "winget" {
+        other_makers(&mut v);
+    }
+    v
 }
 
 #[derive(Default)]
@@ -270,6 +342,16 @@ pub fn write(out: &Path, all: Vec<Line>, m: &Meta) -> Result<(Counts, String), E
     let mut c = count(&lines);
     c.names = names.len();
     let day = day_text(m.today);
+    let rows: Vec<&str> = m.visitor.lines().filter(|l| !l.is_empty() && !l.starts_with('#')).collect();
+    if rows.iter().any(|l| l.split('\t').count() != 5 || l.split('\t').any(|x| clean(x, 200) != x)) {
+        return Err("visitor.tsv: a line needs 5 fields of plain text".into());
+    }
+    // Two lists of one day differ in their edition, for example before and after a report. So the page notices a piece of the wrong one.
+    let mut edition = Sha::new();
+    lines.iter().for_each(|l| edition.add(format!("{}\t{}\n", hex(&l.key), l.text()).as_bytes()));
+    names.iter().for_each(|(k, v)| edition.add(format!("{}\t{}\n", hex(k), hex(v)).as_bytes()));
+    rows.iter().for_each(|r| edition.add(format!("{r}\n").as_bytes()));
+    let edition = hex(&edition.end())[..8].to_string();
     let mut whole = Sha::new();
     let _ = std::fs::remove_dir_all(out);
     std::fs::create_dir_all(out.join("p"))?;
@@ -280,7 +362,7 @@ pub fn write(out: &Path, all: Vec<Line>, m: &Meta) -> Result<(Counts, String), E
         while i < lines.len() && u32::from(lines[i].key[0]) << 4 | u32::from(lines[i].key[1] >> 4) == p {
             i += 1;
         }
-        let mut t = format!("#knownfile 1 {p:03x} {day} {}\n", i - from);
+        let mut t = format!("#knownfile 1 {p:03x} {day} {} {edition}\n", i - from);
         for l in &lines[from..i] {
             t += &l.text();
             t.push('\n');
@@ -296,24 +378,20 @@ pub fn write(out: &Path, all: Vec<Line>, m: &Meta) -> Result<(Counts, String), E
         while i < names.len() && names[i].0.starts_with(&p) {
             i += 1;
         }
-        let mut t = format!("#knownfile 1 n/{p} {day} {}\n", i - from);
+        let mut t = format!("#knownfile 1 n/{p} {day} {} {edition}\n", i - from);
         for (k, v) in &names[from..i] {
             t += &format!("{k}\t{}\n", hex(v));
         }
         whole.add(t.as_bytes());
         std::fs::write(out.join("n").join(format!("{p}.txt")), t)?;
     }
-    let rows: Vec<&str> = m.visitor.lines().filter(|l| !l.is_empty() && !l.starts_with('#')).collect();
-    if rows.iter().any(|l| l.split('\t').count() != 5 || l.split('\t').any(|x| clean(x, 200) != x)) {
-        return Err("visitor.tsv: a line needs 5 fields of plain text".into());
-    }
-    let t = format!("#knownfile 1 visitor {day} {}\n", rows.len()) + &rows.iter().map(|r| format!("{r}\n")).collect::<String>();
+    let t = format!("#knownfile 1 visitor {day} {} {edition}\n", rows.len()) + &rows.iter().map(|r| format!("{r}\n")).collect::<String>();
     whole.add(t.as_bytes());
     std::fs::write(out.join("visitor.tsv"), t)?;
     let whole = hex(&whole.end());
     let q = |v: Vec<String>| v.join(",\n");
     let j = format!(
-        "{{\n \"form\": 1,\n \"day\": \"{day}\",\n \"earliest\": \"{}\",\n \"name_signs\": {NAME_SIGNS},\n \"fingerprints\": {},\n \"lines\": {},\n \"names\": {},\n \"left_out\": {left_out},\n \"sources\": {{\n{}\n }},\n \"by\": {{\n{}\n }},\n \"whole\": \"{whole}\"\n}}\n",
+        "{{\n \"form\": 1,\n \"day\": \"{day}\",\n \"earliest\": \"{}\",\n \"edition\": \"{edition}\",\n \"name_signs\": {NAME_SIGNS},\n \"fingerprints\": {},\n \"lines\": {},\n \"names\": {},\n \"left_out\": {left_out},\n \"sources\": {{\n{}\n }},\n \"by\": {{\n{}\n }},\n \"whole\": \"{whole}\"\n}}\n",
         day_text(m.today - 2),
         c.fingerprints,
         c.lines,
@@ -326,11 +404,11 @@ pub fn write(out: &Path, all: Vec<Line>, m: &Meta) -> Result<(Counts, String), E
 }
 
 /// Reads a piece the way the page has to: whole and from the right place, or not at all.
-pub fn read_piece<'a>(name: &str, text: &'a str) -> Result<(String, Vec<&'a str>), String> {
+pub fn read_piece<'a>(name: &str, text: &'a str) -> Result<([String; 2], Vec<&'a str>), String> {
     let bad = |w: &str| Err(format!("piece {name}: {w}"));
     let Some((first, rest)) = text.split_once('\n') else { return bad("no first line") };
     let f: Vec<&str> = first.split(' ').collect();
-    if f.len() != 5 || f[0] != "#knownfile" || f[1] != "1" || f[2] != name || day_number(f[3]).is_none() {
+    if f.len() != 6 || unhex::<4>(f[5]).is_none() || f[0] != "#knownfile" || f[1] != "1" || f[2] != name || day_number(f[3]).is_none() {
         return bad("wrong first line");
     }
     if !rest.is_empty() && !rest.ends_with('\n') {
@@ -340,7 +418,7 @@ pub fn read_piece<'a>(name: &str, text: &'a str) -> Result<(String, Vec<&'a str>
     if f[4].parse() != Ok(l.len()) {
         return bad("wrong number of lines");
     }
-    Ok((f[3].to_string(), l))
+    Ok(([f[3].to_string(), f[5].to_string()], l))
 }
 
 /// All lines of a finished list, and the fingerprint over the whole.
@@ -378,8 +456,10 @@ pub fn read(dir: &Path) -> Result<(Vec<Line>, usize, String), Error> {
     let t = std::fs::read_to_string(dir.join("visitor.tsv"))?;
     whole.add(t.as_bytes());
     days.insert(read_piece("visitor", &t)?.0);
+    let now = crate::json::read(&std::fs::read_to_string(dir.join("now.json"))?).ok_or("now.json cannot be read")?;
+    days.insert(["day", "edition"].map(|k| now.get(k).text().to_string()));
     if days.len() != 1 {
-        return Err("the pieces are of different days".into());
+        return Err("the pieces and now.json are of different days or editions".into());
     }
     Ok((out, names, hex(&whole.end())))
 }
@@ -389,7 +469,7 @@ mod tests {
     use super::*;
 
     fn line(state: &str, list: &str, id: &str, version: &str, day: i64, sday: i64) -> Line {
-        Line { key: [7; 16], state: state.into(), day, sday, list: list.into(), id: id.into(), version: version.into(), arch: String::new(), host: "a.com".into(), name: id.into(), file: format!("{id}-{version}.exe"), report: if state == "withdrawn" { "https://a.com/1".into() } else { String::new() } }
+        Line { key: [7; 16], state: state.into(), day, sday, list: list.into(), id: id.into(), version: version.into(), arch: String::new(), host: "a.com".into(), name: id.into(), mark: String::new(), file: format!("{id}-{version}.exe"), report: if state == "withdrawn" { "https://a.com/1".into() } else { String::new() } }
     }
     fn said(v: Vec<Line>) -> Vec<String> {
         choose(v, 1000).into_iter().map(|l| format!("{} {} {}", l.state, l.list, l.id)).collect()
@@ -415,14 +495,61 @@ mod tests {
     }
 
     #[test]
+    fn a_change_that_speaks_of_a_harmful_program() {
+        let said = |list: &str, state: &str| Line { mark: "said".into(), report: "https://a.com/1".into(), ..line(state, list, "a", "1", 9, 12) };
+        assert_eq!(said_marks(vec![said("cask", "old")]), ["old cask said"]);
+        assert_eq!(said_marks(vec![said("cask", "old"), line("", "winget", "A.A", "1", 9, 0)]), ["old cask said"], "another list still has it: the careful one counts");
+        assert_eq!(said_marks(vec![said("cask", "old"), line("", "cask", "b", "1", 20, 0)]), [" cask "], "the same list has it again");
+        assert_eq!(said_marks(vec![said("cask", "replaced"), line("withdrawn", "cask", "a", "1", 9, 12)]), ["withdrawn cask "]);
+        // a person has read it: nothing was wrong
+        let mut v = vec![said("cask", "old")];
+        clear(&mut v, &format!("# x\n{}\t2026-12-28\thttps://a.com/1\n", "07".repeat(32))).unwrap();
+        assert_eq!((v[0].mark.as_str(), v[0].report.as_str()), ("", ""));
+        assert!(clear(&mut v, "07\t2026-12-28\thttps://a.com/1").is_err() && clear(&mut v, &format!("{}\tyesterday\thttps://a.com/1", "07".repeat(32))).is_err());
+        // a mark needs its address, and the right state
+        let t = said("cask", "old").text();
+        assert!(Line::read("070", &t).is_ok());
+        for (from, to) in [("https://a.com/1", ""), ("\told\t", "\t\t"), ("\tsaid\t", "\tmaker\t"), ("\tsaid\t", "\tSome Maker\t")] {
+            assert!(Line::read("070", &t.replacen(from, to, 1)).is_err(), "{from} -> {to}");
+        }
+    }
+    fn said_marks(v: Vec<Line>) -> Vec<String> {
+        choose(v, 1000).into_iter().map(|l| format!("{} {} {}", l.state, l.list, l.mark)).collect()
+    }
+
+    #[test]
+    fn the_name_of_another_maker() {
+        let mk = |id: &str, name: &str, day: i64, state: &str| Line { name: name.into(), ..line(state, "winget", id, "1", day, day + 1) };
+        let mut v = vec![mk("Maker.Chat", "Chat", 10, "old"), mk("Maker.Chat", "Chat", 50, ""), mk("Maker.Chat.Beta", "Chat", 60, ""), mk("stranger.Chat", "CHAT", 40, ""), mk("stranger.Other", "Other", 40, ""), mk("Gone.Other", "Other", 5, "old"), mk("Same.Day", "Twins", 7, ""), mk("Day.Same", "Twins", 7, "")];
+        other_makers(&mut v);
+        let marked: Vec<&str> = v.iter().filter(|l| l.mark == "maker").map(|l| l.id.as_str()).collect();
+        // the first day of the publisher counts, not that of the version; one that is gone altogether takes nobody's name away
+        assert_eq!(marked, ["stranger.Chat"]);
+        // the same file under both: the first publisher is named
+        let both = vec![Line { mark: "maker".into(), ..mk("stranger.Chat", "Chat", 1, "") }, mk("Maker.Chat", "Chat", 50, "")];
+        assert_eq!(choose(both, 1000)[0].id, "Maker.Chat");
+    }
+
+    #[test]
+    fn names_that_say_nothing() {
+        for n in ["1.1.zip", "124.zip", "v1.0.zip", "V5.4.2.dmg", "2.1.155.tar.gz", "Setup.exe", "Setup_6.1.176.725.exe", "Installer-v10.0-10.0.0.70.exe", "Win64.zip", "Release_x64.zip", "12-1-x64-win.zip", "1_5.zip"] {
+            assert!(says_nothing(n), "{n}");
+        }
+        for n in ["7z2606-x64.exe", "vlc-3.0.24-win64.exe", "npp.8.9.exe", "Git-2.56.1.2-64-bit.exe", "Setup.Microsoft.PowerAutomate.exe", "Miniconda3-py312_24.5.0-0-MacOSX-arm64.sh", "\u{628}\u{631}\u{646}\u{627}\u{645}\u{62c}-1.2.exe", "R-4.5.exe"] {
+            assert!(!says_nothing(n), "{n}");
+        }
+        assert_eq!(names(&[Line { file: "1.1.zip".into(), ..line("", "winget", "A.A", "1", 9, 0) }]).len(), 0);
+    }
+
+    #[test]
     fn names_lead_to_the_first_owner() {
         let mk = |k: u8, id: &str, file: &str, day: i64, state: &str| Line { key: [k; 16], file: file.into(), ..line(state, "winget", id, "1", day, day) };
         let get = |v: &[Line], n: &str| names(v).get(&sha(n.as_bytes())[..8]).map(|k| k[0]);
         // somebody takes the name of a known file later: the name still leads to the first one, there to its newest file
-        let v = [mk(1, "Good.App", "App.exe", 10, ""), mk(2, "Good.App", "app (1).exe", 20, ""), mk(3, "Bad.App", "App.exe", 30, "")];
-        assert_eq!(get(&v, "app.exe"), Some(2));
+        let v = [mk(1, "Good.App", "Tool.exe", 10, ""), mk(2, "Good.App", "tool (1).exe", 20, ""), mk(3, "Bad.App", "Tool.exe", 30, "")];
+        assert_eq!(get(&v, "tool.exe"), Some(2));
         // many languages with one name: the one with the shortest name
-        assert_eq!(get(&[mk(1, "Mozilla.Firefox.ar", "F 1.exe", 10, ""), mk(2, "Mozilla.Firefox", "F 1.exe", 10, "")], "f 1.exe"), Some(2));
+        assert_eq!(get(&[mk(1, "Mozilla.Firefox.ar", "Fox 1.exe", 10, ""), mk(2, "Mozilla.Firefox", "Fox 1.exe", 10, "")], "fox 1.exe"), Some(2));
         // setup.exe belongs to nobody
         assert_eq!(get(&[mk(1, "A.A", "setup.exe", 1, ""), mk(2, "B.B", "setup.exe", 1, ""), mk(3, "C.C", "setup.exe", 1, ""), mk(4, "D.D", "setup.exe", 1, "")], "setup.exe"), None);
         // an old one only if there is none of today; never one that was replaced

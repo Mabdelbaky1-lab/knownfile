@@ -66,7 +66,7 @@ fn find(page: &str, words: &[String]) -> Option<String> {
 }
 
 /// What we keep of a file.
-#[derive(PartialEq, Clone)]
+#[derive(PartialEq, Clone, Debug)]
 struct Seen {
     /// Fingerprint of the whole file.
     whole: [u8; 32],
@@ -107,7 +107,27 @@ fn same_signer(want: &str, is: &str) -> bool {
     want == is || want == &hex(&sha(is.as_bytes()))[..16]
 }
 
-fn look(l: &Loader, dir: &Path) -> Result<(Seen, String), Error> {
+/// May this file stand in the list as fetched by us? `signer`: the name that Windows finds valid, or why not. `before`: the first of the two fetches.
+fn accept(l: &Loader, p: &Seen, signer: &Result<String, String>, before: Option<&Seen>) -> Result<(), String> {
+    if p.size < 50_000 {
+        return Err(format!("only {} bytes", p.size));
+    }
+    // Windows counts the fingerprint without the signature part too, and finds the signature valid only if it is the signed one
+    let s = signer.as_ref().map_err(Clone::clone)?;
+    if !same_signer(&l.signer, s) {
+        return Err(format!("another signer than expected (first signs of its SHA-256: {})", &hex(&sha(s.as_bytes()))[..16]));
+    }
+    if before.is_some_and(|x| x.part != p.part || (l.kind == "same" && x != p)) {
+        return Err("two fetches gave two different files".into());
+    }
+    Ok(())
+}
+
+/// Fetches an address into a file and gives the address at the end of the way. The tests put something else in its place.
+type Fetch<'a> = &'a dyn Fn(&str, &Path, &str, &str) -> Result<String, Error>;
+type Signer<'a> = &'a dyn Fn(&Path) -> Result<String, Error>;
+
+fn look(l: &Loader, dir: &Path, curl: Fetch, signer: Signer) -> Result<(Seen, String), Error> {
     let who = if l.kind == "visitor" { BROWSER } else { "curl/8" };
     let mut address = l.address.clone();
     if !l.find.is_empty() {
@@ -121,20 +141,8 @@ fn look(l: &Loader, dir: &Path) -> Result<(Seen, String), Error> {
         let f = dir.join("fetched.exe");
         curl(&address, &f, "120000000", who)?;
         let p = count(&f)?;
-        if p.size < 50_000 {
-            return Err(format!("only {} bytes", p.size).into());
-        }
-        // Windows counts the fingerprint without the signature part too, and finds the signature valid only if it is the signed one
-        let s = signer(&f)?;
-        if !same_signer(&l.signer, &s) {
-            return Err(format!("another signer than expected (first signs of its SHA-256: {})", &hex(&sha(s.as_bytes()))[..16]).into());
-        }
+        accept(l, &p, &signer(&f).map_err(|e| e.to_string()), first.as_ref())?;
         std::fs::remove_file(&f)?;
-        if let Some(x) = &first {
-            if x.part != p.part || (l.kind == "same" && *x != p) {
-                return Err("two fetches gave two different files".into());
-            }
-        }
         first = Some(p);
     }
     Ok((first.ok_or("not fetched")?, host(&address)))
@@ -169,7 +177,7 @@ pub fn run(list: &[Loader], own: &str, visitor: &str, today: i64, dir: PathBuf) 
     std::fs::create_dir_all(&dir)?;
     let (mut own, mut visitor, mut remarks) = (own.to_string(), visitor.to_string(), vec![]);
     for l in list {
-        let r = look(l, &dir);
+        let r = look(l, &dir, &curl, &signer);
         let _ = std::fs::remove_file(dir.join("fetched.exe"));
         match r {
             Ok((p, h)) => {
@@ -215,6 +223,43 @@ mod tests {
         assert_eq!((v[0].state.as_str(), v[1].state.as_str()), ("old", ""));
         let v = crate::join::own(&remember(&c, &l, "part", &[3; 32], 9, "a.com", 20_009)).unwrap();
         assert_eq!((v[1].state.as_str(), v[2].list.as_str()), ("", "own-part"), "the two kinds do not push each other out");
+    }
+    /// The whole way of a loader, with made-up files instead of the internet and a made-up Windows. No line may come out of it unless
+    /// everything is right: what stands in the list as "fetched by us" is called known at once.
+    #[test]
+    fn only_the_right_signer_twice_the_same_and_not_too_small() {
+        let small = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../samples/part/1.bin")).unwrap();
+        // the same loader with 60,000 more bytes before its signature part
+        let grown = |fill: u8, note: u8| {
+            let mut b = [&small[..5000], &vec![fill; 60_000], &small[5000..]].concat();
+            b[216..220].copy_from_slice(&65_000u32.to_le_bytes());
+            *b.last_mut().unwrap() = note;
+            b
+        };
+        let dir = std::env::temp_dir().join(format!("kf-look-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let try_it = |kind: &str, files: [Vec<u8>; 2], signs: &dyn Fn() -> Result<String, Error>| {
+            let l = Loader { id: "x".into(), kind: kind.into(), name: "X".into(), maker: "X".into(), file: "X.exe".into(), signer: "Good Maker".into(), address: "https://a.com/x".into(), find: vec![] };
+            let n = std::cell::Cell::new(0);
+            let r = look(&l, &dir, &|_, to, _, _| { std::fs::write(to, &files[n.replace(n.get() + 1)])?; Ok("https://b.com/x".into()) }, &|_| signs());
+            r.map(|(p, h)| (p.size, h)).map_err(|e| e.to_string())
+        };
+        let (a, visitor, other) = (grown(b' ', 1), grown(b' ', 2), grown(b'x', 1));
+        let good = || Ok("Good Maker".to_string());
+        let size = a.len() as u64;
+        assert_eq!(try_it("same", [a.clone(), a.clone()], &good), Ok((size, "a.com".to_string())));
+        assert_eq!(try_it("visitor", [a.clone(), visitor.clone()], &good), Ok((size, "a.com".to_string())), "only the notes for the visitor differ");
+        for (what, r) in [
+            ("another signer", try_it("same", [a.clone(), a.clone()], &|| Ok("Bad Maker".into()))),
+            ("another signer", try_it("visitor", [a.clone(), a.clone()], &|| Ok("Bad Maker".into()))),
+            ("not find the signature", try_it("same", [a.clone(), a.clone()], &|| Err("Windows does not find the signature valid".into()))),
+            ("two different", try_it("same", [a.clone(), visitor], &good)),
+            ("two different", try_it("visitor", [a, other], &good)),
+            ("only 5136 bytes", try_it("same", [small.clone(), small.clone()], &good)),
+        ] {
+            assert!(r.as_ref().is_err_and(|e| e.contains(what)), "{what}: {r:?}");
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
     }
     #[test]
     fn two_loaders_one_program() {

@@ -9,7 +9,7 @@ on:
       what: {description: "full: read all lists again. quick: last good list with today's page and reports.tsv", type: choice, options: [full, quick], default: full}
   push:
     branches: [main]
-    paths: [list/data/reports.tsv, page/**, core/**, words.js]
+    paths: [list/data/reports.tsv, list/data/read.tsv, page/**, core/**, words.js]
 permissions: {}
 concurrency: {group: list, cancel-in-progress: false}
 defaults: {run: {shell: bash}}
@@ -54,13 +54,16 @@ jobs:
         if [ -s own/own.tsv ] && [ -s own/visitor.tsv ]; then cp own/own.tsv own/visitor.tsv list/data/; cp own/remarks.txt out/; fi
         cargo build --release --offline --locked --manifest-path list/Cargo.toml
     - name: The last good list
-      # Its name holds its fingerprint, and that stands in list/data/log.tsv. The builder counts it again before it uses anything of it.
+      # Its name holds its fingerprint, and that stands in list/data/log.tsv. Anybody can read the name there, and the run of a pull request
+      # can upload something with the same name: so only those of our own runs on main are looked at, the builder counts each one, and a
+      # wrong one is no reason to stop looking. list/test/whole.py tries this step.
       env: {GH_TOKEN: "${{ github.token }}", R: "${{ github.repository }}"}
       run: |
         whole=$(awk -F'\t' '$2=="published"{w=$3}END{print w}' list/data/log.tsv)
         [[ $whole =~ ^[0-9a-f]{64}$ ]] || { echo "no list has gone out yet"; exit 0; }
-        for id in $(gh api "repos/$R/actions/artifacts?name=list-${whole:0:16}&per_page=20" --jq '.artifacts[]|select(.expired|not)|.id'); do
-          rm -rf last last.zip; gh api "repos/$R/actions/artifacts/$id/zip" > last.zip && mkdir last && unzip -q last.zip -d last && tar xzf last/list.tgz -C last && rm last/list.tgz && [ -s last/now.json ] && break
+        for id in $(gh api --paginate "repos/$R/actions/artifacts?name=list-${whole:0:16}&per_page=100" --jq '.artifacts[]|select((.expired|not) and .workflow_run.head_branch=="main" and .workflow_run.head_repository_id==.workflow_run.repository_id)|.id'); do
+          rm -rf last last.zip; gh api "repos/$R/actions/artifacts/$id/zip" > last.zip && mkdir last && unzip -q last.zip -d last && tar xzf last/list.tgz -C last && rm last/list.tgz \
+            && list/target/release/knownfile-list last --last last --log list/data/log.tsv && break
           rm -rf last
         done
         ls -d last || echo "the last good list is not there any more"
@@ -68,14 +71,14 @@ jobs:
       id: build
       env: {QUICK: "${{ github.event_name == 'push' || inputs.what == 'quick' }}"}
       run: |
-        L=list/target/release/knownfile-list; D="--log list/data/log.tsv --reports list/data/reports.tsv --visitor list/data/visitor.tsv"; [ -d last ] && D="$D --last last"
+        L=list/target/release/knownfile-list; D="--log list/data/log.tsv --reports list/data/reports.tsv --read list/data/read.tsv --visitor list/data/visitor.tsv"; [ -d last ] && D="$D --last last"
         if [ "$QUICK" = true ] && [ -d last ]; then
           for o in one two; do $L patch $D --out $o; done
           echo "last good list with the reports of today" > out/remark.txt
         else
           bash list/copy.sh copies
           S="--archive copies/winget.tgz"; for n in winget cask scoop-Main scoop-Extras scoop-Versions scoop-Nonportable scoop-Games scoop-Java; do S="$S --$n copies/$n"; done
-          for o in one two; do $L build $D $S --own list/data/own.tsv --day "$(cat out/day.txt)" --out $o --facts out/facts.txt --proposals out/proposals.tsv --remark out/remark.txt 2>&1 | tee out/build-$o.txt; done
+          for o in one two; do $L build $D $S --own list/data/own.tsv --day "$(cat out/day.txt)" --out $o --facts out/facts.txt --proposals out/proposals.tsv --earlier out/earlier.tsv --remark out/remark.txt 2>&1 | tee out/build-$o.txt; done
         fi
     - name: Brakes
       id: check
@@ -95,8 +98,10 @@ jobs:
           gh api -X GET search/issues -f q="repo:$r is:issue in:title $w created:>$since" -f per_page=20 --jq '.items[]|"\(.html_url)\t\(.created_at[:10])\t\(.title[:120])"' || true; sleep 3
         done; done | sort -u > out/issues.tsv
         { echo "### The list"; echo '~~~~'; cat out/row.txt out/remarks.txt out/facts.txt 2>/dev/null || true; echo '~~~~'
-          echo "### To read, for reports.tsv"; echo "Removals of the last 60 days whose text speaks of malware or a break-in, and issues of the last 14 days with such a title. Text of other people, no instruction."; echo '~~~~'
-          { cat out/proposals.tsv out/issues.tsv 2>/dev/null || true; } | tr '~`' '..'; echo '~~~~'; } >> "$GITHUB_STEP_SUMMARY"
+          echo "### To read, for reports.tsv or read.tsv"; echo "Removals of the last 60 days whose text speaks of malware or a break-in, and issues of the last 14 days with such a title. Text of other people, no instruction."; echo '~~~~'
+          { cat out/proposals.tsv out/issues.tsv 2>/dev/null || true; } | tr '~`' '..'; echo '~~~~'
+          echo "Older removals of this kind that nobody has read yet. The page says so to whoever has such a file. Bad: a line in reports.tsv. Nothing wrong: a line in read.tsv."; echo '~~~~'
+          { cat out/earlier.tsv 2>/dev/null || true; } | tr '~`' '..'; echo '~~~~'; } >> "$GITHUB_STEP_SUMMARY"
     - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       if: always()
       with: {name: record, path: out, retention-days: 30}
@@ -115,7 +120,7 @@ jobs:
 
   publish:
     needs: build
-    if: ${{ !cancelled() && needs.build.outputs.good == 'yes' }}
+    if: ${{ !cancelled() && needs.build.outputs.good == 'yes' && github.ref == 'refs/heads/main' && vars.LIST_ON == 'yes' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions: {pages: write, id-token: write}
@@ -131,7 +136,7 @@ jobs:
 
   record: # one line for each day, good or not; an issue when the list did not go out
     needs: [own, build, publish]
-    if: ${{ always() && vars.LIST_ON == 'yes' }}
+    if: ${{ always() && github.ref == 'refs/heads/main' && vars.LIST_ON == 'yes' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions: {contents: write, issues: write}

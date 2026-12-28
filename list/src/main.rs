@@ -2,6 +2,7 @@
 //!   build   reads the copies of all lists and writes the pieces
 //!   check   the brakes: may this list go out?
 //!   patch   puts reports.tsv into the last good list at once, without reading the big lists again
+//!   last    is this copy of the last list the one that log.tsv names?
 //!   own     fetches the small loaders (only on GitHub's computers)
 mod brakes;
 mod git;
@@ -111,12 +112,16 @@ fn build(a: &Args) -> Result<(), Error> {
     let reports = join::until(join::reports(&a.read("reports")?)?, today);
     lines.extend(join::own(&a.read("own")?)?);
     lines.extend(reports.iter().cloned());
+    join::clear(&mut lines, &a.read("read")?)?;
 
     if let Ok(p) = a.get("facts") {
         std::fs::write(p, facts(&good, today))?;
     }
     if let Ok(p) = a.get("proposals") {
-        std::fs::write(p, proposals(&good, &reports, today))?;
+        std::fs::write(p, proposals(&good, &reports, &a.read("read")?, &|sday| today - sday <= 60))?;
+    }
+    if let Ok(p) = a.get("earlier") {
+        std::fs::write(p, proposals(&good, &reports, &a.read("read")?, &|sday| today - sday > 60))?;
     }
     if let Ok(p) = a.get("remark") {
         std::fs::write(p, kept.join("; "))?;
@@ -126,21 +131,15 @@ fn build(a: &Args) -> Result<(), Error> {
     Ok(())
 }
 
-/// Taken off by a change whose text speaks of malware, in the last 60 days. For a person to read; nothing is marked by itself.
-/// The form is that of reports.tsv, only the address must be replaced by that of the report.
-fn proposals(good: &[Source], known: &[Line], today: i64) -> String {
+/// Taken off by a change whose text speaks of malware. For a person to read: until then the page says that nobody has read it yet.
+/// Was it bad? Then the line goes into reports.tsv, with the address of the report. Was it nothing? Then fingerprint, day and address go into read.tsv.
+fn proposals(good: &[Source], known: &[Line], read: &str, when: &dyn Fn(i64) -> bool) -> String {
     let have: HashSet<_> = known.iter().map(|l| l.key).collect();
     let mut o = vec![];
     for s in good {
-        let repo = match s.list.as_str() {
-            "winget" => "microsoft/winget-pkgs".to_string(),
-            "cask" => "Homebrew/homebrew-cask".to_string(),
-            "scoop-Games" => "Calinou/scoop-games".to_string(),
-            n => format!("ScoopInstaller/{}", &n[6..]),
-        };
-        for r in s.recs.iter().filter(|r| r.state != State::Live && today - r.sday <= 60 && !have.contains(&r.print[..16])) {
+        for r in s.recs.iter().filter(|r| r.state != State::Live && when(r.sday) && !have.contains(&r.print[..16]) && !read.contains(&sha::hex(&r.print))) {
             let Some(g) = r.gone.filter(|g| s.flagged.contains(g)) else { continue };
-            let (print, day, sday, link) = (sha::hex(&r.print), day_text(r.day), day_text(r.sday), format!("https://github.com/{repo}/commit/{}", sha::hex(&g)));
+            let (print, day, sday, link) = (sha::hex(&r.print), day_text(r.day), day_text(r.sday), join::change(&s.list, &g));
             let f: [&str; 12] = [&print, &day, &sday, &s.list, &r.id, &r.item.version, &r.item.arch, &r.item.host, &r.name, "", &r.item.file, &link];
             o.push(f.join("\t") + "\n");
         }
@@ -181,6 +180,7 @@ fn patch(a: &Args) -> Result<(), Error> {
     let today = day_number(now.get("day").text()).ok_or("the last now.json has no day")?;
     lines.retain(|l| l.state != "withdrawn");
     lines.extend(join::until(join::reports(&a.read("reports")?)?, today));
+    join::clear(&mut lines, &a.read("read")?)?;
     let (c, whole) = join::write(Path::new(a.get("out")?), lines, &join::Meta { today, sources: &last_days(&last)?, visitor: &a.read("visitor")? })?;
     eprintln!("the list of {} with {} reports: {} fingerprints, {whole}", day_text(today), c.by.iter().filter(|x| x.0.ends_with("withdrawn")).map(|x| x.1).sum::<usize>(), c.fingerprints);
     Ok(())
@@ -236,12 +236,13 @@ fn main() {
         "build" => build(&a).map(|()| 0),
         "check" => check(&a),
         "patch" => patch(&a).map(|()| 0),
+        "last" => last_good(&a).map(|_| 0),
         "own" => own(&a).map(|()| 0),
         "head" => {
             println!("{}", brakes::HEAD);
             Ok(0)
         }
-        _ => Err("commands: build, check, patch, own (see list/README.md)".into()),
+        _ => Err("commands: build, check, patch, last, own (see list/README.md)".into()),
     };
     match r {
         Ok(c) => std::process::exit(c),

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The whole builder with small made-up lists: states, days, poisoned entries, every brake, a list that does not answer, a report at once.
 Everything happens in a temporary folder, without the internet.   python3 -I list/test/whole.py [--keep]"""
-import calendar, hashlib, json, os, random, shutil, subprocess, sys, tempfile, time
+import calendar, hashlib, json, os, random, shutil, subprocess, sys, tempfile, time, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -93,6 +93,9 @@ W.change("2026-12-24", "Twins", dict(wg("Twin.One", "7", [("x64", E + "twin-7.0.
 # poison: hidden signs, HTML, a host that pretends, no fingerprint, tabs, a day of long ago
 W.change("2026-12-25", "Poison", dict(wg("Evil.Name", "1.0", [("x64", "https://good.com@evil.example/<img src=x>\u202egpj.exe", fp("evil"))], "Good\u202e\u200b Zip<script>\\t\t", "A" * 500)))
 W.change("2019-01-01", "New version, dated back", wg("Evil.Date", "1.0", [("x64", E + "date-1.0.exe", fp("dated back"))], "Dated Back"))
+# a stranger takes the name of a program that has been there for long; a file name that says nothing
+W.change("2026-12-25", "New package: stranger.Zip", wg("stranger.Zip", "0.1", [("x64", E + "zip-0.1-setup.exe", fp("stranger"))], "Good  ZIP"))
+W.change("2026-12-25", "New package: Quick.Thing", wg("Quick.Thing", "1.1", [("x64", E + "1.1.zip", fp("quick"))], "Quick Thing"))
 W.change("2026-12-26", "One without a fingerprint", {"manifests/n/No/Print/1/No.Print.installer.yaml": "PackageIdentifier: No.Print\nPackageVersion: 1\nInstallers:\n- Architecture: x64\n  InstallerSha256: nothing\n"})
 
 C = Repo("cask")
@@ -126,7 +129,7 @@ REPORT = "\t".join([fp("trojan"), "2026-11-22", "2026-11-26", "winget", "Pdf.Mak
 OWN = "\t".join([fp("loader"), "99", "2026-12-20", "2026-12-25", "loader", "Loader", "Loader Ltd", "example.com", "Loader.exe", "whole"]) + "\n"
 FIXED = "".join("\t".join([fp("crowd%d" % i)[:32], "2025-01-10", "winget", "example.com", "App%d" % i]) + "\n" for i in range(20))
 VISITOR = open(os.path.join(ROOT, "data", "visitor.tsv")).read()
-F = {"own": data("own.tsv", OWN), "reports": data("reports.tsv", REPORT), "visitor": data("visitor.tsv", VISITOR), "fixed": data("fixed.tsv", FIXED), "log": data("log.tsv", "")}
+F = {"read": data("read.tsv", "# none\n"), "own": data("own.tsv", OWN), "reports": data("reports.tsv", REPORT), "visitor": data("visitor.tsv", VISITOR), "fixed": data("fixed.tsv", FIXED), "log": data("log.tsv", "")}
 
 
 def run(*a):
@@ -135,10 +138,10 @@ def run(*a):
 
 
 def build(src, out, day="2026-12-28", **more):
-    a = ["build", "--day", day, "--archive", src + "/winget.tgz", "--out", out, "--proposals", T + "/proposals.tsv", "--facts", T + "/facts.txt", "--remark", T + "/remark.txt"]
+    a = ["build", "--day", day, "--archive", src + "/winget.tgz", "--out", out, "--proposals", T + "/proposals.tsv", "--earlier", T + "/earlier.tsv", "--facts", T + "/facts.txt", "--remark", T + "/remark.txt"]
     for n in ["winget", "cask"] + ["scoop-" + b for b in S]:
         a += ["--" + n, src + "/" + n]
-    for k in ("own", "reports", "visitor"):
+    for k in ("own", "reports", "visitor", "read"):
         a += ["--" + k, F[k]]
     for k, v in more.items():
         a += ["--" + k, v]
@@ -185,7 +188,7 @@ try:
         "never seen": [],
     }.items():
         say(short(A, s) == want, "%s: %s" % (s, short(A, s)))
-    say(find(A, "gone")[0][9:11] == ["The Gone Tool", ""], "the name of a program that is gone was asked for: %s" % find(A, "gone")[0][9:11])
+    say(find(A, "gone")[0][9] == "The Gone Tool" and "Gone Ltd" not in open(A + "/p/%s.txt" % fp("gone")[:3]).read(), "the name of a program that is gone was asked for, the maker stays out: %s" % find(A, "gone")[0][9])
     say(find(A, "whale 1")[0][11] == "whale-1.0-55.dmg", "address of a cask filled in: " + find(A, "whale 1")[0][11])
     ev = find(A, "evil")[0]
     say(ev[8] == "evil.example" and ev[9] == "Good Zip<script>\\t" and ev[10] == "" and ev[11] == "<img src=x>gpj.exe", "poisoned entry: real host, hidden signs gone, short: %s" % [ev[8], ev[9], ev[11]])
@@ -193,6 +196,24 @@ try:
     say("%s\t%s\n" % (n[:16], fp("gz2606")[:32]) in open("%s/n/%s.txt" % (A, n[:3])).read(), "the file name leads to its entry")
     p = open(T + "/proposals.tsv").read()
     say(p.count("\n") == 1 and "Gone.Two" in p, "one removal of the last 60 days is proposed for reading (the older one and the known report are not)")
+
+    e = open(T + "/earlier.tsv").read()
+    say(e.count("\n") == 1 and "Gone.Tool" in e, "and the one of long ago stands in a list of its own")
+
+    print("marks")
+    say([l[10] for l in find(A, "stranger")] == ["maker"] and [l[10] for l in find(A, "gz2606")] == [""], "a stranger with the name of a known program is marked, the first one is not")
+    say([(l[10], l[12][:49]) for l in find(A, "gone")] == [("said", "https://github.com/microsoft/winget-pkgs/commit/" + l[12][48]) for l in find(A, "gone")], "taken off by a change that speaks of a harmful program: %s" % find(A, "gone")[0][10:])
+    say(find(A, "trojan")[0][10] == "" and find(A, "trojan")[0][12] == "https://example.com/report/1", "with a report it is taken off, no longer only 'said'")
+    q = hashlib.sha256(b"1.1.zip").hexdigest()
+    say(q[:16] not in open("%s/n/%s.txt" % (A, q[:3])).read(), "1.1.zip leads nowhere")
+    F["read"] = data("read2.tsv", fp("gone") + "\t2026-12-28\thttps://example.com/nothing\n")
+    build(src, B)
+    say(find(B, "gone")[0][10:] == ["", "gone-1.0.exe", ""] and "Gone.Tool" not in open(T + "/earlier.tsv").read(), "a person has read it, there was nothing: the mark is gone")
+    say(json.load(open(B + "/now.json"))["edition"] != now["edition"] and open(B + "/p/000.txt").read().split("\n")[0].split(" ")[3:] == ["2026-12-28", open(B + "/p/000.txt").read().split("\n")[0].split(" ")[4], json.load(open(B + "/now.json"))["edition"]], "another list of the same day has another edition, and every piece names it")
+    F["read"] = data("read3.tsv", "nothing\n")
+    c, _, e = build(src, B)
+    say(c == 2 and "read.tsv" in e, "a mistake in read.tsv stops the job")
+    F["read"] = data("read.tsv", "# none\n")
 
     print("brakes")
     build(src, B)
@@ -227,6 +248,7 @@ try:
     spoil("a line lost", "wrong number of lines", edit(P, L, "\n" + L))
     spoil("a piece of another place", "wrong first line", edit(P, "#knownfile 1 ", "#knownfile 1 f"))
     spoil("a piece missing", "form", lambda d: os.remove(d + "/p/abc.txt"))
+    spoil("a piece of another edition of the same day", "editions", edit(P, " " + now["edition"], " 0000000f"))
     spoil("one sign changed after the building", "form: now.json", edit(P, "26.06", "26.07"))
     spoil("a name that leads nowhere", "leads nowhere", edit("/n/%s.txt" % n[:3], fp("gz2606")[:32], "0" * 32))
     B2 = T + "/b2"
@@ -319,14 +341,52 @@ try:
 
     print("a report at once, without reading the big lists")
     F["reports"] = data("r4.tsv", REPORT + "\t".join([fp("twin"), "2026-12-24", "2026-12-30", "winget", "Twin.One", "7", "x64", "example.com", "Twin One", "Maker", "twin-7.0.exe", "https://example.com/report/2"]) + "\n")
-    c, _, e = run("patch", "--last", A, "--log", log, "--reports", F["reports"], "--visitor", F["visitor"], "--out", B)
+    c, _, e = run("patch", "--last", A, "--log", log, "--reports", F["reports"], "--read", F["read"], "--visitor", F["visitor"], "--out", B)
     say(c == 0 and short(B, "twin") == [("withdrawn", "2026-12-24", "2026-12-28", "winget", "Twin.One", "7")] and short(B, "gz2606") == short(A, "gz2606"), "the new report is in: %s" % short(B, "twin"))
     say(check(B)[0] == 0, "and the list passes the brakes")
+    say(json.load(open(B + "/now.json"))["edition"] != now["edition"], "a page can tell its pieces from those before the report, although the day is the same")
+    say(run("last", "--last", A, "--log", log)[0] == 0 and run("last", "--last", B, "--log", log)[0] == 2, "only the list that log.tsv names counts as the last one")
+
+    print("the step of the workflow that looks for the last good list")
+    yml = open(os.path.join(ROOT, "..", ".github", "workflows", "list.yml"), encoding="utf-8").read()
+    step = yml[yml.index("- name: The last good list"):]
+    step = step[step.index("run: |\n") + 7:]
+    step = "".join(l[8:] + "\n" for l in step[: step.index("\n    - name:")].split("\n"))
+    if shutil.which("jq") and shutil.which("unzip"):
+        lab = T + "/step"
+        os.makedirs(lab + "/list/data")
+        os.makedirs(lab + "/list/target/release")
+        os.makedirs(lab + "/bin")
+        shutil.copy(log, lab + "/list/data/log.tsv")
+        os.symlink(BIN, lab + "/list/target/release/knownfile-list")
+        for n, d in (("good", A), ("other", B)):
+            subprocess.run(["tar", "czf", lab + "/list.tgz", "-C", d, "."], check=True)
+            with zipfile.ZipFile("%s/%s.zip" % (lab, n), "w") as z:
+                z.write(lab + "/list.tgz", "list.tgz")
+        open(lab + "/broken.zip", "wb").write(open(lab + "/good.zip", "rb").read()[:999])
+        run_ = lambda branch="main", repo=1: {"head_branch": branch, "head_repository_id": repo, "repository_id": 1}
+        # the newest first, as GitHub gives them: of a stranger, of another branch, broken, another list, the right one
+        offered = [(9, "other", run_(repo=2)), (8, "other", run_(repo=2, branch="patch-1")), (7, "other", run_(branch="try")), (6, "broken", run_()), (5, "other", run_()), (4, "good", run_())]
+        json.dump({"artifacts": [{"id": i, "expired": False, "workflow_run": r} for i, _, r in offered]}, open(lab + "/artifacts.json", "w"))
+        for i, n, _ in offered:
+            shutil.copy("%s/%s.zip" % (lab, n), "%s/%d.zip" % (lab, i))
+        open(lab + "/bin/gh", "w").write('#!/bin/bash\nfor a; do case $a in */zip) i=${a%/zip}; i=${i##*/}; echo $i >> "$LAB/asked"; exec cat "$LAB/$i.zip" ;; esac; done\nexec jq -r "${@: -1}" "$LAB/artifacts.json"\n')
+        os.chmod(lab + "/bin/gh", 0o755)
+        env = dict(ENV, PATH=lab + "/bin:" + os.environ["PATH"], LAB=lab, R="a/b")
+        r = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", step], cwd=lab, env=env, capture_output=True, text=True)
+        asked = open(lab + "/asked").read().split()
+        say(r.returncode == 0 and json.load(open(lab + "/last/now.json"))["whole"] == now["whole"], "it goes on until it has the right one: " + r.stderr.strip().split("\n")[-1][:90])
+        say(asked == ["6", "5", "4"], "and does not even load what strangers and other branches have put there: %s" % asked)
+        json.dump({"artifacts": [{"id": 5, "expired": False, "workflow_run": run_()}]}, open(lab + "/artifacts.json", "w"))
+        r = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", step], cwd=lab, env=env, capture_output=True, text=True)
+        say(r.returncode == 0 and not os.path.exists(lab + "/last") and "not there any more" in r.stdout, "only a wrong one is there: none is used")
+    else:
+        print("  left out: jq or unzip is missing")
     F["reports"] = data("r5.tsv", "# none\n")
-    c, _, e = run("patch", "--last", B, "--log", log, "--reports", F["reports"], "--visitor", F["visitor"], "--out", T + "/c")
+    c, _, e = run("patch", "--last", B, "--log", log, "--reports", F["reports"], "--read", F["read"], "--visitor", F["visitor"], "--out", T + "/c")
     say(c == 2 and "not the one" in e, "a last list that log.tsv does not name is not used -> " + e.strip())
     log = data("log5.tsv", HEAD + check(B)[1])
-    run("patch", "--last", B, "--log", log, "--reports", F["reports"], "--visitor", F["visitor"], "--out", T + "/c")
+    run("patch", "--last", B, "--log", log, "--reports", F["reports"], "--read", F["read"], "--visitor", F["visitor"], "--out", T + "/c")
     say(short(T + "/c", "twin") == [], "a report taken back: the entry is out at once and comes back with the next full run")
 finally:
     if "--keep" in sys.argv:

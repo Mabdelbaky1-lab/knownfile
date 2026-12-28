@@ -4,7 +4,7 @@ import { dirname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..'), read = p => readFileSync(join(root, p), 'utf8');
-let bad = 0, links = 0; const say = s => { bad++; console.log('BAD', s) };
+let bad = 0, links = 0, writers = 0; const say = s => { bad++; console.log('BAD', s) };
 const PROJECT = 'https://github.com/Mabdelbaky1-lab/knownfile/';
 const pages = readdirSync(root).filter(f => f.endsWith('.md'));
 const anchors = p => [...read(p).replace(/```[^]*?```/g, '').matchAll(/^#+ (.+)$/gm)].map(m => m[1].toLowerCase().replace(/`/g, '').replace(/[^\p{L}\p{N}\p{M} _-]/gu, '').replace(/ /g, '-'));
@@ -39,6 +39,9 @@ for (const f of flows) { const s = read(join(folder, f));
   if (/secrets\.(?!GITHUB_TOKEN)/.test(s)) say(f + ': uses a secret key');
   if (!/^permissions:/m.test(s)) say(f + ': says nothing about rights at the top');
   if (/pull_request_target/.test(s)) say(f + ': pull_request_target');
-  for (const job of s.split(/^ {2}(?=[\w-]+:\s*(?:#.*)?$)/m).slice(1)) if (/^ {6}(contents|pages): write/m.test(job) && !(/refs\/heads\/main/.test(job) && /vars\.\w+ == 'yes'/.test(job))) say(`${f}: a job may write without "only from main" and the switch: ${job.split('\n')[0]}`) }
+  // the rights can stand on lines of their own or in one line with braces; the two locks have to stand in the condition of the job itself
+  for (const job of s.split(/^ {2}(?=[\w-]+:\s*(?:#.*)?$)/m).slice(1)) { if (!/\b(contents|pages|packages|id-token)\s*:\s*write\b|write-all/.test(job)) continue; writers++;
+    const when = (/^ {4}if:.*(\n {6,}.*)*/m.exec(job) || [''])[0]; if (!(/github\.ref == 'refs\/heads\/main'/.test(when) && /vars\.\w+ == 'yes'/.test(when))) say(`${f}: a job may write without "only from main" and the switch: ${job.split('\n')[0]}`) } }
+if (writers < 3) say(`only ${writers} jobs that may write were found: this test looks past them`);
 
 console.log(`${pages.length} pages, ${links} links, ${flows.length} workflows, ${bad} problems`); process.exit(bad ? 1 : 0);
