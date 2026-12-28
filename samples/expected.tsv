@@ -1,0 +1,31 @@
+#file	name (JSON)	answer on 2026-12-28	fingerprint	remark
+01.bin	"HelloTool-2.4.1-setup.exe"	known	7d58286313bfcf62a474e3be46c36da3e5d79d98fb4bb48e48021f3af399e039	on the list for weeks
+02.bin	"HelloTool-2.5.0-setup.exe"	fresh	6e15e17c8f7cd29fa1ec6932b87c928ddb7ff6ca199352e4542821404d3675e2	came in 6 days ago
+03.bin	"HelloTool-2.4.9-setup.exe"	known	044dd7ee49c5cd1d41ac43c0f3b33a405d72f4c00446286c2414c3821cedb621	came in 7 days ago
+04.bin	"HelloTool-1.0.0-setup.exe"	old	d1f37c06cc8d45aaeb13e9362a622c8ec44d5eeb315f71940a1f68e51ffd4857	gone from the list, no warning
+05.bin	"HelloTool-2.0.0-setup.exe"	replaced	c13b7a21b029add2112be0a8f98492ef8c009bd77ae85b6a82d707c8a7d7b7b3	another file took its place
+06.bin	"HelloTool-2.0.0-setup.exe"	known	50b5a536a90b7b8a0d2dde55382ac8b5bc43a8031ed33efd0076939885931f50	the file that took the place of number 5
+07.bin	"HelloTool-2.2.0-setup.exe"	withdrawn	2037796d3dce545520d4bf49963e5ecc5a89143ac46170079f69bfac629996e7	taken off after a report
+08.bin	"SampleLoader.exe"	known	43c583727c8f31ee06412b80ab9f822e655a8ef7ed1dceccf4621e9c032381e2	own fetch: never 'fresh', although it is of today
+09.bin	"Hello-3.1-arm64.dmg"	known	4ba5147e546dbb3014402fee4003d823baa12fad4735c71df807f1bccc237656	Homebrew names no maker
+10.bin	"hello-cli-0.9.zip"	known	566d2e30dc45f26e77a2714ed6769cb30a8e6f94dfedd984ee3cc539c7c5f79a	Scoop has no program name: the short name stands there
+11.bin	"TwinSetup-7.0.exe"	known	67bb5cfe046aa8471cf9e28491ed426af28d32dd48860c75eda6e9fa76e43a3d	one fingerprint, two programs: two lines, name both
+12.bin	"HelloTool-2.4.1-setup.exe"	nameclue	302888bb5d22ab779997c3ea67a3d5a1e7cba57fd763a9615a2be7aff62cd788	right name, other content
+13.bin	"HelloTool-2.4.1-setup (1).exe"	nameclue	b2cc24237ae832e8e93f6b01077492df5a75cc6b9172dc65aca18779aa3f862c	the browser's (1) does not count
+14.bin	"hellotool-2.4.1-SETUP - Copy.exe"	nameclue	c5f589d41d6c94907045fc4a3a614ebcfbb2efde1767e7eac25976bf1e04df8b	' - Copy' and big letters do not count
+15.bin	"Whale.dmg"	known	d14013e3c96e7f1d04310d789e0ed7c23817db991de216fa8f712ec506488065	a name without a number
+16.bin	"Whale.dmg"	unknown	70dbb1ca174c104c1f5452290e356c4794e6a0d38bbbdb189275beb15c46bad2	same name without a number: unknown, with the sentence about the name
+17.bin	"SomethingNobodyKnows-1.2.3.exe"	unknown	9a8f1bacb41b87299a8ba2a294fd5a711a99723bf058e64fdd5134ec1a67168a	on no list
+18.bin	"tool-without-ending"	unknown	f5b554cfede698096ebe42a6a51c6997377777324515ec1e2d162b3a315e2aab	the first bytes say that it is a program
+19.bin	"ChromeSetup.exe"	visitor	ef1997ebec7981e74306f036db54b3039e4e585dcd9c26b0374dd7784d9ad7af	name of a loader that is made anew for each visitor
+20.bin	"invoice.pdf.exe"	disguised	3cd164f5bdd1c4f73c9f4269d679c901e26791276d37e0f1a512207136965dcc	two endings
+21.bin	"paper.pdf"	disguised	6623e1a78980432ff5e42ead69f50023ea02dca96e08fe8d54825af5fec11400	program inside, ending of a paper
+22.bin	"photo\u202egnp.exe"	disguised	fec15ac2ba5967b8dc1866915d6ddb82cabcbc49eaff13aa5c3f0ca30d2a60e1	U+202E in the name: show it as a mark
+23.bin	"install.bat"	script	306f613a5d9c81c260d88d481357eaba3f04ad45a55b6423cdb1358f32c33218	
+24.bin	"notes.txt"	noprogram	72e524d00177a783e835dcfe652528939b2c2510e2963939e92ae0bfc8f7b702	
+25.bin	"HelloTool-2.4.1-empty.exe"	empty	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	0 bytes
+26.bin	"HelloTool-2.6.0-setup.exe.crdownload"	unfinished	008bcfb73b8589e69a64febbe58ca85aad8b9329dc9fca60f90b42c995826c61	
+27.bin	"<img src=x onerror=alert(1)>.exe"	unknown	8fa9f550458408f423944dcc0d1b0c8cf30d56b602d56b555285c7f3372dad1e	shown as text, nothing runs
+28.bin	"PieceMissing-1.0.exe"	listfail	da3f507218c4c46ff0d5578c757d6593e730fcb2886c100e99d8fe325bd4d903	the piece is not there (404)
+29.bin	"PieceCutOff-1.0.exe"	listfail	c620f9bf92ce905f3655a669ddf1b4fb4ee913b9b41f987376b069be60dbe98d	the piece has fewer lines than its first line says
+30.bin	"PieceOfAnother-1.0.exe"	listfail	62ceeb64130f74815681631402c9829721608471d52cbe1cd1cfb74229558d19	the first line names another piece

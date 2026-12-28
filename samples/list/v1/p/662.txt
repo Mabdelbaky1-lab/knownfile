@@ -1,0 +1,7 @@
+#knownfile 1 662 2026-12-28 6
+3aa3ab8c79e378c157377975cca2d		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1	Neighbour	neighbour-662-1.0.exe	
+476180d45886fbfc8587144211617		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3	Neighbour	neighbour-662-3.0.exe	
+4ce0de6586c7a5c2419e8f9ba9cf5		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4	Neighbour	neighbour-662-4.0.exe	
+a1b981ad3d03075109c342729657b		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0	Neighbour	neighbour-662-0.0.exe	
+a9191b2489e7f4d25b7a02f0c03a5		2025-06-15		winget	Neighbour.App5	5.0	x86	example.net	Neighbour 5	Neighbour	neighbour-662-5.0.exe	
+c87856a6a4ffa86313c63b777b7d1		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2	Neighbour	neighbour-662-2.0.exe	

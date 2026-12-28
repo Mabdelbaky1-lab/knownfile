@@ -1,0 +1,7 @@
+#knownfile 1 c5f 2026-12-28 6
+1fd9b13c6cfa65677251a70d8ab93		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2	Neighbour	neighbour-c5f-2.0.exe	
+385da26fc2e37224de0a1a783efab		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0	Neighbour	neighbour-c5f-0.0.exe	
+5a82f3fd5ea7fc234e4aea064d673		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3	Neighbour	neighbour-c5f-3.0.exe	
+5feb0121fa7ef8a7647f9475c6026		2025-06-15		winget	Neighbour.App5	5.0	x86	example.net	Neighbour 5	Neighbour	neighbour-c5f-5.0.exe	
+8b45cee65b7fde92444f85eb2bb0b		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1	Neighbour	neighbour-c5f-1.0.exe	
+f382b6e7c9203a6a90996359b0c23		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4	Neighbour	neighbour-c5f-4.0.exe	

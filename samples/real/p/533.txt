@@ -1,0 +1,2 @@
+#knownfile 1 533 2026-12-28 1
+66338d258b8538ec1e7c673655de7	withdrawn	2026-11-22	2026-11-26	winget	Avanquestpdfforge.PDFCreator-Free	6.3.1	x64	download.pdfforge.org	PDFCreator Free		PDFCreator-6_3_1-Setup.exe	https://github.com/microsoft/winget-pkgs/issues/489061

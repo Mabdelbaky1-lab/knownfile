@@ -1,0 +1,7 @@
+#knownfile 1 8fa 2026-12-28 6
+44d599fa9d417eb8acab48c5ba50e		2025-06-15		winget	Neighbour.App5	5.0	x86	example.net	Neighbour 5	Neighbour	neighbour-8fa-5.0.exe	
+b2d0271f1da30e7ef9f1b39b125d8		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2	Neighbour	neighbour-8fa-2.0.exe	
+ce887ebc1438238b0784b86a3577d		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1	Neighbour	neighbour-8fa-1.0.exe	
+e9ec704d314f969836ee4fdf6ef0f		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3	Neighbour	neighbour-8fa-3.0.exe	
+ee05022a0288a05fd396a5a8a8273		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4	Neighbour	neighbour-8fa-4.0.exe	
+ee8ecea73ce6d628162e451501638		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0	Neighbour	neighbour-8fa-0.0.exe	
