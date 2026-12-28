@@ -4,6 +4,7 @@ version = "1.0.0"
 edition = "2021"
 license = "MIT"
 description = "Which file is it? SHA-256, the list, and the order of the decisions. No other crates."
+readme = "README.md"
 
 [lib]
 name = "knownfile_core"

@@ -1,0 +1,51 @@
+# core
+
+Which file is it? This is the one place where the page, the command and the builder of the list agree: the fingerprint (SHA-256), the form of the list, the order of the decisions, the comparing of names, the pattern, the answer of GitHub.
+
+It reads no disk and asks no network. No crates of other people. MIT licence.
+
+## One door
+`ask(text) -> text`, JSON in and JSON out, the same in Rust and in the module for the page. When it needs a piece of the list, it says which one; fetch it, put it into `got` and ask again.
+
+```js
+const got = {}; let last = false, a;
+for (;;) {
+  a = c.ask({ do: 'decide', name, size, hash, head, today: '2026-12-28', got, last });
+  if (a.want) for (const p of a.want) got[p] = await load(p);              // the text, or null when it did not load
+  else if (a.again) { for (const p of a.again) got[p] = await loadPastTheCache(p); last = true }
+  else break;
+}
+```
+
+| `do` | Fields | Answer |
+|---|---|---|
+| `before` | `name`, `size`, `folder` | `key`: `unfinished`, `empty`, `appfolder` or `null` (read the file) |
+| `decide` | `name`, `hash` (64 signs), `head` (first 16 to 4,096 bytes as hex), `today`, `got`, `last`, `typed` | `want`, `again` or an answer |
+| `worth` | `name`, `head` | `worth`: is this file looked at in a folder? |
+| `fingerprint` | `text` | `hash`, or `null` and `n`, the number of signs typed |
+| `compare` | `a`, `b` | `key`: `same` or `diff` |
+| `cells` | `hash` | `motifs`: two motifs of 16 rows with 16 signs: `.` empty, `o` outer, `i` inner colour |
+| `tidy` | `name` | `tidy`, `seen`, `key` |
+| `repo` | `text` | `repo`, `project`, `releases`, or `error: 'notgh'` |
+| `github` | `repo`, `name`, `hash`, `today`, `project`, `releases` | `project` or `noproject` with `g` and `more`, or `error`: `none`, `norel`, `limit`, `net` |
+
+Every answer has `key`, `tone`, `rank` (order in a folder) and `exit` (exit code of the command). A question that cannot be understood gives `{"error":"ask"}`.
+
+## Rules that the tests hold fast
+- A piece that is missing, cut off, too old, of another place or with one bad line counts as not loaded: `listfail`, never `unknown`. Only `disguised` is said without a list.
+- `withdrawn` needs a public report with an https address, or the line is refused.
+- "New" means less than seven days **of the list**. The visitor's clock cannot make a new file look old.
+- One fingerprint may have several lines: withdrawn, replaced, known, new, old, in this order. `replaced` does not count while the same list still has the file.
+- On GitHub all 64 signs are compared, in the list the first 32.
+- A signer's name that is only read from the file is never shown on the page. The module cannot even read it.
+
+## Build and test
+```
+sh build.sh                                   dist/simd.wasm and dist/plain.wasm
+cargo test --offline --release                values, damaged pieces, wrong answers, odd names, made-up Windows programs
+cargo build --offline --release --example ask
+node tests/module.js                          module against Rust: 40,000 questions, every file size up to 300 bytes
+node tests/browser.js PAGE.html               a page that checks the module in the browser that opens it
+node tests/large.js 5                         more than 4 GB; compare with: cargo run --release --example large 5
+node tests/speed.js 1024
+```
