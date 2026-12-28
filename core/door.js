@@ -14,7 +14,9 @@ async function openCore(bytes) {
     add(chunk) { for (let o = 0; o < chunk.length; o += PIECE) { const s = chunk.subarray(o, o + PIECE); view(x.buf(), PIECE).set(s); x.add(s.length) } },
     peek: () => hex(x.peek()),
     end: () => hex(x.end()),
-    ask(question) { const q = to.encode(JSON.stringify(question)), at = x.room(q.length); view(at, q.length).set(q); const a = x.ask(); return JSON.parse(from.decode(view(a, x.len()))) },
+    raw(text) { const q = to.encode(text), at = x.room(q.length); view(at, q.length).set(q); const a = x.ask(); return from.decode(view(a, x.len())) },
+    ask(question) { return JSON.parse(this.raw(JSON.stringify(question))) },
+    memory: () => x.memory.buffer.byteLength,
   };
 }
 if (typeof module !== 'undefined') module.exports = { openCore, hasSimd };
