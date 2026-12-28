@@ -1,0 +1,22 @@
+[package]
+name = "knownfile"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.90"
+license = "MIT"
+description = "Tells you which program file you have: bit for bit the same as one that a public list or a GitHub project recorded, or not"
+repository = "https://github.com/Mabdelbaky1-lab/knownfile"
+publish = false
+
+[dependencies]
+knownfile-core = { path = "../core" }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[lints.rust]
+unused_must_use = "deny"

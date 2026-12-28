@@ -1,0 +1,41 @@
+name: A wrong entry
+description: The page shows your file as another program, marks a file although nothing is wrong with it, or does not know about a public report.
+title: "Wrong entry: "
+labels: [wrong-entry]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for telling us. **Please never attach the file itself, and no link that starts a download.** The fingerprint is enough.
+  - type: input
+    id: fingerprint
+    attributes:
+      label: Fingerprint (SHA-256)
+      description: 64 signs. On the page you find them under "Details for experts".
+      placeholder: 9b697f65ecc2d9b0152f5ee96d72dde522a7827690349d9307935dacf40f42ec
+    validations:
+      required: true
+  - type: dropdown
+    id: what
+    attributes:
+      label: What is wrong?
+      options:
+        - The file is another program than the page says
+        - The file is marked, but nothing is wrong with it
+        - There is a public report about this file, and the page does not know it
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: How do you know?
+      description: One sentence is enough. If there is a public report or a page of the maker about it, please give its address.
+    validations:
+      required: true
+  - type: checkboxes
+    id: maker
+    attributes:
+      label: About you (you can leave this out)
+      options:
+        - label: I work for the maker of this program.
