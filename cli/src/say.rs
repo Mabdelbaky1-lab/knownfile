@@ -152,3 +152,26 @@ pub fn say(w: &Words, a: &Value, file: &str, finish: Finish) -> Said {
     said.note = w.has(&of("n")).then(|| finish(w.get(&of("n")), &fields));
     said
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::words::json;
+
+    #[test]
+    fn names_of_programs() {
+        let p = |n: &str, v: &str| program(&json(&format!(r#"{{"name":"{n}","ver":"{v}"}}"#)).unwrap());
+        assert_eq!(p("7-Zip", "26.06"), "7-Zip 26.06");
+        assert_eq!(p("Python 3.14", "3.14"), "Python 3.14");
+        assert_eq!(p("Hello", ""), "Hello");
+    }
+
+    #[test]
+    fn filling() {
+        let f = [("a", "**x** {b}".to_string()), ("b", "\u{1b}[31mred\u{202e}".to_string())];
+        assert_eq!(plain("**{a}**, {b}.", &f), "**x** {b}, \u{fffd}[31mred\u{fffd}."); // what is filled in is not read again
+        let mut parts = Vec::new();
+        fill("a **{b}** c", &f, |s, strong, field| parts.push((s.to_string(), strong, field)));
+        assert!(parts.contains(&("\u{fffd}[31mred\u{fffd}".into(), true, true)) && parts.contains(&(" c".into(), false, false)));
+    }
+}

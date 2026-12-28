@@ -4,7 +4,7 @@
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -63,6 +63,9 @@ const server = createServer((q, a) => { const r = answers[q.url.slice(1)]; a.sta
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const mine = sha(readFileSync(join(samples, 'files/17.bin'))), other = 'b'.repeat(64);
 const asset = (name, d, n = 12345) => ({ name, digest: d && 'sha256:' + d, download_count: n }), version = (tag_name, assets) => ({ tag_name, assets, draft: false, published_at: '2026-12-01T09:00:00Z' });
+// The name of the archive has no piece in the samples, so the list gets an empty one.
+const more = join(lab, 'more'); cpSync(listFolder, more, { recursive: true });
+{ const piece = core.ask({ do: 'tidy', name: 'tool-2.zip' }).path; writeFileSync(join(more, piece), `#knownfile 1 ${piece.slice(0, -4)} ${TODAY} 0\n`) }
 const tool = { full_name: 'some/tool', created_at: '2019-05-14T00:00:00Z', stargazers_count: 1240, fork: false };
 const cases = {
   found: [tool, [version('v2', [asset('a.exe', other)]), version('v1', [asset('b.exe', mine)])]],
@@ -75,6 +78,6 @@ for (const [what, [p, r, name = 'SomethingNobodyKnows-1.2.3.exe']] of Object.ent
   const file = join(lab, name); copyFileSync(join(samples, 'files/17.bin'), file);
   answers = { 'repos/some/tool': p, 'repos/some/tool/releases?per_page=20': r, 'repos/some/tool/releases?per_page=20&page=1': r };
   const f = { name, hash: mine }, a = await P.askProject('some/tool', f);
-  same(`GitHub, ${what}, ${lang}`, spoken(a, lang), await run(lang, ['--offline', listFolder, '--project', 'some/tool', file], { KNOWNFILE_GITHUB: `http://127.0.0.1:${server.address().port}/` })) }
+  same(`GitHub, ${what}, ${lang}`, spoken(a, lang), await run(lang, ['--offline', more, '--project', 'some/tool', file], { KNOWNFILE_GITHUB: `http://127.0.0.1:${server.address().port}/` })) }
 server.close(); rmSync(lab, { recursive: true, force: true });
 console.log(`${good} parts of answers are the same, ${bad} are not`); process.exit(bad || good < 300 ? 1 : 0);
