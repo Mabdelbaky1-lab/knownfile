@@ -134,7 +134,7 @@ cargo install --git https://github.com/Mabdelbaky1-lab/knownfile knownfile
 
 ## البناء والاختبار
 
-يشغّل الأمر <code dir="ltr">./check.sh</code> كل الاختبارات في نحو دقيقة: الأساس المشترك والأمر والنصوص باللغتين والصفحة. ويلزمك Rust وNode 22 أو أحدث وPython 3.
+يشغّل الأمر <code dir="ltr">./check.sh</code> كل الاختبارات في نحو دقيقة: الأساس المشترك والقائمة والأمر والنصوص باللغتين والصفحة. ويلزمك Rust وNode 22 أو أحدث وPython 3.
 
 القرارات في مجلد <code dir="ltr">core</code>، مرة واحدة للصفحة وللأمر معًا. ويصنع <code dir="ltr">list</code> القائمة، وفي <code dir="ltr">page</code> الصفحة، وفي <code dir="ltr">cli</code> الأمر، وفي [words.js](words.js) كل الجمل باللغتين. والتغييرات في [CHANGELOG.md](CHANGELOG.md).
 

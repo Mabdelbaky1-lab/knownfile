@@ -65,7 +65,7 @@ const mine = sha(readFileSync(join(samples, 'files/17.bin'))), other = 'b'.repea
 const asset = (name, d, n = 12345) => ({ name, digest: d && 'sha256:' + d, download_count: n }), version = (tag_name, assets) => ({ tag_name, assets, draft: false, published_at: '2026-12-01T09:00:00Z' });
 // The name of the archive has no piece in the samples, so the list gets an empty one.
 const more = join(lab, 'more'); cpSync(listFolder, more, { recursive: true });
-{ const piece = core.ask({ do: 'tidy', name: 'tool-2.zip' }).path; writeFileSync(join(more, piece), `#knownfile 1 ${piece.slice(0, -4)} ${TODAY} 0\n`) }
+{ const piece = 'n/' + core.ask({ do: 'tidy', name: 'tool-2.zip' }).key.slice(0, 3); writeFileSync(join(more, piece + '.txt'), `#knownfile 1 ${piece} ${TODAY} 0\n`) }
 const tool = { full_name: 'some/tool', created_at: '2019-05-14T00:00:00Z', stargazers_count: 1240, fork: false };
 const cases = {
   found: [tool, [version('v2', [asset('a.exe', other)]), version('v1', [asset('b.exe', mine)])]],

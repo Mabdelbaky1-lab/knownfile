@@ -23,8 +23,18 @@ unsafe extern "system" {
     fn RegOpenKeyExW(key: HKEY, sub: *const u16, options: u32, rights: u32, out: *mut HKEY) -> u32;
     fn RegCloseKey(key: HKEY) -> u32;
     fn RegQueryInfoKeyW(
-        key: HKEY, class: *mut u16, class_len: *mut u32, reserved: *mut u32, keys: *mut u32, longest_key: *mut u32, longest_class: *mut u32,
-        values: *mut u32, longest_name: *mut u32, longest_value: *mut u32, security: *mut u32, time: *mut c_void,
+        key: HKEY,
+        class: *mut u16,
+        class_len: *mut u32,
+        reserved: *mut u32,
+        keys: *mut u32,
+        longest_key: *mut u32,
+        longest_class: *mut u32,
+        values: *mut u32,
+        longest_name: *mut u32,
+        longest_value: *mut u32,
+        security: *mut u32,
+        time: *mut c_void,
     ) -> u32;
 }
 
@@ -127,7 +137,6 @@ pub fn colours() -> bool {
 pub fn windows_is_arabic() -> bool {
     unsafe { GetUserDefaultUILanguage() & 0x3ff == 1 }
 }
-
 
 /// Was the console window opened only for this program? So it is after a double click or a right click, but not in a terminal.
 pub fn own_console() -> bool {

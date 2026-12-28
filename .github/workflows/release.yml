@@ -1,0 +1,98 @@
+# Makes a draft of a release with the command for Windows, Mac and Linux. A person looks at the draft and presses "Publish".
+#
+# Three locks: it runs only from main, only after check.yml is green, and only if the owner has set the switch.
+# The switch: Settings, Secrets and variables, Actions, Variables: PUBLISH_COMMAND = yes. Without it the programs are built and nothing else happens.
+name: release
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    uses: ./.github/workflows/check.yml
+
+  build:
+    needs: check
+    strategy:
+      matrix:
+        include:
+          - { on: windows-2025, targets: x86_64-pc-windows-msvc, name: knownfile-windows-x64.exe }
+          - { on: windows-2025, targets: aarch64-pc-windows-msvc, name: knownfile-windows-arm64.exe }
+          - { on: macos-15, targets: aarch64-apple-darwin x86_64-apple-darwin, name: knownfile-mac }
+          - { on: ubuntu-24.04, targets: x86_64-unknown-linux-musl, name: knownfile-linux-x64 }
+          - { on: ubuntu-24.04-arm, targets: aarch64-unknown-linux-musl, name: knownfile-linux-arm64 }
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGETS: ${{ matrix.targets }}
+      NAME: ${{ matrix.name }}
+      RUSTFLAGS: ${{ startsWith(matrix.on, 'windows') && '-C target-feature=+crt-static' || '' }}      # needs no other files from Microsoft
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: |
+          mkdir out; made=()
+          for t in $TARGETS; do
+            rustup target add "$t"
+            cargo build --release --locked --manifest-path cli/Cargo.toml --target "$t"
+            made+=("$(ls cli/target/$t/release/knownfile cli/target/$t/release/knownfile.exe 2>/dev/null | head -1)")
+          done
+          if [ ${#made[@]} -gt 1 ]; then lipo -create -output "out/$NAME" "${made[@]}"; else cp "${made[0]}" "out/$NAME"; fi
+      - name: It starts, and says its version
+        if: ${{ matrix.targets != 'aarch64-pc-windows-msvc' }}
+        run: |
+          "out/$NAME" --version | tee version.txt
+          grep --quiet --line-regexp "knownfile $(sed -n 's/^version = "\(.*\)"/\1/p' cli/Cargo.toml | head -1)" <(tr -d '\r' < version.txt)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.name }}
+          path: out/${{ matrix.name }}
+          if-no-files-found: error
+          retention-days: 7
+
+  draft:
+    needs: build
+    if: ${{ github.ref == 'refs/heads/main' && vars.PUBLISH_COMMAND == 'yes' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write           # the draft
+      id-token: write           # the proof where the programs were built
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: out
+          merge-multiple: true
+      - name: Version, notes and fingerprints
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' cli/Cargo.toml | head -1)"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          awk -v version="$version" '$1 == "##" { on = ($2 == version); next } on' CHANGELOG.md > notes.md
+          grep --quiet '[a-z]' notes.md
+          test "$(ls out | wc -l)" -eq 5
+          (cd out && sha256sum knownfile-* > SHA256SUMS.txt && cat SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY")
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: out/knownfile-*
+      - name: Draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "v$VERSION" out/* --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA"
+          --title "KnownFile $VERSION" --notes-file notes.md

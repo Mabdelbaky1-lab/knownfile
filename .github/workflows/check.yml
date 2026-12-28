@@ -1,0 +1,50 @@
+# Runs ./check.sh on Linux, Mac and Windows, and tries the right-click entry on a real Windows.
+name: check
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:      # release.yml asks for the same before it builds anything
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Rust for the module of the page
+        run: |
+          rustup target add wasm32-unknown-unknown
+          rustup component add rustfmt clippy
+      - name: Everything
+        run: ./check.sh
+      - name: The right-click entry comes, works and goes without a trace
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        run: python tests/windows/menu.py cli/target/release/knownfile.exe
+      - name: Logs
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: logs-${{ matrix.on }}
+          path: target/check
+          retention-days: 7

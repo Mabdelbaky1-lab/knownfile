@@ -153,11 +153,14 @@ impl Show {
         }
         s.push_str(&format!("\n{}", self.paint("2", &self.details(one, about))));
         s.push('\n');
-        self.text(if self.window { s.trim_start() } else { &s }, match tone {
-            "red" => 2,
-            "gold" => 1,
-            _ => 0,
-        });
+        self.text(
+            if self.window { s.trim_start() } else { &s },
+            match tone {
+                "red" => 2,
+                "gold" => 1,
+                _ => 0,
+            },
+        );
     }
 
     fn body(&self, s: &mut String, said: &Said, tone: &str, file: &str) {
