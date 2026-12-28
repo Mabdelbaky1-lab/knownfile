@@ -37,8 +37,8 @@ Tests: `cargo test --offline`, then `cargo build --release --offline`, `python3 
 ## How the list could be poisoned, and what stands against it
 | Attack or accident | What happens |
 |---|---|
-| A bad file gets onto winget, as PDFCreator did | New files are called new for seven days. If it is replaced, the old fingerprint turns to `replaced` by itself. If it is only taken off, it turns to `old`. If the change speaks of a harmful program, the page says at once that nobody has read about it yet; if not, **nobody is warned until a person writes a line in `reports.tsv`**. The job lists what is worth reading in the summary of each run, also the older ones |
-| An entry with the name of a well-known program | The page names the entry, such as `lencx.ChatGPT`, and asks whether it belongs to the maker. If another publisher had the name first, it is gold |
+| A harmful file gets onto winget, as one under the name of PDFCreator did in November 2026 | New files are called new for seven days. If it is replaced, the old fingerprint turns to `replaced` by itself. If it is only taken off, it turns to `old`. If the change speaks of a harmful program, the page says at once that nobody has read about it yet; if not, **nobody is warned until a person writes a line in `reports.tsv`**. The job lists what is worth reading in the summary of each run, also the older ones |
+| An entry of somebody else with the name of a well-known program | The page names the entry, such as `somebody.WellKnownApp`, and asks whether it belongs to the maker. If another publisher had the name first, it is gold |
 | A change with a date of long ago, so that a bad file does not look new | The day of the change before counts |
 | A bad file under an old version number | It counts from its own day, not from the day of the version |
 | `https://good.com@bad.com/`, hidden signs, signs that turn the text, HTML, endless names | The real host is shown; hidden signs go; texts are cut; everything is shown as text only |

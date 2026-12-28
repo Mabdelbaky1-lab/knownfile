@@ -31,7 +31,7 @@ After a miss, the page can also ask GitHub whether a certain project published t
 ## What it cannot do
 
 - **It is no promise that a program does no harm.** It tells you which file you have, not how the file behaves.
-- If the maker's own server was broken into, a list may have recorded the bad file too. That happened in November 2026: a changed installer of PDFCreator stood on winget's list for four days ([the public report](https://github.com/microsoft/winget-pkgs/issues/489061)). That is why new entries are marked, and why entries that were taken off stay in our list.
+- A harmful file can come from the maker's own address, and then a list records that one too. In November 2026 an unsigned installer of PDFCreator, which users reported as harmful, stood on winget's list for four days ([the public report](https://github.com/microsoft/winget-pkgs/issues/489061)). The signed one has been back since then. That is why new entries are marked, and why entries that were taken off stay in our list.
 - Some installers are made anew for every visitor and can be on no list. Chrome, Firefox, Opera and Dropbox do that. On Windows we compare the program without the maker's notes. If that does not fit either, for example because the maker's program is newer than our list, the page shows you how to look at the signature. For Firefox on the Mac it can only say that this is normal, and where to get the file.
 - Anyone can propose an entry for winget, even one with the name of a well-known program. So look at the entry that the page names, for example `7zip.7zip`: does it belong to the maker you wanted?
 - Two downloads that are the same prove little if both came from the same place.
