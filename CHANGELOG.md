@@ -24,6 +24,7 @@ Nothing here is dropped, it only did not fit into the first version.
 - A hint when the file is a program for remote control, because callers talk people into installing those.
 - Opening the page itself without internet after the first visit.
 - Sharing the result of a folder.
+- Firefox for the Mac without the maker's notes, as it already works for Windows.
 - More loaders: Spotify and Chrome for the Mac, CutePDF. Homebrew's other places for fonts and old programs.
 - A faster fingerprint for the command, and for browsers without SIMD.
 - F-Droid, if the project agrees.

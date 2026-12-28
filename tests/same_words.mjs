@@ -38,7 +38,7 @@ function same(what, p, c) {
 const lab = mkdtempSync(join(tmpdir(), 'knownfile-')), jobs = [];
 const loadFrom = folder => async path => readFileSync(join(folder, path), 'utf8');
 const samples = join(root, 'samples'), listFolder = join(samples, 'list/v1');
-const rows = [...text(join(samples, 'expected.tsv')).trim().split('\n').slice(1).map(l => l.split('\t')).map(([file, quoted]) => [join(samples, 'files', file), JSON.parse(quoted)]), ...['1.bin', '2.bin'].map(f => [join(samples, 'part', f), 'VisitorLoader.exe'])];
+const rows = [...text(join(samples, 'expected.tsv')).trim().split('\n').slice(1).map(l => l.split('\t')).map(([file, quoted]) => [join(samples, 'files', file), JSON.parse(quoted)]), ...['1.bin', '2.bin'].map(f => [join(samples, 'part', f), 'VisitorLoader.exe']), ...['Firefox 162.0.2.dmg', 'Firefox Setup 162.0.2.exe'].map(n => [join(samples, 'files/17.bin'), n])];
 for (const [i, [file, name]] of rows.entries()) jobs.push(async () => {
   const bytes = readFileSync(file);
   if (process.platform === 'win32' && /[<>:"/\\|?*]/.test(name)) return;

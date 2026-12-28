@@ -292,12 +292,14 @@ pub fn read_visitors(text: &str) -> Result<Vec<App<'_>>, &'static str> {
     Ok(apps.to_vec())
 }
 
-/// Used when `visitor.tsv` did not load: the four that we saw on 28 December 2026.
+/// Used when `visitor.tsv` did not load: what we saw on 28 December 2026.
 pub fn known_visitors<'a>() -> Vec<App<'a>> {
-    const SEEN: &str = "#knownfile 1 visitor 2026-12-28 4
+    const SEEN: &str = "#knownfile 1 visitor 2026-12-28 6
 chromesetup.exe\tGoogle Chrome\tGoogle LLC\t2026-12-28\twww.google.com
 dropboxinstaller.exe\tDropbox\tDropbox, Inc\t2026-12-28\twww.dropbox.com
+firefox *.dmg\tMozilla Firefox\t\t2026-12-28\twww.firefox.com
 firefox installer.exe\tMozilla Firefox\tMozilla Corporation\t2026-12-28\twww.firefox.com
+firefox setup *.exe\tMozilla Firefox\tMozilla Corporation\t2026-12-28\twww.firefox.com
 operasetup.exe\tOpera\tOpera Norway AS\t2026-12-28\twww.opera.com
 ";
     read_visitors(SEEN).unwrap_or_default()

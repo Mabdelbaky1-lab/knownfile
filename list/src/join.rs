@@ -304,7 +304,7 @@ pub fn write(out: &Path, all: Vec<Line>, m: &Meta) -> Result<(Counts, String), E
         std::fs::write(out.join("n").join(format!("{p}.txt")), t)?;
     }
     let rows: Vec<&str> = m.visitor.lines().filter(|l| !l.is_empty() && !l.starts_with('#')).collect();
-    if rows.iter().any(|l| l.split('\t').count() != 5 || clean(&l.replace('\t', " "), 1000) != l.replace('\t', " ")) {
+    if rows.iter().any(|l| l.split('\t').count() != 5 || l.split('\t').any(|x| clean(x, 200) != x)) {
         return Err("visitor.tsv: a line needs 5 fields of plain text".into());
     }
     let t = format!("#knownfile 1 visitor {day} {}\n", rows.len()) + &rows.iter().map(|r| format!("{r}\n")).collect::<String>();

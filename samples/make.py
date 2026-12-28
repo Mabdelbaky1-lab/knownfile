@@ -143,10 +143,12 @@ def main():
         text = "#knownfile 1 n/%s %s %d\n" % (p, DAY, len(L)) + "".join(l + "\n" for l in L)
         whole.update(text.encode())
         write(os.path.join(root, "n", p + ".txt"), text)
-    visitor = "#knownfile 1 visitor %s 4\n" % DAY + "".join("\t".join(r) + "\n" for r in [
+    visitor = "#knownfile 1 visitor %s 6\n" % DAY + "".join("\t".join(r) + "\n" for r in [
         ("chromesetup.exe", "Google Chrome", "Google LLC", DAY, "www.google.com"),
         ("dropboxinstaller.exe", "Dropbox", "Dropbox, Inc", DAY, "www.dropbox.com"),
+        ("firefox *.dmg", "Mozilla Firefox", "", DAY, "www.firefox.com"),
         ("firefox installer.exe", "Mozilla Firefox", "Mozilla Corporation", DAY, "www.firefox.com"),
+        ("firefox setup *.exe", "Mozilla Firefox", "Mozilla Corporation", DAY, "www.firefox.com"),
         ("operasetup.exe", "Opera", "Opera Norway AS", DAY, "www.opera.com")])
     whole.update(visitor.encode())
     write(os.path.join(root, "visitor.tsv"), visitor)

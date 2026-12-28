@@ -336,7 +336,7 @@ fn disguised(why: &str) -> Fields {
 /// Some makers write notes for each download into the signature part of a loader. Without that part it is the same for everybody,
 /// and our own fetch has recorded it. This says "the same program", never "the same file": the program can read those notes.
 fn same_program<'a>(asked: &Asked<'a>, head: &[u8]) -> Result<Option<Line<'a>>, Stop> {
-    const MOST: u64 = 60_000_000; // loaders are small
+    const MOST: u64 = 120_000_000; // the largest is Firefox's full installer with 97 MB
     if asked.size > MOST {
         return Ok(None);
     }

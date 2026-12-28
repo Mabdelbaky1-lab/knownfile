@@ -61,6 +61,11 @@ for (const [from, name, hash, part] of loaders) {
 { const b = readFileSync(join(root, 'samples/part/1.bin')), q = join(lab, 'changed.exe'); b[4000] ^= 1; writeFileSync(q, b); is('one letter of the program changed', (await asked(['--offline', list, q])).one.answer === 'part', false);
   const long = join(lab, 'longer.exe'); writeFileSync(long, Buffer.concat([readFileSync(join(root, 'samples/part/1.bin')), Buffer.from('more')])); is('something hangs behind the signature', (await asked(['--offline', list, long])).one.answer === 'part', false) }
 
+for (const [n, mac] of [['Firefox 162.0.2.dmg', true], ['Firefox Setup 162.0.2 (1).exe', false]]) {
+  const p = join(lab, n); copyFileSync(join(root, 'samples/files/17.bin'), p); const r = await asked(['--offline', list, p]);
+  is(n + ' is changed for each visitor too', [r.exit, r.one.answer, r.one.steps.length], [3, 'visitor', mac ? 3 : 2]); is('and Windows is only named for Windows', /Windows/.test((await run(['--offline', list, p])).out), !mac);
+}
+
 // ---- days ----
 is('new on 28 December', (await text('02')).answer, 'fresh');
 const later = (await asked(['--offline', list, place['02']], { KNOWNFILE_TODAY: '2027-01-20' }));

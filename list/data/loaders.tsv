@@ -10,5 +10,6 @@ avg	same	AVG AntiVirus Free	Gen Digital	avg_antivirus_free_setup.exe	Gen Digital
 pidgin	same	Pidgin	Pidgin	pidgin-2.14.14.exe	625744c65f4e2847	https://pidgin.im/install/	sourceforge.net pidgin .exe
 chrome	visitor	Google Chrome	Google	ChromeSetup.exe	Google LLC	https://dl.google.com/tag/s/appguid%3D%7B8A69D345-D564-463C-AFF1-A69D9E530F96%7D%26iid%3D%7B00000000-0000-0000-0000-000000000000%7D%26lang%3Den%26browser%3D5%26usagestats%3D0%26appname%3DGoogle%2520Chrome%26needsadmin%3Dprefers%26ap%3D-arch_x64-statsdef_1%26installdataindex%3Dempty/update2/installers/ChromeSetup.exe	
 firefox	visitor	Mozilla Firefox	Mozilla	Firefox Installer.exe	Mozilla Corporation	https://download.mozilla.org/?product=firefox-stub&os=win&lang=en-US	
+firefox-full	visitor	Mozilla Firefox	Mozilla	Firefox Setup *.exe	Mozilla Corporation	https://download.mozilla.org/?product=firefox-latest-ssl&os=win64&lang=en-US	
 opera	visitor	Opera	Opera	OperaSetup.exe	Opera Norway AS	https://net.geo.opera.com/opera/stable/windows	
 dropbox	visitor	Dropbox	Dropbox	DropboxInstaller.exe	Dropbox, Inc	https://www.dropbox.com/download?plat=win	

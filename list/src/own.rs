@@ -119,7 +119,7 @@ fn look(l: &Loader, dir: &Path) -> Result<(Seen, String), Error> {
     let mut first: Option<Seen> = None;
     for _ in 0..2 {
         let f = dir.join("fetched.exe");
-        curl(&address, &f, "60000000", who)?;
+        curl(&address, &f, "120000000", who)?;
         let p = count(&f)?;
         if p.size < 50_000 {
             return Err(format!("only {} bytes", p.size).into());

@@ -18,6 +18,7 @@ en: {
     withdrawn: 'Delete it. If you have already opened it, follow the steps below.',
     nameclue: 'Do not open it yet. Download it again.',
     visitor: 'On Windows, look who signed it before you open it.',
+    visitorMac: 'Did you get it from {host}? If not, download it there.',
     unknown: 'That is not a warning. Choose below where you got it.',
     project: 'If this is the project you meant, this is its file.',
     young: 'Look closely at the project before you open the file.',
@@ -38,7 +39,7 @@ en: {
   // The same answers without the file's name, for a link and a picture.
   bare: {
     nameclue: { h: 'The name fits a known program, but the file is another one', b: 'The list knows a file with this name, but **something inside is different**.' },
-    visitor: { h: 'By its name, this is a small installer made anew for each visitor', b: 'Every visitor gets another file, so **no list can know it**. The name alone proves nothing: anyone can give a file this name.' },
+    visitor: { h: 'By its name, this is an installer made anew for each visitor', b: 'Every visitor gets another file, so **no list can know it**. The name alone proves nothing: anyone can give a file this name.' },
     disguised: { h: 'This is a program that looks like something else', b: 'By its name it looks like a document or a picture. **Inside is a program.**' },
     script: { h: 'This is a script', b: 'Scripts are on no list. Do not take that as good news: **a script can do as much as a program**.' }
   },
@@ -79,6 +80,7 @@ ar: {
     withdrawn: 'احذفه. وإن كنت قد فتحته، فاتبع الخطوات في الأسفل.',
     nameclue: 'لا تفتحه الآن. نزّله من جديد.',
     visitor: 'في ويندوز، انظر من وقّعه قبل أن تفتحه.',
+    visitorMac: 'هل نزّلته من {host}؟ إن لم يكن كذلك، فنزّله من هناك.',
     unknown: 'هذا ليس تحذيرًا. اختر في الأسفل من أين حصلت عليه.',
     project: 'إن كان هذا هو المشروع الذي قصدته، فهذا ملفه.',
     young: 'دقّق في المشروع قبل أن تفتح الملف.',
@@ -98,7 +100,7 @@ ar: {
   },
   bare: {
     nameclue: { h: 'الاسم يطابق برنامجًا معروفًا، لكن الملف مختلف', b: 'تعرف القائمة ملفًا بهذا الاسم، لكن **في داخل هذا الملف شيئًا مختلفًا**.' },
-    visitor: { h: 'يدل الاسم على أنه مثبّت صغير يُصنع من جديد لكل زائر', b: 'يحصل كل زائر على ملف مختلف، لذلك **لا يمكن لأي قائمة أن تعرفه**. والاسم وحده لا يثبت شيئًا، فأي شخص يستطيع أن يسمّي ملفًا بهذا الاسم.' },
+    visitor: { h: 'يدل الاسم على أنه مثبّت يُصنع من جديد لكل زائر', b: 'يحصل كل زائر على ملف مختلف، لذلك **لا يمكن لأي قائمة أن تعرفه**. والاسم وحده لا يثبت شيئًا، فأي شخص يستطيع أن يسمّي ملفًا بهذا الاسم.' },
     disguised: { h: 'هذا برنامج يبدو كأنه شيء آخر', b: 'يوحي اسمه بأنه مستند أو صورة، لكن **في داخله برنامجًا**.' },
     script: { h: 'هذا ملف أوامر', b: 'لا توجد ملفات الأوامر في أي قائمة، وليس هذا خبرًا مطمئنًا: **ملف الأوامر يستطيع أن يفعل ما يفعله البرنامج**.' }
   },

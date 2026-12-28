@@ -64,6 +64,9 @@ const tests = {
     }
     await open(); const c = PARTS[0].bytes.slice(); c[4000] ^= 1; must((await check(file('VisitorLoader.exe', c))) !== 'part', 'one letter of the program changed');
   },
+  async 'Firefox for the Mac and its full installer are changed for each visitor: no alarm'() {
+    for (const [n, mac] of [['Firefox 162.0.2.dmg', true], ['Firefox Setup 162.0.2.exe', false]]) { await open(); same(await check(file(n, 'MZ Firefox')), 'visitor', n); same(txt('#answer').includes('Digital Signatures'), !mac, n + ': the signature in Windows'); same(txt('.go').includes('www.firefox.com'), mac, txt('.go')) }
+  },
   async 'withdrawn: do not open, with the report as a link'() {
     await open(); const s = SAMPLES.find(x => x.key === 'withdrawn'); await check(file(s.name, s.bytes));
     same(txt('#verdict'), 'Do not open this file'); const a = [...doc.querySelectorAll('#answer .words a')].find(x => /report/.test(x.textContent)); must(a && a.href.startsWith('https://') && a.textContent.includes(new URL(a.href).hostname), 'no report'); must($('.opened'), 'no help for whoever opened it');

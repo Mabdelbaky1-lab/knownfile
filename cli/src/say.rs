@@ -116,7 +116,10 @@ pub fn say(w: &Words, a: &Value, file: &str, finish: Finish) -> Said {
         }
         "visitor" => {
             let get = |k: &str| a.text(&format!("app.{k}")).unwrap_or("").to_string();
-            fields.extend([("name", get("name")), ("signer", get("signer")), ("seen", day(a.text("app.day")))]);
+            fields.extend([("name", get("name")), ("signer", get("signer")), ("seen", day(a.text("app.day"))), ("host", get("host"))]);
+            if get("signer").is_empty() {
+                steps = w.list("visitor.mac"); // a file for the Mac
+            }
         }
         "unknown" => {
             if entry.is_some() {

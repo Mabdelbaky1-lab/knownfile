@@ -79,7 +79,7 @@ function say(a, nameless = !a.file || !a.file.name) {
     if (k === 'project') { if (g.fork) o.b.push(x.fork); if (g.young) { o.b.push(x.young); o.go = w.go.young } o.limit = x.limit } else { if (g.same) o.b.push(x.same); if (g.nodigest) o.b.push(x.nodig); if (g.source) { o.go = w.archive.go; o.b.push(x.source); o.s = [] } }
   } else {
     if (a.second) Object.assign(v, { a: a.file.name, b: a.second.name });
-    if (a.app) Object.assign(v, { name: a.app.name, signer: a.app.signer, seen: day(a.app.day) });
+    if (a.app) { Object.assign(v, { name: a.app.name, signer: a.app.signer, seen: day(a.app.day), host: a.app.host }); if (!a.app.signer) { o.s = [...x.mac]; o.go = w.go.visitorMac } }   // no signer: a file for the Mac
     if (bare) o.h = bare.h;
     if (bare && k === 'visitor') o.s = o.s.slice(1);
     o.b = [bare ? bare.b : k === 'old' && !e.sday ? x.b0 : x.b];
@@ -239,7 +239,7 @@ function drawAnswer(a, focus) {
       o.n && el('p', { class: 'aside' }, o.n),
       ['nameclue', 'replaced'].includes(a.key) && !a.shared && compareButton(a),
       a.key === 'noproject' && a.more && olderButton(a),
-      ['visitor', 'part'].includes(a.key) && signature(),
+      (a.key === 'part' || (a.key === 'visitor' && !(a.app && !a.app.signer))) && signature(),
       ['script', 'noprogram', 'nameclue', 'replaced'].includes(a.key) && !a.shared && el('details', { class: 'more', open: !!a.err }, el('summary', {}, w.ask.g), githubForm(a)),
       OPENED.includes(a.key) && openedPanel(w.opened.h2),
       o.limit && el('section', { class: 'limit' }, el('h3', {}, w.limitH), el('p', {}, o.limit)),

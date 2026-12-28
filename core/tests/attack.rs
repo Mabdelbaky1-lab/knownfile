@@ -87,7 +87,7 @@ fn a_name_piece_that_is_damaged() {
     // the name is there, but the piece it points to does not have the entry
     let elsewhere = format!("#knownfile 1 n/{} {DAY} 1\n{key}\t{}\n", &key[..3], "7d5".to_owned() + &"0".repeat(29));
     assert_eq!(with(&f, &path, Some(&elsewhere)), "listfail");
-    // visitor.tsv may be missing or damaged: then the four built-in ones count
+    // visitor.tsv may be missing or damaged: then the built-in ones count
     let v = sample("19.bin", "ChromeSetup.exe");
     for bad in [None, Some(""), Some("#knownfile 1 visitor 2026-12-28 9\n"), Some("x")] {
         assert_eq!(with(&v, "visitor.tsv", bad), "visitor");

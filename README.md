@@ -31,10 +31,10 @@ After a miss, the page can also ask GitHub whether a certain project published t
 
 - **It is no promise that a program does no harm.** It tells you which file you have, not how the file behaves.
 - If the maker's own server was broken into, a list may have recorded the bad file too. That happened in November 2026: a changed installer of PDFCreator stood on winget's list for four days ([the public report](https://github.com/microsoft/winget-pkgs/issues/489061)). That is why new entries are marked, and why entries that were taken off stay in our list.
-- Small loaders that are made anew for every visitor can be on no list. Chrome, Firefox, Opera and Dropbox do that. For these four we compare the program without the maker's notes. If that does not fit either, for example because the maker's program is newer than our list, the page shows you how to look at the signature in Windows.
+- Some installers are made anew for every visitor and can be on no list. Chrome, Firefox, Opera and Dropbox do that. On Windows we compare the program without the maker's notes. If that does not fit either, for example because the maker's program is newer than our list, the page shows you how to look at the signature. For Firefox on the Mac it can only say that this is normal, and where to get the file.
 - It knows nothing about files that nobody has recorded.
 
-**How often does it know a file?** On 28 December 2026 we fetched well-known programs the way a person does, by the button on the maker's page. The lists knew **69 of 85** for Windows and **21 of 30** for the Mac. Most of the misses were small loaders. We fetch some of these loaders ourselves every day now.
+**How often does it know a file?** On 28 December 2026 we fetched well-known programs the way a person does, by the button on the maker's page. The lists knew **69 of 85** for Windows and **20 of 30** for the Mac. Most of the misses on Windows were small loaders. We fetch some of these loaders ourselves every day now.
 
 ## In the terminal
 

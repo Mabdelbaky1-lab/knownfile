@@ -141,7 +141,7 @@ impl Show {
         if key == "unknown" {
             self.where_from(&mut s, one);
         }
-        if matches!(key, "visitor" | "part") {
+        if key == "part" || (key == "visitor" && one.answer.text("app.signer").is_some_and(|s| !s.is_empty())) {
             s.push_str(&format!("\n{}\n{}\n", self.paint("1", w.get("sig.h")), w.get("sig.p")));
             self.steps(&mut s, &w.list("sig.s").iter().map(|t| self.finish(t, &[])).collect::<Vec<_>>(), "  ");
         }
