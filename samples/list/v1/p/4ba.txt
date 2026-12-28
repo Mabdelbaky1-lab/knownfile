@@ -1,0 +1,8 @@
+#knownfile 1 4ba 2026-12-28 7
+04c4520a89765f447fbe767c61af1		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0	Neighbour	neighbour-4ba-0.0.exe	
+1c70b4f2892c365b0c9a0865158c6		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4	Neighbour	neighbour-4ba-4.0.exe	
+34cc686b5682585e433f7b1c8507f		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1	Neighbour	neighbour-4ba-1.0.exe	
+5147e546dbb3014402fee4003d823		2026-10-02		cask	hello-mac	3.1	arm	example.org	Hello for the Mac		Hello-3.1-arm64.dmg	
+64560f7e7bbd0a966916da17cf403		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2	Neighbour	neighbour-4ba-2.0.exe	
+b5ecdaa82305785a72b0d0a3fec02		2025-06-15		winget	Neighbour.App5	5.0	x86	example.net	Neighbour 5	Neighbour	neighbour-4ba-5.0.exe	
+e21e2d927c933cc51e9ec87e54afb		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3	Neighbour	neighbour-4ba-3.0.exe	

@@ -1,0 +1,16 @@
+{
+ "form": 1,
+ "day": "2026-12-28",
+ "earliest": "2026-12-28",
+ "name_signs": 3,
+ "fingerprints": 187,
+ "lines": 188,
+ "names": 9,
+ "sources": {
+  "winget": "2026-12-28",
+  "cask": "2026-12-28",
+  "scoop": "2026-12-28",
+  "own": "2026-12-28"
+ },
+ "whole": "087e6b854b65db6ecf06fd3927a4e29732b7b03ae79f717d20f8ccbab3ae3ade"
+}

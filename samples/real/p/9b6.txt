@@ -1,0 +1,2 @@
+#knownfile 1 9b6 2026-12-28 1
+97f65ecc2d9b0152f5ee96d72dde5		2026-11-07		winget	7zip.7zip	26.06	x64	github.com	7-Zip		7z2606-x64.exe	
