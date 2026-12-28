@@ -1,0 +1,147 @@
+002b805ede4d9755b554987b9c482fb8		2026-10-21		github	keepassxreboot/keepassxc	2.8.0	mac	github.com	KeePassXC		KeePassXC-2.8.0-x86_64.dmg	
+03e2179416784ed9b181bec6dbc15ef8		2026-12-18		winget	Discord.Discord	1.0.9275	x64	stable.dl2.discordapp.net	Discord		DiscordSetup.exe	
+06033f8b57a87dc29cd93ad0046cb9b8		2026-12-08		cask	blender	5.3.1		download.blender.org	Blender		blender-5.3.1-macos-arm64.dmg	
+06e958c0f3b493dfdbcb58307bc80151		2026-12-04		winget	Logseq.Logseq	2.0.4	x64	github.com	Logseq		Logseq-win-x64-2.0.4-nsis.exe	
+0897d627818311981934d72aeef6e1a2		2026-12-04		winget	Google.EarthPro	7.3.7.1463	x64	dl.google.com	Google Earth Pro		googleearthprowin-x64.exe	
+08c5b2ffabcb81da89eb24fc3607842c		2026-12-04		scoop-Extras	ventoy	1.1.19		github.com	Ventoy		ventoy-1.1.19-windows.zip	
+0ac699fde6d29c53ec135864509a7b80		2026-11-27		winget	ShareX.ShareX	22.5.0	x64	github.com	ShareX		ShareX-22.5.0-setup-x64.exe	
+10047b6fc574385afc1df647cea7fc8e		2026-12-20		winget	DBeaver.DBeaver.Community	26.3.1	arm64	github.com	DBeaver Community		dbeaver-ce-26.3.1-windows-aarch64.exe	
+10740116534a16fb23a5fd373d0f043b	withdrawn	2026-09-08	2026-10-15	winget	HubDev.HubDev	1.30.0	x64	apt.hubdev.io	HubDev		HubDev_1.30.0_Setup.exe	https://github.com/microsoft/winget-pkgs/issues/452788
+11935f48c0b8414c8ff944e3e24e1978		2026-12-20		winget	HandBrake.HandBrake	1.12.0	x64	github.com	HandBrake		HandBrake-1.12.0-x86_64-Win_GUI.exe	
+11fb2870b6709bc25ed8042d05f1eaf6		2026-12-09		winget	Mozilla.Thunderbird	162.0	x64	download-installer.cdn.mozilla.net	Mozilla Thunderbird		Thunderbird Setup 162.0.exe	
+12eaa51c45edd1ea95ca6808d96fe1e7		2026-12-17		winget	AnyDesk.AnyDesk	9.8.6	x86	download.anydesk.com	AnyDesk		AnyDesk.exe	
+154813d15262bc9466904b65d1ed4b58		2026-12-10		winget	Giorgiotani.Peazip	11.5.0	x86	github.com	PeaZip		peazip-11.5.0.WINDOWS.exe	
+1629464ee5531ffc20f22a9136ec0161		2026-12-28		own			mac	download.documentfoundation.org	LibreOffice		LibreOffice_26.8.4_MacOS_aarch64.dmg	
+190417e4e8d35dfae2186eb8197eb685		2026-12-28		own			mac	code.visualstudio.com	Visual Studio Code		VSCode-darwin-arm64.dmg	
+1d78874295661d791eaf149982e9b356		2026-11-04		winget	GIMP.GIMP.3	3.2.8.0	x64	download.gimp.org	GIMP		gimp-3.2.8-setup.exe	
+1df866f2eb8a500cf1cafc7318440ef8		2026-12-28		own			mac	claude.ai	Claude		Claude.dmg	
+1eee71cccd2ea6e94d5bcea54ee2f759		2026-04-07		winget	SumatraPDF.SumatraPDF	3.6.1	x64	www.sumatrapdfreader.org	SumatraPDF		SumatraPDF-3.6.1-64-install.exe	
+2213ebacf962b709411d654a40087508		2026-09-11		winget	PuTTY.PuTTY	0.85.0.0	x64	the.earth.li	PuTTY		putty-64bit-0.85-installer.msi	
+221a24203f6182b7dc0e18055b1e9338		2026-10-28		winget	Apple.iTunes	12.13.12.3	x64	secure-appldnld.apple.com	Apple iTunes		iTunes64Setup.exe	
+22f050b51c80a344cbdaf368c7f6a926		2026-10-10		winget	CodeSector.TeraCopy	4.0.5	x64	codesector.com	TeraCopy		teracopy.exe	
+23756b66f3818ec4a8eeb205eb7088c9		2026-12-17		winget	OpenJS.NodeJS.LTS	26.15.1	x64	nodejs.org	Node.js LTS		node-v26.15.1-x64.msi	
+26599896b3fba3e3017c2e823a3fbb28		2026-11-20		winget	EclipseAdoptium.Temurin.25.JDK	25.0.5.102	x64	github.com	Eclipse Temurin JDK 25		OpenJDK25U-jdk_x64_windows_hotspot_25.0.5.1_2.msi	
+28bfceab73c0f1e3707e683c6264ef8f		2026-12-10		winget	WinSCP.WinSCP	6.7.2	x86	sourceforge.net	WinSCP		WinSCP-6.7.2-Setup.exe	
+2c8e89f7f42e53c2fb0e87b6dfa39b49		2026-12-28		own			mac	get.videolan.org	VLC media player		vlc-3.0.24-universal.dmg	
+2e2c002a2d9c0a673145115f3cdbe07f		2026-12-15		cask	docker-desktop	4.103.0	arm	desktop.docker.com	Docker Desktop		Docker.dmg	
+30825468ff67afa161c7be0ba28560fa		2026-12-21		scoop-Extras	nvda	2026.3.3		www.nvaccess.org	NVDA		nvda_2026.3.3.exe	
+332c7be39cfaf394b1953071b63fa81e		2026-12-01		scoop-Extras	foxit-pdf-reader	2026.2.2	64bit	cdn06.foxitsoftware.com	Foxit PDF Reader		FoxitPDFReader202622_L10N_Setup_Prom_x64.exe	
+353bb12254940aba1f17408b828827f8		2026-12-22		winget	TeamViewer.TeamViewer	15.85.6	x64	download.teamviewer.com	TeamViewer		TeamViewer_Setup_x64.exe	
+3a02075dbd24318d778426af41dee550		2026-10-27		cask	ghostty	1.4.0		release.files.ghostty.org	Ghostty		Ghostty.dmg	
+3abee28fa78d77b2f2a019eb84b65c78		2026-12-28		own				sourceforge.net	Pidgin		pidgin-2.14.14.exe	
+3d8043608fcb211b1ee26250dd1d5f0c		2026-09-05		winget	GitExtensionsTeam.GitExtensions	7.2.1.7	x64	github.com	Git Extensions		GitExtensions-x64-7.2.1.7-0aea2d6df.msi	
+3df4528ec476a548120be47b2162107e		2026-12-11		winget	Telegram.TelegramDesktop	7.5.3	x64	github.com	Telegram Desktop		td-setup-win-x64-7.5.3.exe	
+4064c64614c6b91b1a7c6840d57560e0		2026-12-28		own				download.scdn.co	Spotify		SpotifySetup.exe	
+41e75b01adc3a8623fd3005867eb8226		2026-12-28		own			mac	ollama.com	Ollama		Ollama.dmg	
+4484fa4b9276ce9181783aa8c74ec26b		2026-12-16		winget	Google.GoogleDrive	135.0.1.0	x64	dl.google.com	Google Drive		GoogleDriveSetup.exe	
+460a2a71734c3933c033edbec0fe1e16		2026-12-18		github	kovidgoyal/calibre	9.21.0		github.com	calibre portable		calibre-portable-installer-9.21.0.exe	
+4616ba316892f57b9b870121b0745749		2026-12-27		cask	cc-switch	4.0.64	arm	github.com	CC Switch		CC-Switch-v4.0.64-macOS.dmg	
+4666c08263a3d9e2b2631cc27a4b4b4f		2026-12-06		winget	Git.Git	2.56.1.2	x64	github.com	Git for Windows		Git-2.56.1.2-64-bit.exe	
+49b33cadd2ec659b76352384f7ebd332	old	2026-07-09		cask	chatgpt	1.2026.183	mac	persistent.oaistatic.com	ChatGPT		ChatGPT.dmg	
+4e52168fb4795e968b9b588ef8e0610c		2026-12-05		winget	Microsoft.OneDrive	26.213.1101.0009	x64	oneclient.sfx.ms	Microsoft OneDrive		OneDriveSetup.exe	
+4f105af5ba780428718c8be5614cf95d		2026-10-22		winget	KeePassXCTeam.KeePassXC	2.8.0	x64	github.com	KeePassXC		KeePassXC-2.8.0-x64.msi	
+4f7a344fe4c299d7faa0ce40a9587475		2026-12-24		cask	antigravity	2.43.1	arm	storage.googleapis.com	Google Antigravity		Antigravity.dmg	
+52aee6dfef718e36e0081ee05e0e9e0f		2026-12-01		winget	RevoUninstaller.RevoUninstaller	2.7.5	x86	revouninstaller.b-cdn.net	Revo Uninstaller		revosetup.exe	
+52bfec1d9486e7e18e61898a5baddd8c		2026-11-17		winget	Meltytech.Shotcut	26.11.15	x64	github.com	Shotcut		shotcut-win64-26.11.15.exe	
+52c7293dd2aa78aea286706866ff6f45		2026-11-28		winget	WinMerge.WinMerge	2.16.60.2	x86	github.com	WinMerge		WinMerge-2.16.60.2-Setup.exe	
+53366338d258b8538ec1e7c673655de7	withdrawn	2026-11-22	2026-11-26	winget	Avanquestpdfforge.PDFCreator-Free	6.3.1	x64	download.pdfforge.org	PDFCreator Free		PDFCreator-6_3_1-Setup.exe	https://github.com/microsoft/winget-pkgs/issues/489061
+5504f5b1ed485d694929f64db9c41516		2026-10-28		cask	losslesscut	3.70.2	intel	github.com	LosslessCut		LosslessCut-mac-x64.dmg	
+5679d7b5cbc5bf6e222230eba6f38f52		2026-07-03		winget	FastStone.Viewer	8.5	x86	www.faststonesoft.net	FastStone Image Viewer		FSViewerSetup85.exe	
+59f72c0ce3d70f929ced4e4343124705		2026-11-29		cask	iina	1.5.2		dl.iina.io	IINA		IINA.v1.5.2.dmg	
+5c469a647c1e686c241e217faa71cec6		2026-12-17		cask	android-studio	2026.2.3.7	arm	edgedl.me.gvt1.com	Android Studio		android-studio-rabbit3-patch1-mac_arm.dmg	
+5c5920bc40f1bc130adfefa1a97ccf39		2026-12-21		winget	Mozilla.Firefox	162.0.2	x64	download-installer.cdn.mozilla.net	Mozilla Firefox		Firefox Setup 162.0.2.exe	
+5d6ec298fb30c010351c100d85dec0fa		2026-10-19		winget	Greenshot.Greenshot	1.3.328	x86	github.com	Greenshot		Greenshot-INSTALLER-1.3.328-RELEASE.exe	
+5d80497d046a802b9b9f418a35a3ff6f		2026-12-16		cask	zed	1.33.0	arm	github.com	Zed		Zed-aarch64.dmg	
+5dd7f58abafae2907fede489324a074c		2024-12-30		winget	Upscayl.Upscayl	2.15.0	x64	github.com	Upscayl		upscayl-2.15.0-win.exe	
+5f16c2ea29080af6241581301bdca871		2026-12-28		own				go.microsoft.com	Microsoft Edge		MicrosoftEdgeSetup.exe	
+5f29eb21ebc749bda9d576b6dc0145c1		2026-12-25		winget	Zen-Team.Zen-Browser	1.28b	x64	github.com	Zen Browser		zen.installer.exe	
+6151191bc5710e215e92edd214056313		2026-12-14		winget	Python.Python.3.14	3.14.11	x64	www.python.org	Python 3		python-3.14.11-amd64.exe	
+61c3b2828a05e801c8b0f70abfd6df3d		2026-11-30		scoop-Main	git-with-openssh	2.56.1.2	64bit	github.com	Git for Windows		PortableGit-2.56.1.2-64-bit.7z.exe	
+64a89d93cdd30b0e97131743e246373d		2026-09-22		cask	vlc	3.0.24	arm	get.videolan.org	VLC media player		vlc-3.0.24-arm64.dmg	
+65157dea2e151991def58700d8ccd072		2026-12-18		winget	Bitwarden.Bitwarden	2026.11.2	x64	github.com	Bitwarden		bit-Bitwarden-Installer-2026.11.2.exe	
+670a56bce0c974532c5f4e73052cf2bf		2026-12-28		own			mac	dl.google.com	Google Chrome		googlechrome.dmg	
+689ce8e01977ebbc083ff2b7ba330f82		2026-12-16		winget	Oracle.VirtualBox	7.2.24	x64	download.virtualbox.org	Oracle VirtualBox		VirtualBox-7.2.24-175303-Win.exe	
+69b8245ab4cb060e70716f493a7b2319		2026-11-07		winget	Flameshot.Flameshot	15.0.0	x64	github.com	Flameshot		Flameshot-15.0.0-win64.msi	
+69c5595f8bf42327f039e870d264fdc9		2026-12-28		own				laptop-updates.brave.com	Brave		BraveBrowserSetup.exe	
+6be180ea9a978907b1f39e54a6360404		2026-12-28		own				bits.avcdn.net	Avast Free Antivirus		avast_free_antivirus_setup_online.exe	
+6f5ade6338226f7d53cf57875b2324db		2026-12-24		winget	JGraph.Draw	33.0.9	x64	github.com	draw.io		draw.io-33.0.9-windows-installer.exe	
+700be33c01468c2a1e43820bbcc49ba9		2026-11-23		winget	OBSProject.OBSStudio	33.0.3	x64	github.com	OBS Studio		OBS-Studio-33.0.3-Windows-x64-Installer.exe	
+70160c32594dceb420b9350bbdaaabe8		2026-12-23		cask	postman	12.42.3	arm	dl.pstmn.io	Postman		Postman for macOS (arm64).zip	
+7091e2cbb364120d9a217a63c9eb95e0		2026-12-23		scoop-Extras	obsidian	1.16.2		github.com	Obsidian		Obsidian-1.16.2.exe	
+7372306e80395be681a387b18c6d41d6		2026-12-18		cask	discord	0.0.429		dl.discordapp.net	Discord		Discord.dmg	
+7663c5ee8e7d3b4155ff165916c79488		2026-12-17		winget	WiresharkFoundation.Wireshark	5.0.1	x64	2.na.dl.wireshark.org	Wireshark		Wireshark-5.0.1-x64.exe	
+77a4feb9ef62015521a68f1831c44539		2026-12-28		own				download.filezilla-project.org	FileZilla		FileZilla_3.72.1_win64_sponsored2-setup.exe	
+78aeff4d2c918a6762fb02df70ae3adf		2026-12-10		winget	Giorgiotani.Peazip	11.5.0	x64	github.com	PeaZip		peazip-11.5.0.WIN64.exe	
+78cb4c07841388b04b4d632554c7bed4		2026-12-27		cask	iterm2	3.7.11		iterm2.com	iTerm2		iTerm2-3_7_11.zip	
+7b31e9fe35c8be9537237ba30a6b6794		2026-11-28		winget	WinMerge.WinMerge	2.16.60.2	x64	github.com	WinMerge		WinMerge-2.16.60.2-x64-Setup.exe	
+7cf0b104dc427adebd89284b6d3324da		2026-12-18		winget	calibre.calibre	9.21.0	x64	download.calibre-ebook.com	calibre		calibre-64bit-9.21.0.msi	
+7d25631af8766a94261179d79248ec34		2026-12-22		scoop-Extras	windows-terminal	1.25.3551.0	32bit	github.com	Windows Terminal		Microsoft.WindowsTerminal_1.25.3551.0_x86.zip	
+7d3654531c32d941b8cae81c4137fc54		2021-03-30		winget	Valve.Steam	2.10.91.91	x86	cdn.akamai.steamstatic.com	Steam		SteamSetup.exe	
+7fee8f729b655c758097c70800d0e9c5		2026-12-08		winget	BlenderFoundation.Blender	5.3.1	x64	download.blender.org	Blender		blender-5.3.1-windows-x64.msi	
+8351a56c134aa6dd26a930d702cc3fd5		2026-11-17		winget	Rufus.Rufus	4.16	x64	github.com	Rufus		rufus-4.16.exe	
+8423065b80292bf8beed8be9ca260f20		2026-11-26		winget	Avanquestpdfforge.PDFCreator-Free	6.3.1	x64	download.pdfforge.org	PDFCreator Free		PDFCreator-6_3_1-Setup.exe	
+84b48d45f5ba3a378087c3273e99efb8		2026-12-21		scoop-Extras	aimp	5.40.2732	32bit	www.aimp.ru	AIMP		aimp_5.40.2732_w32_no-installer.zip	
+84cd9829fc4dbb04320db69d7bc78dbe		2026-11-27		winget	DominikReichl.KeePass	2.62.0	x86	sourceforge.net	KeePass 2		KeePass-2.62-Setup.exe	
+8c6d8b8e03d3b66b9f1cad9bd9cb4ab9		2026-12-19		cask	raycast	2.18.1.0		releases.raycast.com	Raycast		Raycast_2.18.1.0_cb8091f1e1_arm64.dmg	
+8ea8fd2b72cd658cfe1b1e4702cc462b		2026-12-09		winget	dotPDN.PaintDotNet	5.2.1	x64	github.com	Paint.NET		paint.net.5.2.1.install.x64.zip	
+8f6f564e628d35f20fdf0f38fa827f84		2026-11-12		winget	Notepad++.Notepad++	8.9.9.1	x86	github.com	Notepad++		npp.8.9.9.1.Installer.exe	
+90d25f2ebb5ed2de4ec38e04dfd3dae4		2026-12-28		own				www.cutepdf.com	CutePDF Writer		CuteWriter.exe	
+952e1563de5f34b1769d0516a85c4708		2026-12-21		winget	Vivaldi.Vivaldi	8.3.4191.64	x64	downloads.vivaldi.com	Vivaldi		Vivaldi.8.3.4191.64.x64.exe	
+96a88d75997dc5649e5396d14c314c24		2026-12-22		winget	PeterPawlowski.foobar2000	2.26.5	x64	www.foobar2000.org	foobar2000		foobar2000-x64_v2.26.5.exe	
+96c4c4beb63c7c5ad6b1a206f96560d7		2026-10-12		winget	WinDirStat.WinDirStat	2.9.3	x64	github.com	WinDirStat		WinDirStat-x64.msi	
+9b697f65ecc2d9b0152f5ee96d72dde5		2026-11-07		winget	7zip.7zip	26.06	x64	github.com	7-Zip		7z2606-x64.exe	
+9d3651f57d22651907a2a42383dbe60a		2026-12-28		own				go.microsoft.com	Microsoft Teams		MSTeamsSetup.exe	
+9fe16c1b7b2b79555cf063bb63e21279		2026-12-22		winget	Brave.Brave	159.1.101.68	x64	github.com	Brave		BraveBrowserStandaloneSetup.exe	
+a6de60051f0d17b01f270c7813c9f2e7		2026-12-27		cask	stats	3.1.6		github.com	Stats		Stats.dmg	
+a803da5a925c3846b4cc7d266c7cffe1		2026-12-22		winget	Zoom.Zoom.EXE	7.3.0 (55624)	x64	zoom.us	Zoom Workplace		ZoomInstallerFull.exe	
+a81e9f821e798597922d451acff0e01c		2026-12-08		winget	Ultimaker.Cura	5.14.1	x64	github.com	Cura		UltiMaker-Cura-5.14.1-win64-X64.exe	
+a890a849cf1c9fab7a3de2cf228a88fc		2026-12-28		own			mac	api2.cursor.sh	Grok Build		GrokBuild-darwin-arm64.dmg	
+ad1d8b65bb33661f44236ed15f0d46f6		2026-12-17		cask	warp	0.2026.12.16.08.18.stable_00	arm	app.warp.dev	Warp		Warp.dmg	
+ae22b77d13dd362a354c23cb471f51b1		2026-12-28		own				bits.avcdn.net	AVG AntiVirus Free		avg_antivirus_free_setup.exe	
+b01cbc6308cbaa9130c80dd51e326abe		2026-12-22		cask	rectangle	2.0.7		github.com	Rectangle		Rectangle2.0.7.dmg	
+b2589315a2d38751ec26c68cdc1ffec9		2026-12-23		cask	betterdisplay	5.4.2		betterdisplay.pro	BetterDisplay		BetterDisplay-v5.4.2.dmg	
+b2a4ae8edd7df5692b5a5550aed2f7fd		2026-12-22		cask	opencode-desktop	2.6.7	arm	opencode.ai	OpenCode Desktop		opencode-desktop-mac-arm64.dmg	
+b8c881c92bd1881848dbbd8f09a3cf71		2026-12-08		winget	SlackTechnologies.Slack	4.53.304	x64	downloads.slack-edge.com	Slack		SlackSetup.exe	
+bbf3fade5baabc570c6285cbebcd5c1e		2026-12-19		winget	OpenWhisperSystems.Signal	8.39.3			Signal		SignalSetup.exe	
+be11da32eeaedba833c0c05a01f763f0		2026-12-24		winget	qBittorrent.qBittorrent	5.3.2	x64	github.com	qBittorrent		qbittorrent_5.3.2_x64_setup.exe	
+bf7375002ba867327d86c32839cff8dd		2026-11-17		winget	Rufus.Rufus	4.16	x86	github.com	Rufus		rufus-4.16_x86.exe	
+c21930c3d409519a873d3de9793068df		2026-11-25		winget	KDE.Krita	5.3.5.0	x64	download.kde.org	Krita		krita-x64-5.3.5-setup.exe	
+c3c95623d1d50239371d84768a1ace3f		2026-12-16		winget	XnSoft.XnViewMP	1.12.4.0	x64	download.xnview.com	XnView MP		XnViewMP-win-x64.exe	
+c42efad041d4c0bb4d4ac97ae7cbe89f		2026-01-26		winget	voidtools.Everything	1.4.1.1032	x64	www.voidtools.com	Everything		Everything-1.4.1.1032.x64-Setup.exe	
+c48920497e28f076db43bb40f1f6029f		2026-11-28		winget	geeksoftwareGmbH.PDF24Creator	11.36.1	x64	download.pdf24.org	PDF24 Creator		pdf24-creator-11.36.1-x64.exe	
+c5d515f2c1266c986f0f4cb319ae6e6a		2026-12-03		winget	FreeCAD.FreeCAD	26.3	x64	github.com	FreeCAD		FreeCAD_26.3-Windows-x86_64-installer.exe	
+c71f51513174a3063fc29ad442b64481		2026-12-17		winget	LocalSend.LocalSend.CLI	1.19.1	x64	github.com	LocalSend		LocalSend-CLI-1.19.1-windows-x86-64.exe	
+cb64d47d25e65b95d9a33acacabc8742		2026-12-09		winget	Microsoft.DotNet.DesktopRuntime.10	10.0.16	x64	download.microsoft.com	Microsoft .NET Desktop Runtime 10		windowsdesktop-runtime-10.0.16-win-x64.exe	
+cc8afe2a7f37b3072ca6a76e88171000		2026-12-28		own		2024.2.2.3223		www.mediamonkey.com	MediaMonkey		MediaMonkey_2024.2.2.3223.exe	
+ce3267f5c4e7e42f847e00f4b20234da		2026-11-12		winget	Notepad++.Notepad++	8.9.9.1	x64	github.com	Notepad++		npp.8.9.9.1.Installer.x64.exe	
+d064eefc27c71fc8915e5cce8d20f635		2026-09-15		winget	Winamp.Winamp	5.92.0.10042	x86	download.winamp.com	Winamp		winamp_latest_full.exe	
+d1489843c59ca290bf66deeaf1a67c53		2026-12-28		own				downloads.malwarebytes.com	Malwarebytes		MBSetup.exe	
+d55d79710edfeaa107a62f2ea007bec1		2026-09-24		winget	EpicGames.EpicGamesLauncher	1.3.210.0	x64	epicgames-download1.akamaized.net	Epic Games Launcher		EpicInstaller-20.3.3.msi	
+d6209e29bcf2da46a202642ed26790c7		2026-12-28		github	brave/brave-browser	1.104.30		github.com	Brave Nightly		BraveBrowserNightlySetup.exe	
+d711e1e1fe52052748c39080c7dce63f		2026-10-02		winget	VideoLAN.VLC	3.0.24	x64	download.videolan.org	VLC media player		vlc-3.0.24-win64.exe	
+d83d74ea0a886445c3860b73c7d4ca2e		2026-12-19		winget	Microsoft.VisualStudioCode	1.151.1	x64	vscode.download.prss.microsoft.com	Visual Studio Code		VSCodeUserSetup-x64-1.151.1.exe	
+dca7952826f226cded9840240f47064a		2026-12-09		scoop-Extras	rustdesk	1.5.5	32bit	github.com	RustDesk		rustdesk-1.5.5-x86-sciter.exe	
+dd56646e4cb7183c9144b9ee1c9ae1f4		2026-10-19		winget	Apache.OpenOffice	4.117.9818	x86	downloads.apache.org	Apache OpenOffice		Apache_OpenOffice_4.1.17_Win_x86_install_en-US.exe	
+e05a8c547893919976edf3b0db167d7d		2026-12-20		cask	dbeaver-community	26.3.1	arm	dbeaver.io	DBeaver Community		dbeaver-ce-26.3.1-macos-aarch64.dmg	
+e131c9f385f65fa61fcbc73829121f11		2026-12-27		cask	orbstack	2.3.2	arm	cdn-updates.orbstack.dev	OrbStack		OrbStack_v2.3.2_25458_arm64.dmg	
+e1da057ac040c6496d265605e280e410		2026-12-10		winget	Prusa3D.PrusaSlicer	2.9.8	x64	github.com	PrusaSlicer		PrusaSlicer-2.9.8-setup.exe	
+e93e9c97aa471d32b9695ca2d7e76c9f		2026-12-08		winget	Bambulab.Bambustudio	02.09.02.65	x64	github.com	Bambu Studio		Bambu_Studio_v02.09.02.65-20261207204539.exe	
+e9ff0d502b02b83d8c3ce128621d7bab		2026-12-10		github	godotengine/godot	4.8-stable		github.com	Godot (web editor)		Godot_v4.8-stable_web_editor.zip	
+ea273a033528a97df298ac789259ef52		2026-12-28		own			mac	download.scdn.co	Spotify		SpotifyInstaller.zip	
+edd81be60d95a286f856bfef7a7eb46c		2026-12-22		winget	Telegram.TelegramDesktop	7.5.4	x86	github.com	Telegram Desktop		td-setup-win-x86-7.5.4.exe	
+ee44cbdb322e78eb730ccc4f6a336344		2026-12-22		winget	TheDocumentFoundation.LibreOffice	26.8.4.1	x64	download.documentfoundation.org	LibreOffice		LibreOffice_26.8.4_Win_x86-64.msi	
+ee89a010cdb8febbc9883fa48b690f5c		2026-12-21		cask	firefox	162.0.2		download-installer.cdn.mozilla.net	Firefox		Firefox 162.0.2.dmg	
+ef497f7cea14e1fe0e1133e3d23318c2		2026-12-18		winget	CodecGuide.K-LiteCodecPack.Standard	20.3.0	x86	files2.codecguide.com	K-Lite Codec Pack Standard		K-Lite_Codec_Pack_2030_Standard.exe	
+ef9abb8556f8b1905734e955720ae1ab		2026-12-17		github	bitwarden/clients	web-v2026.11.5		github.com	Bitwarden web vault		web-2026.11.5-selfhosted-COMMERCIAL.zip	
+f2b750084673c4ba6db3f3fda80ffbcf		2026-12-24		winget	Evernote.Evernote	11.48.3	x86	win.desktop.evernote.com	Evernote		Evernote-latest.exe	
+f3b5c747450109a90482262349600f92		2026-12-09		cask	etcher	2.1.12	intel	github.com	balenaEtcher		Etcher-2.1.12-x64.dmg	
+f4041d0dd55d0020b6725cf650765269		2026-12-28		own				www.irfanview.info	IrfanView		iview476g_x64_setup.exe	
+f4466956220afa71a3faaba6ee37b695		2026-12-15		winget	Docker.DockerDesktop	4.103.0	x64	desktop.docker.com	Docker Desktop		Docker Desktop Installer.exe	
+f780fb344d96867fea5ba880237c6327		2026-12-16		cask	tailscale-app	1.106.7		pkgs.tailscale.com	Tailscale		Tailscale-1.106.7-macos.pkg	
+fa21d25e56dbfe41e9b014a4f37689ed		2026-05-08		winget	Inkscape.Inkscape	1.4.4	x64	media.inkscape.org	Inkscape		inkscape-1.4.4_2026-05-05_dcaf3e7-x64.signed.exe	
+fa51b2c2760458a2d699c0d80dd3d502		2026-12-22		winget	Microsoft.PowerToys	0.103.3551	x64	github.com	Microsoft PowerToys		PowerToysUserSetup-0.103.3551.0-x64.exe	
+fbe15c03e21526a54c8a770de4abbb3f		2026-12-22		cask	obsidian	1.16.2	arm	github.com	Obsidian		Obsidian-1.16.2.dmg	
+fd408f79ae6d99b78b8c94f72dae60e0		2026-12-28		own		20.3155.2		claude.ai	Claude		Claude Setup.exe	
+fd96b506f92e06f5875734f7804ac835		2026-12-15		winget	RARLab.WinRAR	7.30.0	x64	www.rarlab.com	WinRAR		winrar-x64-730.exe	
+fe03293923fbb1bac883e5977ce5103c		2026-12-20		cask	joplin	3.7.27	intel	github.com	Joplin		Joplin-3.7.27.dmg	
+ff6cad670befee96fee563056965fa5e		2026-11-02		winget	Audacity.Audacity	4.0.2.263060742	x64	github.com	Audacity		audacity-win-4.0.2-x86_64.msi	
