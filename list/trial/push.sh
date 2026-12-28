@@ -6,7 +6,7 @@ mkdir -p "$R"; cd "$R"
 [ -d .git ] || { git init -q -b trial-files; git remote add origin https://github.com/Mabdelbaky1-lab/portfolio.git; git config user.name "Mohamed Abdelbaky"; git config user.email 247258503+Mabdelbaky1-lab@users.noreply.github.com; }
 [ "$(git branch --show-current)" = trial-files ]
 find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-mkdir -p src .github/workflows; cp "$L"/src/*.rs src/; cp "$L/Cargo.toml" "$L/copy.sh" "$L"/trial/{auth.py,lookup.py,list.sh,want.tsv} .; cp -r "$L/data" data; cp "$L/trial/trial.yml" .github/workflows/
+mkdir -p src .github/workflows; cp "$L"/src/*.rs src/; mkdir -p core; cp -r "$L/../core/src" "$L/../core/Cargo.toml" core/; sed 's#"../core"#"core"#' "$L/Cargo.toml" > Cargo.toml; cp "$L/copy.sh" "$L"/trial/{auth.py,lookup.py,list.sh,want.tsv} .; cp -r "$L/data" data; cp "$L/trial/trial.yml" .github/workflows/
 [ -f "$L/trial/extra.sh" ] && cp "$L/trial/extra.sh" .
 LC_ALL=C sed -i '' -e 's/knownfile/trial/g; s/KNOWNFILE/TRIAL/g; s/KnownFile/Trial/g' $(grep -rlI -i knownfile --exclude-dir=.git .)
 ! grep -rIi knownfile --exclude-dir=.git .

@@ -1,0 +1,142 @@
+# Makes the list anew every day and puts it on the page. What happens when something breaks: list/README.md.
+# READY, BUT NOT SWITCHED ON. It starts to work when the repository has the variable LIST_ON = yes
+# (Settings, Secrets and variables, Actions, Variables) and Settings, Pages, Source is "GitHub Actions".
+name: list
+on:
+  schedule: [{cron: "17 3 * * *"}]
+  workflow_dispatch:
+    inputs:
+      what: {description: "full: read all lists again. quick: last good list with today's page and reports.tsv", type: choice, options: [full, quick], default: full}
+  push:
+    branches: [main]
+    paths: [list/data/reports.tsv, page/**, core/**, words.js]
+permissions: {}
+concurrency: {group: list, cancel-in-progress: false}
+defaults: {run: {shell: bash}}
+env: {CARGO_TERM_COLOR: never}
+
+jobs:
+  own: # small loaders that are in no list: fetched on GitHub's Windows computer, signature looked at, deleted, never started
+    if: vars.LIST_ON == 'yes' && (github.event_name == 'schedule' || inputs.what == 'full')
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions: {contents: read}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with: {persist-credentials: false}
+    - name: Fetch, count, delete
+      env: {KNOWNFILE_FETCH: "yes"}
+      run: |
+        mkdir out
+        cargo build --release --offline --locked --manifest-path list/Cargo.toml
+        list/target/release/knownfile-list own --loaders list/data/loaders.tsv --own list/data/own.tsv --visitor list/data/visitor.tsv --day "$(date -u +%F)" --tmp fetched | tee out/remarks.txt
+        cp list/data/own.tsv list/data/visitor.tsv out/
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with: {name: own, path: out, retention-days: 3}
+
+  build:
+    needs: own
+    # also when the loaders failed or were not asked for: then their part stays as it is
+    if: ${{ !cancelled() && vars.LIST_ON == 'yes' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions: {contents: read, actions: read}
+    outputs: {good: "${{ steps.check.outputs.good }}", whole: "${{ steps.check.outputs.whole }}"}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with: {persist-credentials: false}
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      if: needs.own.result == 'success'
+      with: {name: own, path: own}
+    - name: Builder
+      run: |
+        mkdir -p out; date -u +%F > out/day.txt
+        if [ -s own/own.tsv ] && [ -s own/visitor.tsv ]; then cp own/own.tsv own/visitor.tsv list/data/; cp own/remarks.txt out/; fi
+        cargo build --release --offline --locked --manifest-path list/Cargo.toml
+    - name: The last good list
+      # Its name holds its fingerprint, and that stands in list/data/log.tsv. The builder counts it again before it uses anything of it.
+      env: {GH_TOKEN: "${{ github.token }}", R: "${{ github.repository }}"}
+      run: |
+        whole=$(grep -v '^#' list/data/log.tsv | awk -F'\t' '$2=="published"{w=$3}END{print w}')
+        [[ $whole =~ ^[0-9a-f]{64}$ ]] || { echo "no list has gone out yet"; exit 0; }
+        for id in $(gh api "repos/$R/actions/artifacts?name=list-${whole:0:16}&per_page=20" --jq '.artifacts[]|select(.expired|not)|.id'); do
+          rm -rf last last.zip; gh api "repos/$R/actions/artifacts/$id/zip" > last.zip && mkdir last && unzip -q last.zip -d last && tar xzf last/list.tgz -C last && rm last/list.tgz && [ -s last/now.json ] && break
+          rm -rf last
+        done
+        ls -d last || echo "the last good list is not there any more"
+    - name: Build
+      id: build
+      env: {QUICK: "${{ github.event_name == 'push' || inputs.what == 'quick' }}"}
+      run: |
+        L=list/target/release/knownfile-list; D="--log list/data/log.tsv --reports list/data/reports.tsv --visitor list/data/visitor.tsv"; [ -d last ] && D="$D --last last"
+        if [ "$QUICK" = true ] && [ -d last ]; then
+          for o in one two; do $L patch $D --out $o; done
+          echo "last good list with the reports of today" > out/remark.txt
+        else
+          bash list/copy.sh copies
+          S="--archive copies/winget.tgz"; for n in winget cask scoop-Main scoop-Extras scoop-Versions scoop-Nonportable scoop-Games scoop-Java; do S="$S --$n copies/$n"; done
+          for o in one two; do $L build $D $S --own list/data/own.tsv --day "$(cat out/day.txt)" --out $o --facts out/facts.txt --proposals out/proposals.tsv --remark out/remark.txt 2>&1 | tee out/build-$o.txt; done
+        fi
+    - name: Brakes
+      id: check
+      run: |
+        c=0; list/target/release/knownfile-list check --out one --twin two --log list/data/log.tsv --fixed list/data/fixed.tsv --reports list/data/reports.tsv --remark out/remark.txt --row out/row.txt || c=$?
+        if [ $c = 0 ]; then
+          w=$(cut -f3 out/row.txt); echo "whole=$w" >> "$GITHUB_OUTPUT"; echo "name=list-${w:0:16}" >> "$GITHUB_OUTPUT"; echo "good=yes" >> "$GITHUB_OUTPUT"
+          tar czf list.tgz -C one .
+        elif [ $c != 3 ]; then exit $c; fi # 3: a brake holds. The list on the page stays as it is, the record says why.
+    - name: What a person may want to read
+      if: always()
+      run: |
+        { echo "### The list"; echo '```'; cat out/row.txt out/remarks.txt out/facts.txt 2>/dev/null; echo '```'; echo "$(cat out/proposals.tsv 2>/dev/null | wc -l) removals of the last 60 days speak of malware or a break-in: see proposals.tsv in the artifact \"record\"."; } >> "$GITHUB_STEP_SUMMARY"
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      if: always()
+      with: {name: record, path: out, retention-days: 30}
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      if: steps.check.outputs.good == 'yes'
+      with: {name: "${{ steps.check.outputs.name }}", path: list.tgz, retention-days: 60, compression-level: 0, overwrite: true}
+    - name: Page and list together
+      if: steps.check.outputs.good == 'yes'
+      run: |
+        rustup target add wasm32-unknown-unknown
+        sh core/build.sh && node page/build.mjs
+        mkdir -p site/list; cp -r page/dist/web/. site/; rm -rf site/list/v1; cp -r one site/list/v1; du -sh site
+    - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+      if: steps.check.outputs.good == 'yes'
+      with: {path: site}
+
+  publish:
+    needs: build
+    if: ${{ !cancelled() && needs.build.outputs.good == 'yes' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: {pages: write, id-token: write}
+    environment: {name: github-pages, url: "${{ steps.out.outputs.page_url }}"}
+    steps:
+    - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      id: out
+    - name: Does the page really give out this list?
+      env: {PAGE: "${{ steps.out.outputs.page_url }}", WHOLE: "${{ needs.build.outputs.whole }}"}
+      run: |
+        for i in $(seq 1 30); do curl -sSf -m 20 --max-filesize 100000 "${PAGE}list/v1/now.json?$RANDOM" | grep -q "$WHOLE" && exit 0; sleep 20; done
+        echo "::warning::ten minutes later the page still gives out another list"
+
+  record: # one line for each day, good or not; an issue when the list did not go out
+    needs: [own, build, publish]
+    if: ${{ always() && vars.LIST_ON == 'yes' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {contents: write, issues: write}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with: {ref: main}
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      continue-on-error: true
+      with: {name: record, path: out}
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      if: needs.own.result == 'success'
+      continue-on-error: true
+      with: {name: own, path: own}
+    - name: Write it down
+      env: {GH_TOKEN: "${{ github.token }}", R: "${{ github.repository }}", PUBLISHED: "${{ needs.publish.result }}", OWN: "${{ needs.own.result }}", RUN: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"}
+      run: bash list/record.sh

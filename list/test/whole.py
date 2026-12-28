@@ -123,7 +123,7 @@ def data(name, text):
 
 
 REPORT = "\t".join([fp("trojan"), "2026-11-22", "2026-11-26", "winget", "Pdf.Maker", "6.3.1", "x64", "example.com", "PDF Maker", "Maker", "pdf-6.3.1.exe", "https://example.com/report/1"]) + "\n"
-OWN = "\t".join([fp("loader"), "99", "2026-12-20", "2026-12-25", "loader", "Loader", "Loader Ltd", "example.com", "Loader.exe"]) + "\n"
+OWN = "\t".join([fp("loader"), "99", "2026-12-20", "2026-12-25", "loader", "Loader", "Loader Ltd", "example.com", "Loader.exe", "whole"]) + "\n"
 FIXED = "".join("\t".join([fp("crowd%d" % i), "2025-01-10", "winget", "example.com", "App%d" % i]) + "\n" for i in range(20))
 VISITOR = open(os.path.join(ROOT, "data", "visitor.tsv")).read()
 F = {"own": data("own.tsv", OWN), "reports": data("reports.tsv", REPORT), "visitor": data("visitor.tsv", VISITOR), "fixed": data("fixed.tsv", FIXED), "log": data("log.tsv", "")}
@@ -295,7 +295,7 @@ try:
     C.change("2026-12-28", "one day later", cask("whale", "3.0", fp("whale 3")))
     shutil.rmtree(src3 + "/cask")
     subprocess.run(["git", "clone", "-q", "--bare", "file://" + C.d, src3 + "/cask"], check=True, env=ENV)
-    c, _, e = build(src3, B, "2026-12-29", last=A)
+    c, _, e = build(src3, B, "2026-12-29", last=A, log=log)
     say(c == 0 and short(B, "gz2606") == short(A, "gz2606") and short(B, "whale 3") != [] and short(B, "gz2607") == [], "with the last list: winget as it was, Homebrew new")
     j = json.load(open(B + "/now.json"))
     c, row, e = check(B, log=log)
@@ -305,22 +305,25 @@ try:
     shutil.copytree(src + "/winget", src3 + "/winget")
     blob = open(src + "/winget.tgz", "rb").read()
     open(src3 + "/winget.tgz", "wb").write(blob[: len(blob) // 2])
-    c, _, e = build(src3, B, "2026-12-29", last=A)
+    c, _, e = build(src3, B, "2026-12-29", last=A, log=log)
     say(c == 0 and "winget: FAILED" in e and short(B, "gz2606") == short(A, "gz2606"), "archive cut off: " + [l for l in e.split("\n") if "FAILED" in l][0][:120])
     # winget changes the form of its files
     W.change("2026-12-29", "new form", {os.path.relpath(os.path.join(r, f), W.d): open(os.path.join(r, f), encoding="utf-8").read().replace("InstallerSha256", "InstallerDigest") for r, _, fs in os.walk(W.d + "/manifests") for f in fs if f.endswith(".installer.yaml")})
     src4 = T + "/copies4"
     copies(src4)
-    c, _, e = build(src4, B, "2026-12-29", last=A)
+    c, _, e = build(src4, B, "2026-12-29", last=A, log=log)
     say(c == 0 and "winget: FAILED" in e and short(B, "gz2606") == short(A, "gz2606"), "new form of winget: " + [l for l in e.split("\n") if "FAILED" in l][0][:120])
 
     print("a report at once, without reading the big lists")
     F["reports"] = data("r4.tsv", REPORT + "\t".join([fp("twin"), "2026-12-24", "2026-12-30", "winget", "Twin.One", "7", "x64", "example.com", "Twin One", "Maker", "twin-7.0.exe", "https://example.com/report/2"]) + "\n")
-    c, _, e = run("patch", "--last", A, "--reports", F["reports"], "--visitor", F["visitor"], "--out", B)
+    c, _, e = run("patch", "--last", A, "--log", log, "--reports", F["reports"], "--visitor", F["visitor"], "--out", B)
     say(c == 0 and short(B, "twin") == [("withdrawn", "2026-12-24", "2026-12-28", "winget", "Twin.One", "7")] and short(B, "gz2606") == short(A, "gz2606"), "the new report is in: %s" % short(B, "twin"))
     say(check(B)[0] == 0, "and the list passes the brakes")
     F["reports"] = data("r5.tsv", "# none\n")
-    run("patch", "--last", B, "--reports", F["reports"], "--visitor", F["visitor"], "--out", T + "/c")
+    c, _, e = run("patch", "--last", B, "--log", log, "--reports", F["reports"], "--visitor", F["visitor"], "--out", T + "/c")
+    say(c == 2 and "not the one" in e, "a last list that log.tsv does not name is not used -> " + e.strip())
+    log = data("log5.tsv", HEAD + check(B)[1])
+    run("patch", "--last", B, "--log", log, "--reports", F["reports"], "--visitor", F["visitor"], "--out", T + "/c")
     say(short(T + "/c", "twin") == [], "a report taken back: the entry is out at once and comes back with the next full run")
 finally:
     if "--keep" in sys.argv:

@@ -12,8 +12,8 @@ pub fn unhex<const N: usize>(s: &str) -> Option<[u8; N]> {
         return None;
     }
     let mut o = [0u8; N];
-    for i in 0..N {
-        o[i] = ((b[2 * i] as char).to_digit(16)? * 16 + (b[2 * i + 1] as char).to_digit(16)?) as u8;
+    for (i, x) in o.iter_mut().enumerate() {
+        *x = ((b[2 * i] as char).to_digit(16)? * 16 + (b[2 * i + 1] as char).to_digit(16)?) as u8;
     }
     Some(o)
 }

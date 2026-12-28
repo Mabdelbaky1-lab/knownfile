@@ -76,6 +76,7 @@ fn rank(list: &str) -> u8 {
         "winget" => 0,
         "cask" => 1,
         "own" => 3,
+        "own-part" => 4,
         _ => 2,
     }
 }
@@ -111,7 +112,7 @@ fn choose(mut v: Vec<Line>, today: i64) -> Vec<Line> {
 fn names(lines: &[Line]) -> BTreeMap<[u8; 8], Key> {
     let mut by: HashMap<String, Vec<usize>> = HashMap::new();
     for (i, l) in lines.iter().enumerate() {
-        if !l.file.is_empty() && matches!(l.state.as_str(), "" | "old") {
+        if !l.file.is_empty() && l.list != "own-part" && matches!(l.state.as_str(), "" | "old") {
             by.entry(tidy(&l.file)).or_default().push(i);
         }
     }
@@ -168,23 +169,24 @@ pub fn own(text: &str) -> Result<Vec<Line>, Error> {
     let mut v: Vec<(Line, i64)> = vec![];
     for l in text.lines().filter(|l| !l.is_empty() && !l.starts_with('#')) {
         let f: Vec<&str> = l.split('\t').collect();
-        if f.len() != 9 {
-            return Err(format!("own.tsv: a line needs 9 fields: {l}").into());
+        if f.len() != 10 || !matches!(f[9], "whole" | "part") {
+            return Err(format!("own.tsv: a line needs 10 fields, the last is whole or part: {l}").into());
         }
         let print = unhex::<32>(f[0]).ok_or("own.tsv: no whole fingerprint")?;
         let last = day_number(f[3]).ok_or("own.tsv: no day")?;
         let h = hex(&print);
-        let t = [&h[3..32], "", f[2], "", "own", f[4], "", "", f[7], f[5], f[6], f[8], ""].join("\t");
+        let list = if f[9] == "whole" { "own" } else { "own-part" };
+        let t = [&h[3..32], "", f[2], "", list, f[4], "", "", f[7], f[5], f[6], f[8], ""].join("\t");
         v.push((Line::read(&h[..3], &t).map_err(|e| format!("own.tsv: {e}"))?, last));
     }
-    let newest: HashMap<String, i64> = v.iter().fold(HashMap::new(), |mut m, (l, d)| {
-        let e = m.entry(l.id.clone()).or_insert(*d);
+    let newest: HashMap<(String, String), i64> = v.iter().fold(HashMap::new(), |mut m, (l, d)| {
+        let e = m.entry((l.id.clone(), l.list.clone())).or_insert(*d);
         *e = (*e).max(*d);
         m
     });
     Ok(v.into_iter()
         .map(|(mut l, last)| {
-            if last < newest[&l.id] {
+            if last < newest[&(l.id.clone(), l.list.clone())] {
                 l.state = "old".into();
                 l.sday = last;
             }
@@ -431,7 +433,7 @@ mod tests {
     #[test]
     fn the_newest_own_file_is_known_the_one_before_is_old() {
         let h = |c: &str| c.repeat(64);
-        let t = format!("{}\t5\t2026-12-01\t2026-12-05\tedge\tMicrosoft Edge\tMicrosoft\tgo.microsoft.com\tMicrosoftEdgeSetup.exe\n{}\t5\t2026-12-06\t2026-12-28\tedge\tMicrosoft Edge\tMicrosoft\tgo.microsoft.com\tMicrosoftEdgeSetup.exe\n", h("a"), h("b"));
+        let t = format!("{}\t5\t2026-12-01\t2026-12-05\tedge\tMicrosoft Edge\tMicrosoft\tgo.microsoft.com\tMicrosoftEdgeSetup.exe\twhole\n{}\t5\t2026-12-06\t2026-12-28\tedge\tMicrosoft Edge\tMicrosoft\tgo.microsoft.com\tMicrosoftEdgeSetup.exe\twhole\n", h("a"), h("b"));
         let v = own(&t).unwrap();
         assert_eq!((v[0].state.as_str(), day_text(v[0].sday).as_str(), v[1].state.as_str()), ("old", "2026-12-05", ""));
     }

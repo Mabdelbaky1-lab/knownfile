@@ -39,6 +39,19 @@ impl Args {
 
 const SCOOP: [&str; 6] = ["scoop-Main", "scoop-Extras", "scoop-Versions", "scoop-Nonportable", "scoop-Games", "scoop-Java"];
 
+/// The last good list, but only if it is the one that log.tsv names as the last that went out.
+/// It comes from a place where others may be able to put something, so it is counted again.
+fn last_good(a: &Args) -> Result<(Vec<Line>, PathBuf), Error> {
+    let dir = PathBuf::from(a.get("last")?);
+    let log = a.read("log")?;
+    let want = log.lines().filter_map(brakes::Row::read).rfind(|r| r.result == "published").ok_or("log.tsv names no list that went out")?.whole;
+    let (lines, _, whole) = join::read(&dir)?;
+    if whole != want {
+        return Err("the last list is not the one that log.tsv names".into());
+    }
+    Ok((lines, dir))
+}
+
 /// Days of the sources as the last list says them.
 fn last_days(dir: &Path) -> Result<BTreeMap<String, i64>, Error> {
     let j = json::read(&std::fs::read_to_string(dir.join("now.json"))?).ok_or("the last now.json cannot be read")?;
@@ -49,7 +62,7 @@ fn last_days(dir: &Path) -> Result<BTreeMap<String, i64>, Error> {
 fn build(a: &Args) -> Result<(), Error> {
     let today = a.day()?;
     let end = (today + 1) * 86_400 - 1;
-    let old = a.0.get("without-old").is_none();
+    let old = !a.0.contains_key("without-old");
     let read = |n: &str| -> Result<Source, Error> {
         let dir = a.get(n)?;
         if n == "winget" { sources::winget(dir, a.get("archive")?, end, old) } else { sources::small(n, dir, end) }
@@ -63,7 +76,6 @@ fn build(a: &Args) -> Result<(), Error> {
     });
 
     let (mut lines, mut days, mut kept, mut good) = (vec![], BTreeMap::new(), vec![], vec![]);
-    let last = a.get("last").ok().map(PathBuf::from).filter(|p| p.join("now.json").exists());
     let mut before: Option<(Vec<Line>, BTreeMap<String, i64>)> = None;
     for (n, r) in got {
         match r {
@@ -76,9 +88,9 @@ fn build(a: &Args) -> Result<(), Error> {
             Err(e) => {
                 // One list does not answer: its part of the last good list stays, with its old day. The others go on.
                 eprintln!("{n}: FAILED: {e}");
-                let Some(dir) = &last else { return Err(format!("{n} failed ({e}) and there is no last list to keep").into()) };
                 if before.is_none() {
-                    before = Some((join::read(dir)?.0, last_days(dir)?));
+                    let (l, dir) = last_good(a).map_err(|x| format!("{n} failed ({e}) and there is no last list to keep: {x}"))?;
+                    before = Some((l, last_days(&dir)?));
                 }
                 let (l, d) = before.as_ref().unwrap();
                 let d = *d.get(n).ok_or_else(|| format!("{n} failed ({e}) and is not in the last list"))?;
@@ -164,8 +176,7 @@ fn facts(good: &[Source], today: i64) -> String {
 }
 
 fn patch(a: &Args) -> Result<(), Error> {
-    let last = PathBuf::from(a.get("last")?);
-    let (mut lines, _, _) = join::read(&last)?;
+    let (mut lines, last) = last_good(a)?;
     let now = json::read(&std::fs::read_to_string(last.join("now.json"))?).ok_or("the last now.json cannot be read")?;
     let today = day_number(now.get("day").text()).ok_or("the last now.json has no day")?;
     lines.retain(|l| l.state != "withdrawn");
@@ -179,7 +190,7 @@ fn patch(a: &Args) -> Result<(), Error> {
 fn check(a: &Args) -> Result<i32, Error> {
     let twin = a.get("twin").ok().map(PathBuf::from);
     let remark = a.read("remark").unwrap_or_default();
-    let r = brakes::check(Path::new(a.get("out")?), twin.as_deref(), &a.read("log")?, &a.read("fixed")?, &a.read("reports")?, &remark, &brakes::Rules { floor: a.0.get("small").is_none() })?;
+    let r = brakes::check(Path::new(a.get("out")?), twin.as_deref(), &a.read("log")?, &a.read("fixed")?, &a.read("reports")?, &remark, &brakes::Rules { floor: !a.0.contains_key("small") })?;
     let all: Vec<String> = r.hard.iter().map(|x| format!("HARD {x}")).chain(r.soft.iter().map(|x| format!("soft {x}"))).collect();
     let mut row = r.row;
     row.result = if all.is_empty() { "published" } else { "stopped" }.into();
