@@ -24,6 +24,8 @@ export const FAULTS = {
   'the host learns the fingerprint': ['fetch(base + path,', 'fetch(base + path + "?" + (view.f || "9b697f65ecc2d9b0"),'],
   'GitHub is asked without a press': ["if (p === 'g') box.append(...githubForm(a));", "if (p === 'g') { box.append(...githubForm(a)); askApi('https://api.github.com/repos/a/b') }"],
   'a comparison ignores the list': ["if (tone(a) === 'red') return show(a)", ''],
+  'the program part of a loader is never counted': ['f.part = f.blob ?', 'f.part = false ?'],
+  'one part of the list stands still and nobody says so': ['> 7 * 864e5', '> 7e9 * 864e5'],
   'the old list is not mentioned': ['a.stale && el(', 'false && el('],
   'one text is missing in Arabic': ["noopen: 'وضع الملف هنا لا يفتحه.'", 'noopen: undefined'],
   'grey text is too pale': null,
@@ -41,12 +43,13 @@ function served(name, data) {
 
 // ---- the sample files and the texts ----
 const samples = readFileSync(join(root, 'samples/expected.tsv'), 'utf8').trim().split('\n').slice(1).map(l => l.split('\t')).map(([file, name, key, hash]) => ({ file, name: JSON.parse(name), key, hash, data: readFileSync(join(root, 'samples/files', file)).toString('base64') }));
+const parts = readFileSync(join(root, 'samples/part/expected.tsv'), 'utf8').trim().split('\n').slice(1).map(l => l.split('\t')).map(([file, name, hash, part]) => ({ name, hash, part, data: readFileSync(join(root, 'samples/part', file)).toString('base64') }));
 const { W } = new Function(readFileSync(join(root, 'words.js'), 'utf8') + '\n' + readFileSync(join(root, 'page/words-page.js'), 'utf8') + '\nreturn { W }')();
 const big = createHash('sha256').update(Buffer.alloc(60 << 20, 97)).digest('hex');
 
 // ---- the server: the page as on the web, the sample list, and switches for things that go wrong ----
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', wasm: 'application/wasm', woff2: 'font/woff2', txt: 'text/plain; charset=utf-8', tsv: 'text/plain; charset=utf-8', json: 'application/json', png: 'image/png' };
-let state = { list: 'on', names: 'on', modules: 'on', cut: 'off', day: '' }, log = [], report;
+let state = { list: 'on', names: 'on', modules: 'on', cut: 'off', day: '', winget: '' }, log = [], report;
 const reported = new Promise(r => { report = r });
 const MISSING = 'da3';   // the piece that is missing on purpose, see samples/README.md
 function listFile(p) {
@@ -57,6 +60,7 @@ function listFile(p) {
   if (s === null) { const m = /^(p|n)\/([0-9a-f]{3})\.txt$/.exec(p); if (!m || p === `p/${MISSING}.txt`) return 404; s = `#knownfile 1 ${m[1] === 'n' ? 'n/' : ''}${m[2]} 2026-12-28 0\n` }
   if (state.cut === 'on' && p !== 'now.json') return s.slice(0, -9);
   if (state.day) s = p === 'now.json' ? s.replace(/("(?:day|earliest)": ")[^"]+/g, '$1' + state.day) : s.replace(/^(#knownfile 1 \S+ )\S+/, '$1' + state.day);
+  if (p === 'now.json') { const j = JSON.parse(s); j.sources = { winget: state.winget || j.day, cask: j.day, scoop: j.day, own: j.day }; s = JSON.stringify(j) }
   return s;
 }
 const server = createServer((q, a) => {
@@ -68,7 +72,7 @@ const server = createServer((q, a) => {
   if (u.pathname === '/result') { let b = ''; q.on('data', d => { b += d }); q.on('end', () => { send(200, ''); report(JSON.parse(b)) }); return }
   if (u.pathname === '/test/') return send(200, readFileSync(join(here, 'index.html')), TYPES.html);
   if (u.pathname === '/test/suite.js') return send(200, ['../weave.js', '../../core/door.js', 'suite.js'].map(f => readFileSync(join(here, f), 'utf8')).join('\n').replace('/*BIG*/', big), TYPES.js);
-  if (u.pathname === '/test/data.json') return send(200, JSON.stringify({ samples, words: W }), TYPES.json);
+  if (u.pathname === '/test/data.json') return send(200, JSON.stringify({ samples, parts, words: W }), TYPES.json);
   log.push(decodeURIComponent(q.url));
   if (u.pathname.startsWith('/list/v1/')) { const s = listFile(u.pathname.slice(9)); return s === null ? q.socket.destroy() : s === 404 ? send(404, 'not here') : send(200, s, TYPES.txt) }
   if (/\.wasm$/.test(u.pathname) && state.modules === 'off') return send(404, 'not here');

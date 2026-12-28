@@ -38,6 +38,12 @@ jobs:
           rustup component add rustfmt clippy
       - name: Everything
         run: ./check.sh
+      - name: The page in Firefox
+        if: ${{ !cancelled() && runner.os != 'macOS' }}
+        run: node page/test/run.mjs firefox
+      - name: The page in Edge
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        run: node page/test/run.mjs edge
       - name: The right-click entry comes, works and goes without a trace
         if: ${{ !cancelled() && runner.os == 'Windows' }}
         run: python tests/windows/menu.py cli/target/release/knownfile.exe

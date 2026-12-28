@@ -14,13 +14,13 @@ python=python3; command -v python3 >/dev/null || python=python
 chrome=${CHROME_BIN:-}
 for c in "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" /usr/bin/google-chrome "/c/Program Files/Google/Chrome/Application/chrome.exe"; do [ -z "$chrome" ] && [ -x "$c" ] && chrome=$c; done
 
-words()   { node tests/words.mjs && node tests/pages.mjs; }
+words()   { node tests/words.mjs && node tests/pages.mjs; }   # looks at page/words-page.js too
 core()    { (cd core && cargo test --locked && cargo clippy --locked -- -D warnings); }
 list()    { # the list is only made on Linux and tried on the Mac
   [ -z "$exe" ] || { echo "not on Windows"; return 77; }
-  (cd list && cargo test --locked && cargo build --release --locked && "$python" -I test/whole.py && cargo clippy --locked -- -D warnings) && "$python" -I samples/make.py && git diff --stat --exit-code -- samples
+  (cd list && cargo test --locked && cargo build --release --locked && "$python" -I test/whole.py && "$python" -I test/record.py && cargo clippy --locked -- -D warnings) && "$python" -I samples/make.py && git diff --stat --exit-code -- samples
 }
-build()   { (cd core && ./build.sh) && (cd cli && cargo fmt --check && cargo test --locked && cargo clippy --locked --all-targets -- -D warnings && cargo build --release --locked); }
+build()   { (cd core && ./build.sh && cargo build --locked --release --example ask && node tests/module.js) && (cd cli && cargo fmt --check && cargo test --locked && cargo clippy --locked --all-targets -- -D warnings && cargo build --release --locked); }
 command_() { node tests/command.mjs "$program"; }
 same()    { node tests/same_words.mjs "$program"; }
 page()    { node page/build.mjs; }

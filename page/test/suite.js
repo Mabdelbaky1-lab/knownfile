@@ -28,7 +28,7 @@ async function check(f) { choose([f]); await answered(); return KEYS[txt('#answe
 const press = s => { const b = typeof s === 'string' ? $(s) : s; must(b, 'no button ' + s); b.click(); return b };
 const buttonWith = text => [...doc.querySelectorAll('button')].find(b => b.offsetParent && b.textContent.trim() === text);
 
-let SAMPLES, W;
+let SAMPLES, PARTS, W;
 const tests = {
   async 'the 30 sample files get the answer in the table'() {
     await open();
@@ -54,6 +54,14 @@ const tests = {
   async 'known: names the program, the list and the limit, and promises nothing'() {
     await open(); same(await check(file(SAMPLES[0].name, SAMPLES[0].bytes)), 'known');
     must(/^This is the same file as Hello Tool 2\.4\.1$/.test(txt('#verdict')), txt('#verdict')); must(txt('#answer').includes('It is no promise that the program does no harm'), 'no limit'); must(txt('.go').includes('Hello Tool'), txt('.go'));
+  },
+  async 'a loader made for each visitor: the same program, never "the same file"'() {
+    for (const [i, s] of PARTS.entries()) {
+      await open(i ? 'lang=ar' : 'lang=en'); asked = []; choose([file(s.name, s.bytes)]); await answered(); const w = i ? W.ar : W.en;
+      same(txt('#answer .chip'), w.chip.part); same(txt('#answer code').replace(/ /g, ''), s.hash); must(!/same file as|exactly/.test(txt('#answer .words')), 'says too much'); same(doc.querySelectorAll('#answer .band').length, 2, 'bands');
+      same(asked.length, 2, 'questions: ' + asked); must(asked.some(u => u.endsWith(`/p/${s.part.slice(0, 3)}.txt`)), 'the second piece'); must(!buttonWith(w.share.b), 'a link for this answer would show another one');
+    }
+    await open(); const c = PARTS[0].bytes.slice(); c[4000] ^= 1; must((await check(file('VisitorLoader.exe', c))) !== 'part', 'one letter of the program changed');
   },
   async 'withdrawn: do not open, with the report as a link'() {
     await open(); const s = SAMPLES.find(x => x.key === 'withdrawn'); await check(file(s.name, s.bytes));
@@ -83,6 +91,7 @@ const tests = {
     const ago = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
     try {
       await control('day=' + ago(0)); await open(); await until(() => txt('#listday'), 'the day'); must($('#listnote').hidden, 'warns too early');
+      await control('winget=' + ago(9)); await open(); await until(() => !$('#listnote').hidden, 'the line about one part'); same(txt('#listnote').replace(/ \d.*/, ''), 'The part of the list that comes from Microsoft’s public list winget is older than the rest: it is from'); await control('winget=');
       await control('day=' + ago(5)); await open(); await until(() => !$('#listnote').hidden, 'the line'); must(txt('#listnote').startsWith('The list is old'), txt('#listnote'));
       await check(file(SAMPLES[0].name, SAMPLES[0].bytes)); must(txt('#answer .aged').startsWith('The list is old'), 'not above the answer');
     } finally { await control('day=') }
@@ -150,7 +159,7 @@ const tests = {
       const lookAt = what => { const d = doc.documentElement; if (d.scrollWidth > width) wrong.push(`${where} ${what}: ${d.scrollWidth} wide`); for (const e of doc.querySelectorAll('main *,header *,footer *')) { if (!e.offsetParent || e.closest('svg,.cloth,.edge,.shot,.far,#mark')) continue; const b = e.getBoundingClientRect(); if (b.width > 1 && (b.left < -1 || b.right > width + 1)) { wrong.push(`${where} ${what}: ${e.tagName} ${e.className} sticks out`); break } }
         for (const c of contrast()) wrong.push(`${where} ${what}: ${c}`) };
       lookAt('start');
-      for (const k of width === 320 || (width === 1440 && l === 'en') ? ['known', 'fresh', 'old', 'withdrawn', 'nameclue', 'visitor', 'unknown', 'project', 'noproject', 'disguised', 'folder', 'listfail'] : ['unknown', 'withdrawn', 'folder']) { press(`[data-k=${k}]`); await nap(30); await answered(); for (const x of doc.querySelectorAll('details')) x.open = true; if (k === 'unknown') press(buttonWith(W[l].ask.g)); const s = buttonWith(W[l].share.b); if (s) s.click(); lookAt(k); press(buttonWith(W[l].again)) }
+      for (const k of width === 320 || (width === 1440 && l === 'en') ? ['known', 'fresh', 'old', 'withdrawn', 'nameclue', 'visitor', 'part', 'unknown', 'project', 'noproject', 'disguised', 'folder', 'listfail'] : ['unknown', 'withdrawn', 'folder']) { press(`[data-k=${k}]`); await nap(30); await answered(); for (const x of doc.querySelectorAll('details')) x.open = true; if (k === 'unknown') press(buttonWith(W[l].ask.g)); const s = buttonWith(W[l].share.b); if (s) s.click(); lookAt(k); press(buttonWith(W[l].again)) }
     }
     same([...new Set(wrong)].slice(0, 12).join('; '), '');
   },
@@ -197,6 +206,7 @@ function contrast() {
 (async () => {
   const s = await (await fetch('/test/data.json')).json(); W = s.words; for (const [k, v] of Object.entries(W.en.chip)) KEYS[v] = k;
   SAMPLES = s.samples.map(x => ({ ...x, bytes: Uint8Array.from(atob(x.data), c => c.charCodeAt(0)) }));
+  PARTS = s.parts.map(x => ({ ...x, bytes: Uint8Array.from(atob(x.data), c => c.charCodeAt(0)) }));
   for (const [name, f] of Object.entries(tests)) {
     if (only && !name.includes(only)) continue;
     const t0 = performance.now(); let error = '';

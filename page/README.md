@@ -23,4 +23,4 @@ Plain HTML, CSS and JavaScript, no packages. Build it with `sh core/build.sh` an
 `#file=<fingerprint>` carries only the fingerprint, and `&project=owner/project` after an answer from GitHub. Whoever opens it asks the list anew, so a made-up link cannot praise a file. Answers that praise nothing travel as a word: `#kind=nameclue`, `visitor`, `disguised`, `script`. The name of the file is never in it.
 
 ## Tests
-`node page/test/run.mjs chrome` (or `firefox`, `edge`, and `safari` for Safari's engine on a Mac) runs the page in a real browser with the files of `samples/`. `--only TEXT` runs a part. `node page/test/faults.mjs` puts mistakes into the page and wants the tests to notice each one. `node page/test/words.mjs` looks at the texts.
+`node page/test/run.mjs chrome` (or `firefox`, `edge`, and `safari` for Safari's engine on a Mac) runs the page in a real browser with the files of `samples/`. `--only TEXT` runs a part. `node page/test/faults.mjs` puts mistakes into the page and wants the tests to notice each one. `tests/words.mjs` looks at the texts of both word files.

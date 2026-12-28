@@ -417,6 +417,12 @@ async function dropped(dt) {
 
 // ---- made-up files: they go the same way as real ones, but ask a made-up list inside the page ----
 let EXLIST = null, EX = null;
+/** The outside of a Windows program with nothing in it but a made-up signature part that ends with a note. */
+function madeLoader(name, note) {
+  const text = 'KnownFile example: a loader', b = new Uint8Array(640), v = new DataView(b.buffer), put = (at, s) => { for (let i = 0; i < s.length; i++) b[at + i] = s.charCodeAt(i) };
+  put(0, 'MZ'); v.setUint32(60, 64, true); put(64, 'PE'); v.setUint16(88, 0x10b, true); v.setUint32(180, 16, true); v.setUint32(216, 512, true); v.setUint32(220, 128, true); put(320, text); put(512, note);
+  return new File([b], name);
+}
 const made = (name, text) => new File([text], name);
 async function examples() {
   if (EX) return EX;
@@ -424,6 +430,7 @@ async function examples() {
   const F = {
     known: made(notes, 'MZ ' + b + 'known'), fresh: made('example-notes-3.3-setup.exe', 'MZ ' + b + 'new'), old: made('example-notes-2.9-setup.exe', 'MZ ' + b + 'old'),
     replaced: made(player, 'MZ ' + b + 'replaced'), withdrawn: made('example-pdf-5.1-setup.exe', 'MZ ' + b + 'withdrawn'), nameclue: made(notes, 'MZ ' + b + 'same name, other content'),
+    part: madeLoader('example-loader.exe', 'note for this visitor'),
     visitor: made('Firefox Installer.exe', 'MZ ' + b + 'made for a visitor'), unknown: made('small-tool-0.9.exe', 'MZ ' + b + 'on no list'), project: made('example-tool-1.7.zip', 'PK ' + b + 'on GitHub'),
     noproject: made('example-tool-1.7.zip', 'PK ' + b + 'not on GitHub'), disguised: made('invoice-2026.pdf.exe', 'MZ ' + b + 'in disguise'), noprogram: made('holiday-photo.jpg', b + 'a picture')
   };
@@ -437,6 +444,8 @@ async function examples() {
     (put[`p/${h.slice(0, 3)}`] ||= []).push([h.slice(3, 32), state, on, off, 'example', 'Example', ver, '', 'example.com', name, '', f.name, state === 'withdrawn' ? 'https://example.com/report' : ''].join('\t'));
     if (!state) { const key = askCore(core, { do: 'tidy', name: f.name }).key; (put[`n/${key.slice(0, 3)}`] ||= []).push(`${key}\t${h.slice(0, 32)}`) }
   }
+  const program = (await finger.of(new Blob([[0, 152], [156, 216], [224, 512]].map(([from, to]) => F.part.slice(from, to))))).hash;
+  (put[`p/${program.slice(0, 3)}`] ||= []).push([program.slice(3, 32), '', '2026-12-01', '', 'own-part', '', '', '', 'example.com', 'Example Loader', '', F.part.name, ''].join('\t'));
   for (const [k, l] of Object.entries(put)) files[k + '.txt'] = `#knownfile 1 ${k.replace('p/', '')} ${d} ${l.length}\n` + l.sort().map(x => x + '\n').join('');
   EXLIST = makeList(fromInside({ day: d, files }));
   return EX = F;
@@ -471,8 +480,9 @@ function listTexts() {
   const w = t(), n = LIST.now, line = $('#listnote');
   $('#listday').textContent = n ? plain(w.listday, { day: day(n.day), n: num(n.files) }) : '';
   $('#listp').replaceChildren(...(SMALL ? rich(w.small, { n: num(n ? n.files : 0), day: day(SMALL.day) }) : n ? rich(w.listP, { day: day(n.day), n: num(n.files) }) : [w.nolist]));
-  line.hidden = !(listTried && !n) && !(n && stale(n.day));
-  line.replaceChildren(...(line.hidden ? [] : n ? rich(w.listold, { day: day(n.day) }) : [w.nolist]));
+  const say = n ? [...(stale(n.day) ? [rich(w.listold, { day: day(n.day) })] : []), ...n.behind.map(([k, d]) => rich(w.listpart, { list: w.list[k], day: day(d) }))] : listTried ? [[w.nolist]] : [];
+  line.hidden = !say.length; line.replaceChildren(...say.flatMap((s, i) => i ? [' ', ...s] : s));
+  $('#listlog').href = REPO + (lang === 'ar' ? '/blob/main/README.ar.md#' + encodeURIComponent('كيف-تُصنع-القائمة') : '#how-the-list-is-made');
 }
 
 // ---- the rest of the page ----

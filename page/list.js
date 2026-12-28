@@ -3,6 +3,9 @@
 
 const isDay = d => /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(Date.parse(d));
 
+/** Lists that change every day. When one of them does not answer, its part of our list stands still, and the page says so after a week. */
+const PARTS_OF_LIST = ['winget', 'cask', 'scoop'];
+
 /** load(path, fresh) gives the text of one file of the list or throws. */
 function makeList(load) {
   const kept = new Map(), KEEP = 10 * 60e3;   // after ten minutes a page that stays open asks again
@@ -16,7 +19,7 @@ function makeList(load) {
     get now() { return now },
     /** What the list says about itself: { day, files }. Null if it cannot be reached. */
     async about() {
-      try { const j = JSON.parse(await text('now.json', false)); if (j.form === 1 && isDay(j.day)) now = { day: j.day, files: Number(j.fingerprints) || 0 } } catch { /* an older answer stays */ }
+      try { const j = JSON.parse(await text('now.json', false)); if (j.form === 1 && isDay(j.day)) now = { day: j.day, files: Number(j.fingerprints) || 0, behind: PARTS_OF_LIST.map(k => [k, (j.sources || {})[k]]).filter(([, d]) => isDay(d) && Date.parse(j.day) - Date.parse(d) > 7 * 864e5) } } catch { /* an older answer stays */ }
       return now;
     },
     /** f: { name, size, hash, head }, or { hash, typed: true } if there is no file. Gives the answer of the core with the file in it. */
