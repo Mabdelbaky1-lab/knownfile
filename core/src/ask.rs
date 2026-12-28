@@ -70,15 +70,29 @@ fn reply(q: &J) -> Option<J> {
 /// If it is none, the number of signs that were typed.
 fn typed(text: &str) -> Result<String, i64> {
     let low = name::small(text);
-    let mut whole = cut::split(&low, |c| !c.is_ascii_alphanumeric()).filter(|w| is_hex(w, 64));
-    if let (Some(one), None) = (whole.next(), whole.next()) {
+    let mut one = "";
+    let mut several = false;
+    for w in cut::split(&low, |c| !c.is_ascii_alphanumeric()) {
+        if is_hex(w, 64) {
+            several = !one.is_empty();
+            one = w;
+        }
+    }
+    if !one.is_empty() && !several {
         return Ok(one.to_owned());
     }
     let low = cut::trim(&low, cut::blank);
-    let bare: String = low.strip_prefix("sha256:").unwrap_or(low).chars().filter(|c| !c.is_whitespace() && *c != '\u{200b}').collect();
+    let mut bare = String::new();
+    let mut n = 0;
+    for c in low.strip_prefix("sha256:").unwrap_or(low).chars() {
+        if !cut::blank(c) && c != '\u{200b}' {
+            bare.push(c);
+            n += 1;
+        }
+    }
     if is_hex(&bare, 64) {
         Ok(bare)
     } else {
-        Err(bare.chars().count() as i64)
+        Err(n)
     }
 }
