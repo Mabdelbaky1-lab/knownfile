@@ -11,6 +11,7 @@ extern crate alloc;
 
 pub mod ask;
 pub mod cloth;
+mod cut;
 pub mod day;
 #[cfg(target_arch = "wasm32")]
 mod door;

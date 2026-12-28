@@ -2,7 +2,7 @@
 mod common;
 use common::*;
 use knownfile_core::json::{self, J};
-use knownfile_core::list::{read_names, read_piece, Entry};
+use knownfile_core::list::{read_names, read_piece, Entry, Line};
 use knownfile_core::sha::{hex, unhex, Sha};
 use knownfile_core::{cloth, day, github, name};
 
@@ -471,7 +471,11 @@ fn lines_are_written_as_they_are_read() {
 
 #[test]
 fn addresses_of_entries() {
-    let e = |src: &str, id: &str, ver: &str| Entry { src: src.into(), id: id.into(), ver: ver.into(), ..Entry::default() }.url();
+    let e = |src: &str, id: &str, ver: &str| {
+        let mut f = [""; 13];
+        (f[4], f[5], f[6]) = (src, id, ver);
+        Line { which: "000", f }.url()
+    };
     assert_eq!(
         e("winget", "Notepad++.Notepad++", "8.9"),
         "https://github.com/microsoft/winget-pkgs/tree/master/manifests/n/Notepad%2b%2b/Notepad%2b%2b/8.9"

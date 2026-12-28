@@ -1,9 +1,9 @@
 //! The list: how its files are written and read. The reader is strict: one bad line, and the whole piece counts as not loaded.
 
-use crate::day;
 use crate::json::cat;
 use crate::name::small;
 use crate::sha::is_hex;
+use crate::{cut, day};
 use alloc::{borrow::ToOwned, string::String, vec::Vec};
 
 /// Signs of a fingerprint in the name of a piece, and signs that the list keeps at all.
@@ -40,7 +40,7 @@ fn address(s: &str) -> bool {
 /// Checks one line of a piece and gives its first 13 fields. Further fields are left alone, so that the form can grow.
 fn fields(line: &str) -> Result<[&str; 13], &'static str> {
     let mut f = [""; 13];
-    let mut parts = line.split('\t');
+    let mut parts = cut::tabs(line);
     for place in &mut f {
         *place = parts.next().ok_or("too few fields")?;
     }
@@ -72,11 +72,6 @@ fn fields(line: &str) -> Result<[&str; 13], &'static str> {
 }
 
 impl Entry {
-    fn of(piece: &str, f: [&str; 13]) -> Entry {
-        let [rest, state, came, state_day, src, id, ver, arch, host, name, maker, file, link] = f.map(str::to_owned);
-        Entry { hash: cat(&[piece, &rest]), state, day: came, state_day, src, id, ver, arch, host, name, maker, file, link }
-    }
-
     /// The line for this entry, without the line feed. It is read again before it is given out.
     pub fn line(&self) -> Result<String, &'static str> {
         if !is_hex(&self.hash, KEPT_SIGNS) {
@@ -104,10 +99,44 @@ impl Entry {
         fields(&line)?;
         Ok(line)
     }
+}
 
-    /// Program and version, as a person says it.
-    pub fn title(&self) -> String {
-        cat(&[if self.name.is_empty() { &self.id } else { &self.name }, " ", &self.ver]).trim().to_owned()
+/// A line of a piece as it was read: the first signs, which stand in the name of the piece, and the 13 fields.
+#[derive(Clone, Copy)]
+pub struct Line<'a> {
+    pub which: &'a str,
+    pub f: [&'a str; 13],
+}
+
+impl<'a> Line<'a> {
+    pub fn state(&self) -> &'a str {
+        self.f[1]
+    }
+    pub fn day(&self) -> &'a str {
+        self.f[2]
+    }
+    pub fn src(&self) -> &'a str {
+        self.f[4]
+    }
+    /// The program. Lists without such a name have their own short one.
+    pub fn name(&self) -> &'a str {
+        if self.f[9].is_empty() {
+            self.f[5]
+        } else {
+            self.f[9]
+        }
+    }
+    pub fn file(&self) -> &'a str {
+        self.f[11]
+    }
+    /// The same place in the same list, whatever file lies there.
+    pub fn same_place(&self, other: &Line) -> bool {
+        self.f[4..7] == other.f[4..7]
+    }
+
+    pub fn entry(&self) -> Entry {
+        let [rest, state, day, state_day, src, id, ver, arch, host, name, maker, file, link] = self.f.map(str::to_owned);
+        Entry { hash: cat(&[self.which, &rest]), state, day, state_day, src, id, ver, arch, host, name, maker, file, link }
     }
 
     /// Where anybody can read this entry. Empty if there is no such page.
@@ -116,22 +145,26 @@ impl Entry {
     }
 
     fn page(&self) -> Option<String> {
-        let id = encode(&self.id)?;
-        Some(match self.src.as_str() {
-            "winget" if self.state.is_empty() => {
-                let first = encode(&small(self.id.get(..1)?))?;
+        let id = encode(self.f[5])?;
+        let (before, after) = match self.src() {
+            "winget" if self.state().is_empty() => {
+                let first = encode(&small(self.f[5].get(..1)?))?;
                 let mut s = cat(&["https://github.com/microsoft/winget-pkgs/tree/master/manifests/", &first]);
-                for part in self.id.split('.').chain([self.ver.as_str()]) {
+                for part in cut::split(self.f[5], |c| c == b'.').chain([self.f[6]]) {
                     s.push('/');
                     s.push_str(&encode(part)?);
                 }
-                s
+                return Some(s);
             }
-            "cask" => cat(&["https://formulae.brew.sh/cask/", &id]),
-            "scoop-Games" => cat(&["https://github.com/Calinou/scoop-games/blob/master/bucket/", &id, ".json"]),
-            "github" => cat(&["https://github.com/", &crate::github::repo_of(&self.id)?, "/releases"]),
-            src => cat(&["https://github.com/ScoopInstaller/", src.strip_prefix("scoop-")?, "/blob/master/bucket/", &id, ".json"]),
-        })
+            "cask" => ("https://formulae.brew.sh/cask/", ""),
+            "scoop-Games" => ("https://github.com/Calinou/scoop-games/blob/master/bucket/", ".json"),
+            "github" => return Some(cat(&["https://github.com/", &crate::github::repo_of(self.f[5])?, "/releases"])),
+            src => {
+                let bucket = src.strip_prefix("scoop-")?;
+                return Some(cat(&["https://github.com/ScoopInstaller/", bucket, "/blob/master/bucket/", &id, ".json"]));
+            }
+        };
+        Some(cat(&[before, &id, after]))
     }
 }
 
@@ -151,8 +184,8 @@ fn encode(part: &str) -> Option<String> {
 
 /// First line `#knownfile 1 <which> <day> <lines>`, then exactly that many lines, each with a line feed at its end.
 fn body<'a>(text: &'a str, which: &str) -> Result<(&'a str, Vec<&'a str>), &'static str> {
-    let mut lines = text.strip_suffix('\n').ok_or("cut off")?.split('\n');
-    let mut head = lines.next().unwrap_or("").split(' ');
+    let mut lines = cut::split(text.strip_suffix("\n").ok_or("cut off")?, |c| c == b'\n');
+    let mut head = cut::split(lines.next().unwrap_or(""), |c| c == b' ');
     if head.next() != Some("#knownfile") || head.next() != Some("1") {
         return Err("another form");
     }
@@ -173,37 +206,39 @@ fn body<'a>(text: &'a str, which: &str) -> Result<(&'a str, Vec<&'a str>), &'sta
 
 pub struct Piece<'a> {
     pub day: &'a str,
-    which: String,
-    lines: Vec<[&'a str; 13]>,
+    lines: Vec<Line<'a>>,
 }
 
 /// Reads `p/<which>.txt`.
-pub fn read_piece<'a>(text: &'a str, which: &str) -> Result<Piece<'a>, &'static str> {
+pub fn read_piece<'a>(text: &'a str, which: &'a str) -> Result<Piece<'a>, &'static str> {
     if !is_hex(which, PIECE_SIGNS) {
         return Err("name of the piece");
     }
     let (day, lines) = body(text, which)?;
-    let mut read: Vec<[&str; 13]> = Vec::with_capacity(lines.len());
+    let mut read: Vec<Line> = Vec::new();
     for line in lines {
         let f = fields(line)?;
-        if read.last().is_some_and(|l| l[0] > f[0]) {
+        if read.last().is_some_and(|l| l.f[0] > f[0]) {
             return Err("order");
         }
-        read.push(f);
+        read.push(Line { which, f });
     }
-    Ok(Piece { day, which: which.to_owned(), lines: read })
+    Ok(Piece { day, lines: read })
 }
 
-impl Piece<'_> {
-    /// All entries with these first 32 signs.
-    pub fn find(&self, hash: &str) -> Vec<Entry> {
-        match hash.get(..KEPT_SIGNS).and_then(|h| h.strip_prefix(self.which.as_str())) {
-            Some(rest) => self.lines.iter().filter(|f| f[0] == rest).map(|f| Entry::of(&self.which, *f)).collect(),
-            None => Vec::new(),
+impl<'a> Piece<'a> {
+    /// All lines with these first 32 signs.
+    pub fn find(&self, hash: &str) -> Vec<Line<'a>> {
+        let mut found = Vec::new();
+        for l in &self.lines {
+            if hash.strip_prefix(l.which).is_some_and(|h| h.starts_with(l.f[0])) {
+                found.push(*l);
+            }
         }
+        found
     }
     pub fn entries(&self) -> impl Iterator<Item = Entry> + '_ {
-        self.lines.iter().map(|f| Entry::of(&self.which, *f))
+        self.lines.iter().map(Line::entry)
     }
 }
 
@@ -216,9 +251,9 @@ pub struct Names<'a> {
 pub fn read_names<'a>(text: &'a str, which: &str) -> Result<Names<'a>, &'static str> {
     let signs = which.strip_prefix("n/").filter(|s| (1..=8).contains(&s.len()) && is_hex(s, s.len())).ok_or("name of the piece")?;
     let (day, lines) = body(text, which)?;
-    let mut read = Vec::with_capacity(lines.len());
+    let mut read = Vec::new();
     for line in lines {
-        let mut f = line.split('\t');
+        let mut f = cut::tabs(line);
         match (f.next(), f.next()) {
             (Some(key), Some(hash)) if is_hex(key, 16) && key.starts_with(signs) && is_hex(hash, KEPT_SIGNS) => {
                 if read.last().is_some_and(|l: &(&str, &str)| l.0 > key) {
@@ -232,9 +267,9 @@ pub fn read_names<'a>(text: &'a str, which: &str) -> Result<Names<'a>, &'static 
     Ok(Names { day, lines: read })
 }
 
-impl Names<'_> {
+impl<'a> Names<'a> {
     /// The first 32 signs of the entry with this key (`name::key`).
-    pub fn find(&self, key: &str) -> Option<&str> {
+    pub fn find(&self, key: &str) -> Option<&'a str> {
         self.lines.iter().find(|l| l.0 == key).map(|l| l.1)
     }
 }
@@ -246,7 +281,7 @@ pub fn read_visitors(text: &str) -> Result<Vec<App<'_>>, &'static str> {
     let mut apps = Vec::new();
     for line in body(text, "visitor")?.1 {
         let mut app = [""; 5];
-        let mut parts = line.split('\t');
+        let mut parts = cut::tabs(line);
         for place in &mut app {
             *place = parts.next().ok_or("too few fields")?;
         }

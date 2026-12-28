@@ -36,23 +36,22 @@ impl Sha {
 
     pub fn add(&mut self, mut data: &[u8]) {
         self.length = self.length.wrapping_add(data.len() as u64);
-        if self.filled > 0 {
-            let take = (64 - self.filled).min(data.len());
-            self.rest[self.filled..self.filled + take].copy_from_slice(&data[..take]);
-            self.filled += take;
-            data = &data[take..];
-            if self.filled < 64 {
-                return;
-            }
-            let block = self.rest;
-            blocks(&mut self.state, &block);
-            self.filled = 0;
+        while let (1.., [first, after @ ..]) = (self.filled, data) {
+            self.push(*first);
+            data = after;
         }
-        let full = data.len() / 64 * 64;
-        blocks(&mut self.state, &data[..full]);
-        let rest = &data[full..];
-        self.rest[..rest.len()].copy_from_slice(rest);
-        self.filled = rest.len();
+        let (full, rest) = data.as_chunks::<64>();
+        blocks(&mut self.state, full);
+        rest.iter().for_each(|b| self.push(*b));
+    }
+
+    /// One byte into the block that is not full yet.
+    fn push(&mut self, byte: u8) {
+        self.rest[self.filled % 64] = byte;
+        self.filled = (self.filled + 1) % 64;
+        if self.filled == 0 {
+            blocks(&mut self.state, &[self.rest]);
+        }
     }
 
     /// The state after the full blocks so far: only for the picture that grows while a file is read. Not a fingerprint.
@@ -66,11 +65,11 @@ impl Sha {
 
     pub fn end(mut self) -> [u8; 32] {
         let bits = self.length.wrapping_mul(8);
-        let zeros = if self.filled < 56 { 56 - self.filled } else { 120 - self.filled };
-        let mut tail = [0u8; 72];
-        tail[0] = 0x80;
-        tail[zeros..zeros + 8].copy_from_slice(&bits.to_be_bytes());
-        self.add(&tail[..zeros + 8]);
+        self.push(0x80);
+        while self.filled != 56 {
+            self.push(0);
+        }
+        bits.to_be_bytes().into_iter().for_each(|b| self.push(b));
         self.peek()
     }
 
@@ -85,7 +84,7 @@ pub fn hex(bytes: &[u8]) -> String {
     let mut s = String::with_capacity(bytes.len() * 2);
     for b in bytes {
         for n in [b >> 4, b & 15] {
-            s.push(b"0123456789abcdef"[n as usize] as char);
+            s.push(char::from_digit(n.into(), 16).unwrap_or('0'));
         }
     }
     s
@@ -153,8 +152,8 @@ fn sixty_four(s: &mut [u32; 8], kw: &[u32; 64]) {
 }
 
 #[cfg(not(all(target_arch = "wasm32", target_feature = "simd128")))]
-fn blocks(s: &mut [u32; 8], data: &[u8]) {
-    for b in data.as_chunks::<64>().0 {
+fn blocks(s: &mut [u32; 8], data: &[[u8; 64]]) {
+    for b in data {
         let mut w = [0u32; 64];
         for (x, p) in w.iter_mut().zip(b.as_chunks::<4>().0) {
             *x = u32::from_be_bytes(*p);
@@ -175,7 +174,7 @@ fn blocks(s: &mut [u32; 8], data: &[u8]) {
 
 /// The same with four words at a time. Only the schedule gains from it; the rounds depend on each other.
 #[cfg(all(target_arch = "wasm32", target_feature = "simd128"))]
-fn blocks(s: &mut [u32; 8], data: &[u8]) {
+fn blocks(s: &mut [u32; 8], data: &[[u8; 64]]) {
     use core::arch::wasm32::*;
     #[inline(always)]
     fn rr(x: v128, n: u32) -> v128 {
@@ -186,7 +185,7 @@ fn blocks(s: &mut [u32; 8], data: &[u8]) {
         v128_xor(v128_xor(rr(x, 17), rr(x, 19)), u32x4_shr(x, 10))
     }
     let zero = u32x4_splat(0);
-    for b in data.as_chunks::<64>().0 {
+    for b in data {
         let mut kw = [0u32; 64];
         // SAFETY: `b` has 64 bytes, `kw` and `K` have 64 words; every place below is inside. These loads and stores need no alignment.
         unsafe {

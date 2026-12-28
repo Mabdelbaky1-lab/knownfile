@@ -4,7 +4,7 @@
 use crate::json::{cat, Fields, J};
 use crate::judge::{answer, dressed};
 use crate::sha::is_hex;
-use crate::{day, name};
+use crate::{cut, day, name};
 use alloc::{borrow::ToOwned, string::String, vec::Vec};
 
 const PER_PAGE: usize = 20;
@@ -14,7 +14,7 @@ const YOUNG_DAYS: i64 = 90;
 
 /// `owner/project` from what a person typed or pasted: the address of any page of the project, or just the two names.
 pub fn repo_of(text: &str) -> Option<String> {
-    let t = text.trim_matches(|c: char| {
+    let t = cut::trim(text, |c| {
         c.is_whitespace() || c.is_control() || matches!(c, '\u{200b}' | '\u{200e}' | '\u{200f}' | '\u{feff}' | '<' | '>')
     });
     let without = |s: &'_ str, start: &str| match s.get(..start.len()) {
@@ -32,7 +32,7 @@ pub fn repo_of(text: &str) -> Option<String> {
     if !long && s.len() != t.len() {
         return None; // an address, but of another place
     }
-    let mut parts = s.split(['/', '?', '#']);
+    let mut parts = cut::split(s, |c| matches!(c, b'/' | b'?' | b'#'));
     let (owner, project) = (parts.next()?, parts.next()?);
     if !long && s.len() != owner.len() + 1 + project.len() {
         return None;
@@ -66,7 +66,7 @@ fn failed(code: &str, reset: J) -> J {
 /// One answer of GitHub: `{status, body, remaining, reset}`.
 fn open(r: &J, nothing: &str) -> Result<J, J> {
     let status = r.get("status").num().unwrap_or(0);
-    let limit = status == 429 || (status == 403 && matches!(r.get("remaining").str().trim(), "" | "0"));
+    let limit = status == 429 || (status == 403 && matches!(cut::trim(r.get("remaining").str(), cut::blank), "" | "0"));
     match status {
         200 => crate::json::read(r.get("body").str()).ok_or_else(|| error("net")),
         404 | 410 | 451 => Err(error(nothing)),
@@ -177,9 +177,9 @@ fn search(q: &J, typed: &str, file: &str, hash: &str, today: i64) -> Result<J, J
 /// GitHub packs the source of every version by itself, as `project-1.2.zip`. Those archives have no fingerprint there.
 fn source_archive(tidied: &str, repo: &str, tag: &str) -> bool {
     let Some(stem) = tidied.strip_suffix(".zip").or_else(|| tidied.strip_suffix(".tar.gz")) else { return false };
-    let project = name::small(repo.split('/').nth(1).unwrap_or(""));
-    let Some(version) = stem.strip_prefix(project.as_str()).and_then(|r| r.strip_prefix('-')) else { return false };
+    let project = name::small(cut::split(repo, |c| c == b'/').nth(1).unwrap_or(""));
+    let Some(version) = stem.strip_prefix(project.as_str()).and_then(|r| r.strip_prefix("-")) else { return false };
     let same = |t: &str| !t.is_empty() && t.bytes().map(|c| if c == b'/' { b'-' } else { c }).eq(version.bytes());
     let tag = name::small(tag);
-    same(&tag) || tag.strip_prefix('v').is_some_and(same)
+    same(&tag) || tag.strip_prefix("v").is_some_and(same)
 }

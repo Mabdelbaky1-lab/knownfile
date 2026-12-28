@@ -144,18 +144,20 @@ fn put_number(n: i64, out: &mut String) {
     if n < 0 {
         out.push('-');
     }
-    let mut rest = n.unsigned_abs();
-    let mut digits = [0u8; 20];
-    let mut at = digits.len();
-    loop {
-        at -= 1;
-        digits[at] = b'0' + (rest % 10) as u8;
-        rest /= 10;
-        if rest == 0 {
-            break;
-        }
+    let n = n.unsigned_abs();
+    let mut place = 10_000_000_000_000_000_000u64;
+    while place > 1 && n < place {
+        place /= 10;
     }
-    digits[at..].iter().for_each(|d| out.push(*d as char));
+    while place > 0 {
+        out.push(digit(n / place % 10));
+        place /= 10;
+    }
+}
+
+/// 0-9, a-f
+fn digit(n: u64) -> char {
+    char::from_digit(n as u32 & 15, 16).unwrap_or('0')
 }
 
 fn put_text(s: &str, out: &mut String) {
@@ -168,10 +170,10 @@ fn put_text(s: &str, out: &mut String) {
             '\t' => out.push_str("\\t"),
             // "<" too, so that nobody closes a <script> by accident; the turning signs, so that a terminal stays in order.
             '\0'..='\x1f' | '\x7f'..='\u{9f}' | '<' | '\u{2028}'..='\u{202e}' | '\u{2066}'..='\u{2069}' => {
-                let n = c as u32;
+                let n = u64::from(c as u32);
                 out.push_str("\\u");
                 for shift in [12, 8, 4, 0] {
-                    out.push(b"0123456789abcdef"[(n >> shift & 15) as usize] as char);
+                    out.push(digit(n >> shift));
                 }
             }
             _ => out.push(c),
@@ -276,11 +278,11 @@ impl Reader<'_> {
     }
 
     fn number(&mut self) -> Option<J> {
-        let minus = self.t[self.at] == b'-';
+        let minus = self.t.get(self.at) == Some(&b'-');
         self.at += usize::from(minus);
         let first = self.at;
         let n = self.digits()?;
-        if self.at - first > 1 && self.t[first] == b'0' {
+        if self.at - first > 1 && self.t.get(first) == Some(&b'0') {
             return None;
         }
         if self.t.get(self.at) == Some(&b'.') {
@@ -317,7 +319,7 @@ impl Reader<'_> {
                 self.at += 1;
             }
             s.push_str(self.text.get(start..self.at)?);
-            let c = self.t[self.at];
+            let c = *self.t.get(self.at)?;
             self.at += 1;
             match c {
                 b'"' => return Some(s),

@@ -1,8 +1,9 @@
 //! File names: how two names are compared, and what a name says about its file.
 
+use crate::cut::{self, blank};
 use crate::json::cat;
 use crate::sha::{hex, Sha};
-use alloc::{borrow::ToOwned, string::String, vec, vec::Vec};
+use alloc::{borrow::ToOwned, string::String, vec::Vec};
 
 /// Signs that cannot be seen: control signs and those that turn the reading direction. In a tidied name each becomes a mark.
 fn hidden(c: char) -> bool {
@@ -55,7 +56,7 @@ fn to(s: &str, end: usize) -> &str {
 
 /// The ending without its dot, or an empty text. `name` in small letters.
 fn ending(name: &str) -> &str {
-    match name.rsplit_once('.') {
+    match cut::last(name, b'.') {
         Some((_, e)) if !e.is_empty() && e.bytes().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit()) => e,
         _ => "",
     }
@@ -64,7 +65,7 @@ fn ending(name: &str) -> &str {
 /// The name in the form in which names are compared: small letters, without " (1)" and " - Copy", which browsers and Windows add.
 pub fn tidy(name: &str) -> String {
     let low = small(&mark(name, hidden));
-    let low = low.trim();
+    let low = cut::trim(&low, blank);
     let e = ending(low);
     if e.is_empty() {
         return low.to_owned();
@@ -77,13 +78,13 @@ pub fn tidy(name: &str) -> String {
     while let Some(shorter) = without_number(stem).or_else(|| without_copy(stem)) {
         stem = shorter;
     }
-    cat(&[stem, low.get(at..).unwrap_or("")]).trim().to_owned()
+    cut::trim(&cat(&[stem, low.get(at..).unwrap_or("")]), blank).to_owned()
 }
 
 fn without_number(stem: &str) -> Option<&str> {
-    let (rest, number) = stem.strip_suffix(')')?.rsplit_once('(')?;
+    let (rest, number) = cut::last(stem.strip_suffix(")")?, b'(')?;
     let digit = |c| matches!(c, '0'..='9' | '\u{660}'..='\u{669}' | '\u{6f0}'..='\u{6f9}');
-    (!number.is_empty() && number.chars().all(digit)).then(|| rest.trim_end())
+    (!number.is_empty() && number.chars().all(digit)).then(|| cut::trim_end(rest, blank))
 }
 
 fn without_copy(stem: &str) -> Option<&str> {
@@ -128,12 +129,12 @@ pub fn from_address(address: &str) -> String {
 
 /// A download that is still running or broke off.
 pub fn unfinished(name: &str) -> bool {
-    matches!(ending(small(name).trim()), "crdownload" | "part" | "partial" | "download" | "opdownload")
+    matches!(ending(cut::trim(&small(name), blank)), "crdownload" | "part" | "partial" | "download" | "opdownload")
 }
 
 /// Is this word in the list? The words have one gap between them.
 fn one_of(word: &str, words: &str) -> bool {
-    !word.is_empty() && words.as_bytes().split(|c| *c == b' ').any(|w| w == word.as_bytes())
+    !word.is_empty() && cut::split(words, |c| c == b' ').any(|w| w == word)
 }
 
 fn program(e: &str) -> bool {
@@ -167,7 +168,7 @@ fn second_face(e: &str) -> bool {
 pub fn program_inside(head: &[u8], name: &str) -> bool {
     match head {
         // A text may begin with the letters MZ too; a program always has a zero byte nearby.
-        [b'M', b'Z', ..] => !matches!(ending(&tidy(name)), "txt" | "csv") || head.contains(&0),
+        [b'M', b'Z', ..] => !matches!(ending(&tidy(name)), "txt" | "csv") || head.iter().any(|c| *c == 0),
         [0x7f, b'E', b'L', b'F', ..] => true,
         [0xfe, 0xed, 0xfa, 0xce | 0xcf, ..] | [0xce | 0xcf, 0xfa, 0xed, 0xfe, ..] => true,
         // For several kinds of Mac at once: a small number follows. Java's classes begin alike, with a number from 45 on.
@@ -203,7 +204,7 @@ pub fn kind(name: &str, head: &[u8]) -> Kind {
         return Kind::Disguised("turned");
     }
     if second_face(e) {
-        let front = to(&n, n.len() - e.len()).trim_end_matches(filler);
+        let front = cut::trim_end(to(&n, n.len() - e.len()), filler);
         if paper(ending(front)) {
             return Kind::Disguised("endings");
         }
@@ -226,23 +227,24 @@ pub fn numbered(name: &str) -> bool {
     const NOT: &str = "x86_64 x86-64 x64 x86 win32 win64 win10 win11 amd64 arm64 aarch64 arm32 armv7 armv8 ia32 i386 i486 i586 i686 \
         32-bit 64-bit 32bit 64bit 32_bit 64_bit x264 x265 h264 h265 sha256 365 360 utf-8";
     let n = tidy(name);
-    let t = n.as_bytes();
-    let digit = |i: usize| t.get(i).is_some_and(u8::is_ascii_digit);
-    let mut kept = vec![b' '; t.len()];
-    let mut i = 0;
-    while i < t.len() {
-        let known = NOT.as_bytes().split(|c| *c == b' ').find(|w| {
-            let begins = w.first().is_some_and(u8::is_ascii_digit) && i > 0 && digit(i - 1);
-            t.get(i..).is_some_and(|t| t.starts_with(w)) && !begins && !digit(i + w.len())
+    let mut rest = n.as_str();
+    let (mut before, mut last) = (b' ', b' ');
+    // Goes through the name sign by sign; `before` and `last` are the two signs that were kept last.
+    while let Some(c) = rest.bytes().next() {
+        let known = cut::split(NOT, |c| c == b' ').find(|w| {
+            let number = |t: &str| t.bytes().next().is_some_and(|c| c.is_ascii_digit());
+            rest.strip_prefix(w).is_some_and(|after| !number(after)) && !(number(w) && last.is_ascii_digit())
         });
-        match known {
-            Some(w) => i += w.len(),
-            None => {
-                kept[i] = t[i];
-                i += 1;
-            }
+        if let Some(w) = known {
+            rest = rest.strip_prefix(w).unwrap_or("");
+            (before, last) = (b' ', b' ');
+            continue;
         }
+        if before.is_ascii_digit() && c.is_ascii_digit() && (last.is_ascii_digit() || matches!(last, b'.' | b'_' | b'-')) {
+            return true;
+        }
+        (before, last) = (last, c);
+        rest = rest.get(rest.chars().next().map_or(1, char::len_utf8)..).unwrap_or("");
     }
-    let digit = |c: &u8| c.is_ascii_digit();
-    kept.windows(3).any(|w| (w.iter().all(digit)) || (digit(&w[0]) && matches!(w[1], b'.' | b'_' | b'-') && digit(&w[2])))
+    false
 }

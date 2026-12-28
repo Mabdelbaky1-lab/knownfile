@@ -2,7 +2,7 @@
 
 use crate::json::{self, texts, Fields, J};
 use crate::sha::{is_hex, unhex};
-use crate::{cloth, github, judge, name};
+use crate::{cloth, cut, github, judge, name};
 use alloc::{borrow::ToOwned, string::String, vec::Vec};
 
 pub fn ask(question: &str) -> String {
@@ -70,11 +70,11 @@ fn reply(q: &J) -> Option<J> {
 /// If it is none, the number of signs that were typed.
 fn typed(text: &str) -> Result<String, i64> {
     let low = name::small(text);
-    let mut whole = low.split(|c: char| !c.is_ascii_alphanumeric()).filter(|w| is_hex(w, 64));
+    let mut whole = cut::split(&low, |c| !c.is_ascii_alphanumeric()).filter(|w| is_hex(w, 64));
     if let (Some(one), None) = (whole.next(), whole.next()) {
         return Ok(one.to_owned());
     }
-    let low = low.trim();
+    let low = cut::trim(&low, cut::blank);
     let bare: String = low.strip_prefix("sha256:").unwrap_or(low).chars().filter(|c| !c.is_whitespace() && *c != '\u{200b}').collect();
     if is_hex(&bare, 64) {
         Ok(bare)

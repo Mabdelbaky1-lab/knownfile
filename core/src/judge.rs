@@ -5,9 +5,9 @@
 //! 3. disguised  4. script, no program  5. loader made for each visitor  6. same name in the list  7. unknown
 
 use crate::json::{cat, texts, Fields, J};
-use crate::list::{self, Entry, Piece};
+use crate::list::{self, Line, Piece};
 use crate::name::{self, Kind};
-use crate::{day, sha};
+use crate::{cut, day, sha};
 use alloc::{borrow::ToOwned, string::String, vec, vec::Vec};
 
 /// An entry counts as new for so many days of the list.
@@ -16,23 +16,28 @@ const NEW_DAYS: i64 = 7;
 const STALE_DAYS: i64 = 2;
 
 /// Colour, place in the folder view (0 first) and exit code that belong to an answer.
-pub fn look(key: &str) -> (&'static str, i64, i64) {
-    match key {
-        "withdrawn" => ("red", 0, 5),
-        "disguised" => ("red", 1, 5),
-        "nameclue" => ("gold", 2, 4),
-        "replaced" => ("gold", 3, 4),
-        "fresh" => ("gold", 4, 4),
-        "listfail" => ("grey", 5, 2),
-        "script" => ("grey", 6, 3),
-        "visitor" => ("grey", 7, 3),
-        "unknown" => ("grey", 8, 3),
-        "old" => ("steel", 9, 0),
-        "known" | "project" | "same" => ("blue", 10, 0),
-        "noproject" | "diff" => ("gold", 3, 4),
-        "noprogram" => ("grey", 11, 3),
-        _ => ("grey", 12, 2), // unfinished, empty, appfolder
-    }
+type Look = (&'static str, i64, i64);
+
+pub fn look(key: &str) -> Look {
+    const LOOKS: [(&str, Look); 16] = [
+        ("withdrawn", ("red", 0, 5)),
+        ("disguised", ("red", 1, 5)),
+        ("nameclue", ("gold", 2, 4)),
+        ("replaced", ("gold", 3, 4)),
+        ("noproject", ("gold", 3, 4)),
+        ("diff", ("gold", 3, 4)),
+        ("fresh", ("gold", 4, 4)),
+        ("listfail", ("grey", 5, 2)),
+        ("script", ("grey", 6, 3)),
+        ("visitor", ("grey", 7, 3)),
+        ("unknown", ("grey", 8, 3)),
+        ("old", ("steel", 9, 0)),
+        ("known", ("blue", 10, 0)),
+        ("project", ("blue", 10, 0)),
+        ("same", ("blue", 10, 0)),
+        ("noprogram", ("grey", 11, 3)),
+    ];
+    LOOKS.iter().find(|l| l.0 == key).map_or(("grey", 12, 2), |l| l.1) // the others: unfinished, empty, appfolder
 }
 
 /// The start of an answer: the key and its look. More fields may follow.
@@ -51,29 +56,22 @@ pub fn before(name: &str, size: i64, folder: bool) -> Option<&'static str> {
     if name::unfinished(name) {
         Some("unfinished")
     } else if folder {
-        name::small(name).trim_end_matches('/').ends_with(".app").then_some("appfolder")
+        cut::trim_end(&name::small(name), |c| c == '/').ends_with(".app").then_some("appfolder")
     } else {
         (size == 0).then_some("empty")
     }
 }
 
-pub fn entry(e: &Entry) -> J {
-    texts(&[
-        ("hash", &e.hash),
-        ("state", &e.state),
-        ("day", &e.day),
-        ("sday", &e.state_day),
-        ("src", &e.src),
-        ("id", &e.id),
-        ("ver", &e.ver),
-        ("arch", &e.arch),
-        ("host", &e.host),
-        ("name", if e.name.is_empty() { &e.id } else { &e.name }),
-        ("maker", &e.maker),
-        ("file", &e.file),
-        ("link", &e.link),
-        ("url", &e.url()),
-    ])
+pub fn entry(e: &Line) -> J {
+    let keys = ["", "state", "day", "sday", "src", "id", "ver", "arch", "host", "", "maker", "file", "link"];
+    let mut a = Fields::default();
+    a.put("hash", J::Str(cat(&[e.which, e.f[0]]))).texts(&[("name", e.name())]).put("url", J::Str(e.url()));
+    for (key, v) in keys.iter().zip(e.f) {
+        if !key.is_empty() {
+            a.texts(&[(key, v)]);
+        }
+    }
+    a.done()
 }
 
 /// A file of the list as it came: not asked for yet, not loaded, or a text.
@@ -135,7 +133,7 @@ impl<'a> Asked<'a> {
         day < self.earliest.as_str()
     }
 
-    fn piece(&self, hash: &str) -> Result<Piece<'a>, Stop> {
+    fn piece(&self, hash: &'a str) -> Result<Piece<'a>, Stop> {
         let (path, which) = piece_path(hash);
         match self.file(&path) {
             Got::NotYet => Err(Stop::Want(vec![path])),
@@ -152,7 +150,7 @@ impl<'a> Asked<'a> {
     }
 
     /// The entry whose file has this name, if the list has one.
-    fn same_name(&self, file: &str, signs: usize) -> Result<Option<Entry>, Stop> {
+    fn same_name(&self, file: &str, signs: usize) -> Result<Option<Line<'a>>, Stop> {
         if file.is_empty() {
             return Ok(None);
         }
@@ -166,13 +164,13 @@ impl<'a> Asked<'a> {
             return Err(if self.last { Stop::Fail } else { Stop::Again(path) });
         }
         let Some(hash) = names.find(&name::key(file)) else { return Ok(None) };
-        let mut found = self.piece(hash)?.find(hash);
+        let found = self.piece(hash)?.find(hash);
         if found.is_empty() {
             return Err(Stop::Fail); // the two pieces do not belong together
         }
         let tidied = name::tidy(file);
-        let at = found.iter().position(|e| name::tidy(&e.file) == tidied).unwrap_or(0);
-        Ok(Some(found.swap_remove(at)))
+        let at = found.iter().position(|e| name::tidy(e.file()) == tidied).unwrap_or(0);
+        Ok(found.into_iter().nth(at))
     }
 }
 
@@ -198,7 +196,7 @@ pub fn decide(q: &J) -> Option<J> {
     Some(search(asked, file, hash, &head, today, typed).unwrap_or_else(Stop::say).done())
 }
 
-fn search(mut asked: Asked, file: &str, hash: &str, head: &[u8], today: i64, typed: bool) -> Result<Fields, Stop> {
+fn search<'a>(mut asked: Asked<'a>, file: &str, hash: &'a str, head: &[u8], today: i64, typed: bool) -> Result<Fields, Stop> {
     let (path, _) = piece_path(hash);
     let missing = asked.missing(&["now.json", &path]);
     if !missing.is_empty() {
@@ -217,8 +215,9 @@ fn search(mut asked: Asked, file: &str, hash: &str, head: &[u8], today: i64, typ
 
     let piece = asked.piece(hash)?;
     let list_day = day::read(piece.day).ok_or(Stop::Fail)?;
-    let mut result = match pick(piece.find(hash), list_day) {
-        Some((e, others)) => in_list(&asked, e, &others, list_day, today, signs)?,
+    let found = piece.find(hash);
+    let mut result = match pick(&found, list_day) {
+        Some(e) => in_list(&asked, e, &found, list_day, today, signs)?,
         None if typed => {
             let mut a = answer("unknown");
             a.put("entry", J::Null);
@@ -232,17 +231,17 @@ fn search(mut asked: Asked, file: &str, hash: &str, head: &[u8], today: i64, typ
 
 /// "New" is counted from the day of the list, not from the visitor's clock. A list that stands still has not watched the file any longer,
 /// and a wrong clock cannot make a new file look old.
-fn is_new(e: &Entry, list_day: i64) -> bool {
-    !matches!(e.src.as_str(), "own" | "github") && day::read(&e.day).is_some_and(|d| list_day - d < NEW_DAYS)
+fn is_new(e: &Line, list_day: i64) -> bool {
+    !matches!(e.src(), "own" | "github") && day::read(e.day()).is_some_and(|d| list_day - d < NEW_DAYS)
 }
 
-/// The entry that decides, and the others with the same fingerprint.
-fn pick(mut found: Vec<Entry>, list_day: i64) -> Option<(Entry, Vec<Entry>)> {
-    let mut best: Option<(u8, usize)> = None;
-    for (i, e) in found.iter().enumerate() {
+/// The line that decides, if a fingerprint has several.
+fn pick<'a>(found: &[Line<'a>], list_day: i64) -> Option<Line<'a>> {
+    let mut best = None;
+    for e in found {
         // A list that still has the file itself has not replaced it: somebody only put it into the wrong line first.
-        let still = || found.iter().any(|x| x.state.is_empty() && x.src == e.src);
-        let order = match e.state.as_str() {
+        let still = || found.iter().any(|x| x.state().is_empty() && x.src() == e.src());
+        let order = match e.state() {
             "withdrawn" => 0,
             "replaced" if !still() => 1,
             "" if !is_new(e, list_day) => 2,
@@ -250,45 +249,43 @@ fn pick(mut found: Vec<Entry>, list_day: i64) -> Option<(Entry, Vec<Entry>)> {
             "old" => 4,
             _ => continue,
         };
-        if best.is_none_or(|b| order < b.0) {
-            best = Some((order, i));
+        if best.is_none_or(|(o, _)| order < o) {
+            best = Some((order, *e));
         }
     }
-    let e = found.remove(best?.1);
-    Some((e, found))
+    best.map(|b| b.1)
 }
 
-fn in_list(asked: &Asked, e: Entry, others: &[Entry], list_day: i64, today: i64, signs: usize) -> Result<Fields, Stop> {
-    let new = e.state.is_empty() && is_new(&e, list_day);
-    let key = match e.state.as_str() {
+fn in_list(asked: &Asked, e: Line, all: &[Line], list_day: i64, today: i64, signs: usize) -> Result<Fields, Stop> {
+    let new = e.state().is_empty() && is_new(&e, list_day);
+    let key = match e.state() {
         "" if new => "fresh",
         "" => "known",
         state => state,
     };
     // Other programs with the same file, each once.
-    let mut titles = vec![e.title()];
+    let mut told = vec![e];
     let mut also = Vec::new();
-    for x in others {
-        let t = x.title();
-        if !titles.contains(&t) {
-            titles.push(t);
+    for x in all {
+        if !told.iter().any(|t| t.name() == x.name() && t.f[6] == x.f[6]) {
+            told.push(*x);
             also.push(entry(x));
         }
     }
     let mut a = answer(key);
     a.put("entry", entry(&e)).put("also", J::Arr(also));
-    if e.state.is_empty() {
-        a.texts(&[("how", if matches!(e.src.as_str(), "own" | "github") { &e.src } else { "list" })]);
+    if e.state().is_empty() {
+        a.texts(&[("how", if matches!(e.src(), "own" | "github") { e.src() } else { "list" })]);
     }
     if new {
-        let later = day::read(&e.day).unwrap_or(list_day) + NEW_DAYS;
+        let later = day::read(e.day()).unwrap_or(list_day) + NEW_DAYS;
         a.put("later", J::Str(day::write(later.max(today + 1))));
     }
     if key == "replaced" {
         // The file that took the place is only for the picture beside it. The answer stands without it.
-        let now = match asked.same_name(&e.file, signs) {
+        let now = match asked.same_name(e.file(), signs) {
             Err(Stop::Want(w)) => return Err(Stop::Want(w)),
-            Ok(Some(n)) if n.state.is_empty() && n.hash != e.hash && n.src == e.src && n.id == e.id && n.ver == e.ver => entry(&n),
+            Ok(Some(n)) if n.state().is_empty() && n.same_place(&e) => entry(&n),
             _ => J::Null,
         };
         a.put("now", now);
