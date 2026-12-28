@@ -41,7 +41,7 @@ FAULTS = [  # file, what stands there, what comes instead, what it would mean
 T = tempfile.mkdtemp(prefix="kf-faults-")
 bad = 0
 try:
-    for d in ("core", "samples", "list"):
+    for d in ("core", "samples", "list", ".github"):
         shutil.copytree(os.path.join(ROOT, d), os.path.join(T, d), ignore=shutil.ignore_patterns("target", "dist", "trial"))
     L = os.path.join(T, "list")
 
