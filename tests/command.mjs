@@ -62,11 +62,11 @@ mkdirSync(join(lab, 'Hello.app')); is('an opened Mac program', (r => [r.exit, r.
 
 // ---- a folder ----
 const folder = join(lab, 'folder'); mkdirSync(join(folder, 'deep/er'), { recursive: true });
-for (const [n, to] of [['01', 'one.exe'], ['07', 'deep/two.exe'], ['17', 'deep/er/three.exe'], ['24', 'notes.txt'], ['20', 'invoice.pdf.exe'], ['01', '.hidden.exe']]) copyFileSync(place[n], join(folder, to));
+for (const [n, to] of [['01', 'one.exe'], ['07', 'deep/two.exe'], ['17', 'deep/er/SomethingNobodyKnows-1.2.3.exe'], ['24', 'notes.txt'], ['20', 'invoice.pdf.exe'], ['01', '.hidden.exe']]) copyFileSync(place[n], join(folder, to));
 if (!windows) symlinkSync(folder, join(folder, 'deep/round')); // a link back must not make it run for ever
 const f = await asked(['--offline', list, folder]);
 is('folder: the most urgent first', f.json.files.map(x => x.answer), ['withdrawn', 'disguised', 'unknown', 'known']);
-is('folder: left out, exit code', [f.json.left_out, f.exit], [windows ? 2 : 2, 5]);
+is('folder: left out, exit code', [f.json.left_out, f.exit], [2, 5]);
 ok('folder: a table', /4 program files checked/.test((await run(['--offline', list, folder])).out));
 mkdirSync(join(lab, 'none')); ok('an empty folder', (await run([join(lab, 'none')])).out.includes(W.en.fold.none));
 
