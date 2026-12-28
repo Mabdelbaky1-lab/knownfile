@@ -15,7 +15,7 @@ GitHub sets the direction of each paragraph by its first letter. So
 
 <div dir="rtl">
 
-ضع الملف في **[الصفحة](https://mabdelbaky1-lab.github.io/knownfile/#lang=ar)**. تقارنه بقوائم عامة لملفات البرامج المعروفة، ثم تخبرك أي ملف هو: هل يطابق ملفًا مسجَّلًا مطابقة تامة أم لا. **ويبقى الملف على جهازك.** لا تحتاج إلى تثبيت شيء ولا إلى حساب، والخدمة مجانية.
+ضع الملف في **[الصفحة](https://mabdelbaky1-lab.github.io/knownfile/?lang=ar)**. تقارنه بقوائم عامة لملفات البرامج المعروفة، ثم تخبرك أي ملف هو: هل يطابق ملفًا مسجَّلًا مطابقة تامة أم لا. **ويبقى الملف على جهازك.** لا تحتاج إلى تثبيت شيء ولا إلى حساب، والخدمة مجانية.
 
 <p align="center"><img src="docs/pictures/known-ar.png" width="820" alt="الصفحة وفيها الإجابة: ملف معروف. نقشتان منسوجتان متطابقتان، واحدة لملفك وأخرى للملف المسجَّل في القائمة."></p>
 <p align="center"><sub>لكل ملف نقشة خاصة به. إن تطابقت النقشتان فالملف واحد. البرنامج في هذه الصورة غير حقيقي.</sub></p>
@@ -134,7 +134,7 @@ cargo install --git https://github.com/Mabdelbaky1-lab/knownfile knownfile
 
 ## البناء والاختبار
 
-يشغّل الأمر <code dir="ltr">./check.sh</code> كل الاختبارات في نحو دقيقة: الأساس المشترك والأمر والنصوص باللغتين والصفحة. ويلزمك Rust وNode 22 أو أحدث وPython 3.
+يشغّل الأمر <code dir="ltr">./check.sh</code> كل الاختبارات في نحو دقيقة: الأساس المشترك والقائمة والأمر والنصوص باللغتين والصفحة. ويلزمك Rust وNode 22 أو أحدث وPython 3.
 
 القرارات في مجلد <code dir="ltr">core</code>، مرة واحدة للصفحة وللأمر معًا. ويصنع <code dir="ltr">list</code> القائمة، وفي <code dir="ltr">page</code> الصفحة، وفي <code dir="ltr">cli</code> الأمر، وفي [words.js](words.js) كل الجمل باللغتين. والتغييرات في [CHANGELOG.md](CHANGELOG.md).
 

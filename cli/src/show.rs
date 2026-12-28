@@ -153,11 +153,14 @@ impl Show {
         }
         s.push_str(&format!("\n{}", self.paint("2", &self.details(one, about))));
         s.push('\n');
-        self.text(if self.window { s.trim_start() } else { &s }, match tone {
-            "red" => 2,
-            "gold" => 1,
-            _ => 0,
-        });
+        self.text(
+            if self.window { s.trim_start() } else { &s },
+            match tone {
+                "red" => 2,
+                "gold" => 1,
+                _ => 0,
+            },
+        );
     }
 
     fn body(&self, s: &mut String, said: &Said, tone: &str, file: &str) {
@@ -185,16 +188,19 @@ impl Show {
     fn where_from(&self, s: &mut String, one: &One) {
         let w = self.words;
         let list = |k: &str| w.list(k).iter().map(|t| self.finish(t, &[])).collect::<Vec<_>>();
-        let path = seen(&one.path.to_string_lossy());
+        let path = one.path.to_string_lossy();
         let typed = path.is_empty();
+        // The command is there to be copied. A file name must not be able to smuggle another command into it.
+        let plain = path.chars().all(|c| c.is_alphanumeric() || " ._-+()/\\:~,@=".contains(c)) && !path.ends_with('\\') && !path.starts_with('-');
+        let path = if plain { format!("\"{path}\"") } else { "FILE".into() };
         s.push_str(&format!("\n{}\n", self.paint("1", w.get("ask.h"))));
         if !typed {
-            s.push_str(&format!("\n{}\n  {} knownfile --project OWNER/PROJECT \"{path}\"\n  {}\n", self.paint("1", w.get("ask.g")), w.get("cmd.try"), w.get("cmd.gn")));
+            s.push_str(&format!("\n{}\n  {} knownfile --project OWNER/PROJECT {path}\n  {}\n", self.paint("1", w.get("ask.g")), w.get("cmd.try"), w.get("cmd.gn")));
         }
         s.push_str(&format!("\n{}\n", self.paint("1", w.get("ask.w"))));
         self.steps(s, &list("ask.ws"), "  ");
         if !typed {
-            s.push_str(&format!("  {} knownfile --compare \"{path}\" FILE\n", w.get("cmd.try")));
+            s.push_str(&format!("  {} knownfile --compare {path} FILE\n", w.get("cmd.try")));
         }
         s.push_str(&format!("\n{}\n", self.paint("1", w.get("ask.o"))));
         self.steps(s, &list("ask.os"), "  ");
@@ -209,13 +215,11 @@ impl Show {
         }
         if !one.hash.is_empty() {
             s.push_str(&format!("{}: {}\n", w.get("det.fp"), one.hash));
-            if let Some(e) = one.answer.get("entry").filter(|e| e.text("id").is_some_and(|i| !i.is_empty())) {
-                if one.key() != "unknown" {
-                    let get = |k| seen(e.text(k).unwrap_or(""));
-                    s.push_str(&format!("{}: {}: {} {}\n", w.get("det.entry"), get("src"), get("id"), get("ver")));
-                    if !get("url").is_empty() {
-                        s.push_str(&format!("{}\n", get("url")));
-                    }
+            if let Some(e) = one.answer.get("entry").filter(|e| one.key() != "unknown" && e.text("id").is_some_and(|i| !i.is_empty())) {
+                let get = |k| seen(e.text(k).unwrap_or(""));
+                s.push_str(&format!("{}: {}: {} {}\n", w.get("det.entry"), get("src"), get("id"), get("ver")));
+                if !get("url").is_empty() {
+                    s.push_str(&format!("{}\n", get("url")));
                 }
             }
         }

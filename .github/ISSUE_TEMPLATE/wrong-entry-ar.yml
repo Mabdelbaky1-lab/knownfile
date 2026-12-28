@@ -1,0 +1,41 @@
+name: خطأ في القائمة
+description: تعرض الصفحة ملفك باسم برنامج آخر، أو تميّز ملفًا لا عيب فيه، أو لا تعرف ببلاغ منشور عنه.
+title: "خطأ في القائمة: "
+labels: [wrong-entry]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        شكرًا لإبلاغنا. **لا ترفق الملف نفسه أبدًا من فضلك، ولا رابطًا يبدأ به تنزيل.** تكفينا البصمة.
+  - type: input
+    id: fingerprint
+    attributes:
+      label: البصمة (SHA-256)
+      description: تتكوّن من 64 رمزًا، وتجدها في الصفحة تحت «تفاصيل للخبراء».
+      placeholder: 9b697f65ecc2d9b0152f5ee96d72dde522a7827690349d9307935dacf40f42ec
+    validations:
+      required: true
+  - type: dropdown
+    id: what
+    attributes:
+      label: ما الخطأ؟
+      options:
+        - الملف برنامج آخر غير الذي تذكره الصفحة
+        - ميّزت الصفحة الملف ولا عيب فيه
+        - هناك بلاغ منشور عن هذا الملف، والصفحة لا تعرف به
+        - شيء آخر
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: كيف عرفت ذلك؟
+      description: تكفي جملة واحدة. وإن كان هناك بلاغ منشور أو صفحة للشركة عن ذلك، فاكتب عنوانها من فضلك.
+    validations:
+      required: true
+  - type: checkboxes
+    id: maker
+    attributes:
+      label: عنك (اختياري)
+      options:
+        - label: أعمل في الشركة التي تصنع هذا البرنامج.

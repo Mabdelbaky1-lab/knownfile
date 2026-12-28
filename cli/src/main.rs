@@ -453,7 +453,11 @@ fn main() -> ExitCode {
             o.retain(|(k, _)| k != "a" && k != "b");
             o.extend([("a".into(), Value::Text(a.name.clone())), ("b".into(), Value::Text(b.name.clone()))]);
         }
-        if wish.json { shown.json(&[&b], None, 0) } else { shown.compared(&a, &b) }
+        if wish.json {
+            shown.json(&[&b], None, 0)
+        } else {
+            shown.compared(&a, &b)
+        }
         return ExitCode::from(b.exit());
     }
 

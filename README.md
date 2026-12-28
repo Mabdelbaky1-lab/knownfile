@@ -8,7 +8,7 @@
 
 Drop the file on **[the page](https://mabdelbaky1-lab.github.io/knownfile/)**. It compares the file with public lists of known program files and tells you which one it is: the same as a recorded file down to the last bit, or not. **The file stays on your device.** Nothing to install, no account, free.
 
-<p align="center"><img src="docs/pictures/known-en.png" width="820" alt="The page with an answer: Known file. This is the same file as Example Notes 3.2. Two woven patterns, one for the own file and one for the file in the list, are the same."></p>
+<p align="center"><img src="docs/pictures/known-en.png" width="820" alt="The page with an answer: Known file. This is the same file as Hello Tool 2.4.1. Two woven patterns, one for the own file and one for the file in the list, are the same."></p>
 <p align="center"><sub>Every file has its own woven pattern. Same pattern, same file. The program in this picture is made up.</sub></p>
 
 ## What you learn
@@ -115,11 +115,7 @@ We take facts only: no descriptions, no logos. The full licence texts stand in [
 
 ## Build and test
 
-```
-./check.sh
-```
-
-runs everything in about a minute: the core, the command, the words in both languages, the page. You need Rust, Node 22 or newer and Python 3.
+`./check.sh` runs everything in about a minute: the core, the list, the command, the words in both languages, the page. You need Rust, Node 22 or newer and Python 3.
 
 `core` holds the decisions, once for page and command. `list` makes the list, `page` is the page, `cli` is the command, and [`words.js`](words.js) holds every sentence in both languages. Changes: [CHANGELOG.md](CHANGELOG.md).
 
