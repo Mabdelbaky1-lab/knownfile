@@ -7,7 +7,7 @@ description = "Which file is it? SHA-256, the list, and the order of the decisio
 
 [lib]
 name = "knownfile_core"
-crate-type = ["cdylib", "rlib"]
+crate-type = ["rlib"]
 
 [profile.release]
 opt-level = 3
