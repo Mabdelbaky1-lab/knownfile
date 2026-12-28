@@ -207,7 +207,7 @@ function sharePanel(a, text) {
 function drawAnswer(a, focus) {
   const w = t(), o = say(a), v = o.vars, f = a.file || {};
   out.className = 'answer ' + tone(a); out.hidden = false; loom.hidden = true;
-  const h = el('h2', { tabindex: '-1', id: 'verdict' }, rich(o.h, v));
+  const h = el('h2', { tabindex: '-1', id: 'verdict', 'aria-describedby': 'go' }, rich(o.h, v));
   const text = plain(w.copyText, { h: plain(o.h, v), b: o.b.map(b => words(b, v)).join(' '), file: f.name || '', hash: f.hash || '', day: day(today()), limit: o.limit || '' }).replace(/\ufffd/g, '\n').trim();
   const g = a.key === 'project' ? a.g : null, bands = bandsOf(a);
   const sharing = button('plain', w.share.b, () => { a.sharing = true; const p = sharePanel(a, text); sharing.replaceWith(p); $('h3', p).focus() });
@@ -216,7 +216,7 @@ function drawAnswer(a, focus) {
     a.stale && el('p', { class: 'aged' }, rich(w.listold, { day: day(a.listday) })),
     el('div', { class: 'verdict' },
       el('p', { class: 'chips' }, el('span', { class: 'chip' }, w.chip[a.key]), a.example && el('span', { class: 'made' }, w.exNote), (f.typed || f.name) && !a.second && el('span', { class: 'fname' }, bdi(f.typed ? w.fpFile : f.name))),
-      h, el('p', { class: 'go' }, rich(o.go, v)),
+      h, el('p', { class: 'go', id: 'go' }, rich(o.go, v)),
       OPENED.includes(a.key) && !a.shared && button('jump', w.opened.h2, () => { const d = $('.opened', out); d.open = true; d.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); $('summary', d).focus({ preventScroll: true }) })),
     a.key === 'unknown' && el('div', { class: 'words first' }, askPanel(a)),
     bands.length > 0 && el('div', { class: 'bands' + (calm || !focus ? '' : ' fresh') }, bands),
