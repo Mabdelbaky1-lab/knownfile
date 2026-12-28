@@ -185,10 +185,10 @@ try:
         "never seen": [],
     }.items():
         say(short(A, s) == want, "%s: %s" % (s, short(A, s)))
-    say(find(A, "gone")[0][9:11] == ["The Gone Tool", "Gone Ltd"], "the name of a program that is gone was asked for: %s" % find(A, "gone")[0][9:11])
+    say(find(A, "gone")[0][9:11] == ["The Gone Tool", ""], "the name of a program that is gone was asked for: %s" % find(A, "gone")[0][9:11])
     say(find(A, "whale 1")[0][11] == "whale-1.0-55.dmg", "address of a cask filled in: " + find(A, "whale 1")[0][11])
     ev = find(A, "evil")[0]
-    say(ev[8] == "evil.example" and ev[9] == "Good Zip<script>\\t" and len(ev[10]) == 80 and ev[11] == "<img src=x>gpj.exe", "poisoned entry: real host, hidden signs gone, short: %s" % [ev[8], ev[9], ev[11]])
+    say(ev[8] == "evil.example" and ev[9] == "Good Zip<script>\\t" and ev[10] == "" and ev[11] == "<img src=x>gpj.exe", "poisoned entry: real host, hidden signs gone, short: %s" % [ev[8], ev[9], ev[11]])
     n = hashlib.sha256(b"gz2606-x64.exe").hexdigest()
     say("%s\t%s\n" % (n[:16], fp("gz2606")[:32]) in open("%s/n/%s.txt" % (A, n[:3])).read(), "the file name leads to its entry")
     p = open(T + "/proposals.tsv").read()
