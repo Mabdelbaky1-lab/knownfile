@@ -235,6 +235,29 @@ fn a_leftover_piece_is_fetched_again_once() {
 }
 
 #[test]
+fn loaders_with_a_version_in_the_name() {
+    let table = "#knownfile 1 visitor 2026-12-28 2\nfirefox setup *.exe\tMozilla Firefox\tMozilla Corporation\t2026-12-28\twww.firefox.com\nx.exe\tX\t\t2026-12-28\tx.org\n";
+    for (name, key) in [
+        ("Firefox Setup 162.0.2.exe", "visitor"),
+        ("Firefox Setup 162.0.2 (1).exe", "visitor"),
+        ("X.exe", "visitor"),
+        ("Firefox Setup 162.0.2.msi", "unknown"),
+        ("My Firefox Setup 1.0.exe", "unknown"),
+        ("firefox setup.exe", "unknown"),
+        ("xx.exe", "unknown"),
+    ] {
+        let f = file(name, b"MZ\0\0 made anew");
+        let a = decide(&f, DAY, &|p| match p {
+            "now.json" => None,
+            "visitor.tsv" => Some(table.into()),
+            _ => Some(piece(p.trim_start_matches("p/").trim_end_matches(".txt"), DAY, &[])),
+        })
+        .0;
+        assert_eq!(a.get("key").str(), key, "{name}");
+    }
+}
+
+#[test]
 fn what_name_and_first_bytes_say() {
     use name::Kind::*;
     let mz = b"MZ\x90\0";

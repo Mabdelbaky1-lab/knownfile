@@ -193,7 +193,12 @@ pub fn decide(q: &J) -> Option<J> {
     let head = sha::unhex(q.get("head").str())?;
     let asked = Asked { got: q.get("got"), earliest: String::new(), last: q.get("last").yes() };
     let typed = q.get("typed").yes();
-    Some(search(asked, file, hash, &head, today, typed).unwrap_or_else(Stop::say).done())
+    let result = search(asked, file, hash, &head, today, typed).unwrap_or_else(|stop| match (stop, name::kind(file, &head)) {
+        // "Do not open it" is right with and without a list.
+        (Stop::Fail, Kind::Disguised(why)) => disguised(why),
+        (stop, _) => stop.say(),
+    });
+    Some({ result }.done())
 }
 
 fn search<'a>(mut asked: Asked<'a>, file: &str, hash: &'a str, head: &[u8], today: i64, typed: bool) -> Result<Fields, Stop> {
@@ -293,19 +298,26 @@ fn in_list(asked: &Asked, e: Line, all: &[Line], list_day: i64, today: i64, sign
     Ok(a)
 }
 
-fn not_in_list(asked: &Asked, file: &str, head: &[u8], signs: usize) -> Result<Fields, Stop> {
-    let kind = name::kind(file, head);
-    let mut a = answer(match kind {
-        Kind::Disguised(_) => "disguised",
-        Kind::Script => "script",
-        Kind::Other => "noprogram",
-        Kind::Program => "",
-    });
-    if let Kind::Disguised(why) = kind {
-        a.texts(&[("why", why)]);
+/// A name from `visitor.tsv`. One `*` may stand in it for the version: `firefox setup *.exe`.
+fn fits(name: &str, wanted: &str) -> bool {
+    match cut::last(wanted, b'*') {
+        Some((start, end)) => name.strip_prefix(start).is_some_and(|rest| rest.ends_with(end)),
+        None => name == wanted,
     }
-    if kind != Kind::Program {
-        return Ok(a);
+}
+
+fn disguised(why: &str) -> Fields {
+    let mut a = answer("disguised");
+    a.texts(&[("why", why)]);
+    a
+}
+
+fn not_in_list(asked: &Asked, file: &str, head: &[u8], signs: usize) -> Result<Fields, Stop> {
+    match name::kind(file, head) {
+        Kind::Disguised(why) => return Ok(disguised(why)),
+        Kind::Script => return Ok(answer("script")),
+        Kind::Other => return Ok(answer("noprogram")),
+        Kind::Program => {}
     }
     let missing = asked.missing(&["visitor.tsv", &name_path(file, signs)]);
     if !missing.is_empty() {
@@ -317,13 +329,13 @@ fn not_in_list(asked: &Asked, file: &str, head: &[u8], signs: usize) -> Result<F
         _ => None,
     };
     let apps = loaded.unwrap_or_else(list::known_visitors);
-    if let Some([_, name, signer, day, host]) = apps.iter().find(|a| a[0] == tidied) {
-        a = answer("visitor");
+    if let Some([_, name, signer, day, host]) = apps.iter().find(|a| fits(&tidied, a[0])) {
+        let mut a = answer("visitor");
         a.put("app", texts(&[("name", name), ("signer", signer), ("day", day), ("host", host)]));
         return Ok(a);
     }
     let same = asked.same_name(file, signs)?;
-    a = answer(if same.is_some() && name::numbered(file) { "nameclue" } else { "unknown" });
+    let mut a = answer(if same.is_some() && name::numbered(file) { "nameclue" } else { "unknown" });
     a.put("entry", same.as_ref().map_or(J::Null, entry));
     Ok(a)
 }
