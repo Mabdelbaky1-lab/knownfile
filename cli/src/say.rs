@@ -1,0 +1,152 @@
+//! Which sentences belong to which answer. The page does the same in its own script; tests/same_words.mjs compares the two for every sample file.
+
+use crate::words::{Value, Words};
+
+/// How a sentence is finished: fields filled in, `**strong**` turned into something or taken out.
+pub type Finish<'a> = &'a dyn Fn(&str, &[(&str, String)]) -> String;
+
+#[derive(Debug, Default)]
+pub struct Said {
+    pub label: String,
+    pub headline: String,
+    pub text: Vec<String>,
+    pub steps: Vec<String>,
+    pub note: Option<String>,
+    pub limit: Option<String>,
+    /// Numbers about a GitHub project: what it is, and the value.
+    pub facts: Vec<(String, String)>,
+    pub report: Option<String>,
+}
+
+/// Signs that move the cursor, colour the terminal or turn the reading direction are shown as a mark, not obeyed.
+/// Every text that comes from a list, from GitHub or from a file name goes through here.
+pub fn seen(s: &str) -> String {
+    let odd = |c: char| c.is_control() || matches!(c, '\u{61c}' | '\u{200e}' | '\u{200f}' | '\u{2028}'..='\u{202e}' | '\u{2066}'..='\u{2069}');
+    s.chars().map(|c| if odd(c) { '\u{fffd}' } else { c }).collect()
+}
+
+/// Fills `{fields}` and hands the pieces to `part(text, strong, is a field)`.
+pub fn fill(template: &str, fields: &[(&str, String)], mut part: impl FnMut(&str, bool, bool)) {
+    let mut strong = false;
+    for (i, piece) in template.split("**").enumerate() {
+        if i > 0 {
+            strong = !strong;
+        }
+        let mut rest = piece;
+        while let Some((before, after)) = rest.split_once('{') {
+            let Some((name, after)) = after.split_once('}') else { break };
+            part(before, strong, false);
+            let value = fields.iter().find(|(k, _)| *k == name).map(|(_, v)| seen(v));
+            debug_assert!(value.is_some(), "nothing for {{{name}}} in: {template}");
+            part(&value.unwrap_or_default(), strong, true);
+            rest = after;
+        }
+        part(rest, strong, false);
+    }
+}
+
+/// Without any colours or marks: for --json, and what "Copy this answer" on the page gives.
+pub fn plain(template: &str, fields: &[(&str, String)]) -> String {
+    let mut out = String::new();
+    fill(template, fields, |s, _, _| out.push_str(s));
+    out
+}
+
+/// "7-Zip 26.06"
+fn program(e: &Value) -> String {
+    format!("{} {}", e.text("name").unwrap_or(""), e.text("ver").unwrap_or("")).trim().to_string()
+}
+
+/// `a` is an answer of the core, `file` the name of the file.
+pub fn say(w: &Words, a: &Value, file: &str, finish: Finish) -> Said {
+    let key = a.text("key").unwrap_or("listfail");
+    let of = |k: &str| format!("{key}.{k}");
+    let day = |v: Option<&str>| w.day(v.unwrap_or("").get(..10).unwrap_or(""));
+    let mut fields: Vec<(&str, String)> = vec![("file", file.to_string())];
+    let entry = a.get("entry").filter(|e| matches!(e, Value::Object(_)));
+    if let Some(e) = entry {
+        let get = |k| e.text(k).unwrap_or("").to_string();
+        let list = get("src");
+        let list = if list.starts_with("scoop") { "scoop" } else { &list };
+        let host = if get("host").is_empty() { get("id") } else { get("host") };
+        fields.extend([
+            ("p", program(e)),
+            ("name", get("name")),
+            ("host", host),
+            ("list", if w.has(&format!("list.{list}")) { w.get(&format!("list.{list}")).to_string() } else { list.to_string() }),
+            ("day", day(e.text("day"))),
+            ("sday", day(e.text("sday"))),
+            ("ver", get("ver")),
+            ("id", get("id")),
+        ]);
+    }
+
+    let mut said = Said { label: w.get(&format!("chip.{key}")).to_string(), ..Said::default() };
+    let (mut head, mut text, mut steps) = (of("h"), vec![of("b")], w.list(&of("s")));
+    match key {
+        "known" | "fresh" => {
+            head = "known.h".into();
+            let first = match a.text("how") {
+                Some("own") => "own.b",
+                Some("github") => "github.b",
+                _ if key == "fresh" || entry.and_then(|e| e.text("day")).unwrap_or("").is_empty() => "known.b0",
+                _ => "known.b",
+            };
+            text = vec![first.into()];
+            steps = w.list("known.s");
+            if key == "fresh" {
+                text.push("fresh.b2".into());
+                steps.push(w.get("fresh.s"));
+                fields.push(("later", day(a.text("later"))));
+            }
+            said.limit = Some(finish(w.get("limit"), &fields));
+        }
+        "visitor" => {
+            let get = |k: &str| a.text(&format!("app.{k}")).unwrap_or("").to_string();
+            fields.extend([("name", get("name")), ("signer", get("signer")), ("day", day(a.text("app.day")))]);
+        }
+        "unknown" => {
+            if entry.is_some() {
+                text.push("unknown.same".into());
+            }
+        }
+        "project" | "noproject" => {
+            let get = |k: &str| a.text(&format!("g.{k}")).unwrap_or("").to_string();
+            let count = |k: &str| a.number(&format!("g.{k}")).unwrap_or(0.0) as u64;
+            let yes = |k: &str| a.get(&format!("g.{k}")) == Some(&Value::Bool(true));
+            fields.extend([("repo", get("repo")), ("ver", get("tag")), ("day", day(a.text("g.published")))]);
+            fields.extend([("n", w.number(count("compared"))), ("r", w.number(count("versions"))), ("k", w.number(count("nodigest")))]);
+            if key == "project" {
+                text.extend([("fork", "project.fork"), ("young", "project.young")].iter().filter(|(k, _)| yes(k)).map(|(_, t)| t.to_string()));
+                said.limit = Some(finish(w.get("project.limit"), &fields));
+                said.facts = vec![
+                    (w.get("project.since").into(), day(a.text("g.created"))),
+                    (w.get("project.stars").into(), w.number(count("stars"))),
+                    (w.get("project.down").into(), w.number(count("downloads"))),
+                ];
+            } else if yes("source") {
+                text = vec!["noproject.source".into()];
+                steps.clear();
+            } else {
+                if !get("same").is_empty() {
+                    text.push("noproject.same".into());
+                }
+                if count("nodigest") > 0 {
+                    text.push("noproject.nodig".into());
+                }
+            }
+        }
+        "readerr" => text = vec![if a.get("missing").is_some() { "cmd.readmissing".into() } else { "cmd.readb".into() }],
+        "withdrawn" => said.report = entry.and_then(|e| e.text("link")).filter(|l| l.starts_with("https://")).map(seen),
+        "same" | "diff" => fields.extend(["a", "b"].map(|k| (k, a.text(k).unwrap_or("").to_string()))),
+        _ => {}
+    }
+    said.headline = finish(w.get(&head), &fields);
+    said.text = text.iter().map(|t| finish(w.get(t), &fields)).collect();
+    if key != "nameclue" && key != "unknown" {
+        said.text.extend(a.list("also").iter().map(|e| finish(w.get("also"), &[("p", program(e))])));
+    }
+    said.steps = steps.iter().map(|t| finish(t, &fields)).collect();
+    said.note = w.has(&of("n")).then(|| finish(w.get(&of("n")), &fields));
+    said
+}
