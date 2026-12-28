@@ -113,6 +113,27 @@ fn a_name_piece_that_is_damaged() {
     // no such piece
 }
 
+/// Without a list there is no answer, except where the shape alone says "do not open".
+#[test]
+fn no_list_at_all() {
+    for (name, content, key) in [
+        ("tool.exe", &b"MZ\0\0"[..], "listfail"),
+        ("run.bat", b"x", "listfail"),
+        ("notes.txt", b"x", "listfail"),
+        ("ChromeSetup.exe", b"MZ\0\0", "listfail"),
+        ("invoice.pdf.exe", b"MZ\0\0", "disguised"),
+        ("paper.pdf", b"MZ\0\0", "disguised"),
+        ("photo\u{202e}gnp.exe", b"MZ\0\0", "disguised"),
+    ] {
+        let f = file(name, content);
+        for page in [None, Some("<html>".to_owned()), Some(format!("#knownfile 1 {} 2020-01-01 0\n", &f.hash[..3]))] {
+            let a = decide(&f, DAY, &|p| if p.starts_with("p/") { page.clone() } else { from_samples(p) }).0;
+            assert_eq!(a.get("key").str(), key, "{name}");
+            assert!(a.get("listday").is_null());
+        }
+    }
+}
+
 #[test]
 fn random_damage_never_stops_the_core() {
     let mut dice = Dice(0x9e37_79b9_7f4a_7c15);
