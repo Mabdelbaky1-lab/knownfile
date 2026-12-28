@@ -1,0 +1,31 @@
+name: trial
+on: {push: {branches: [trial-files]}}
+permissions: {contents: read}
+env: {CARGO_TERM_COLOR: never, PYTHONUTF8: "1"}
+jobs:
+  list:
+    if: contains(github.event.head_commit.message, 'list')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+    - uses: actions/checkout@v4
+    - run: bash list.sh 2>&1 | tee out-list.log | tail -c 60000 || true; mkdir -p out; cp out-list.log out/
+    - {uses: actions/upload-artifact@v4, with: {name: r-list, path: out, retention-days: 2}}
+    - {uses: actions/upload-artifact@v4, with: {name: full, path: full.tgz, retention-days: 2, compression-level: 0, if-no-files-found: ignore}}
+  own:
+    if: contains(github.event.head_commit.message, 'own')
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+    - uses: actions/checkout@v4
+    - {shell: bash, env: {TRIAL_FETCH: "yes"}, run: "mkdir -p out; (cargo build --release --offline && for i in 1 2; do ./target/release/trial-list own --loaders data/loaders.tsv --own data/own.tsv --visitor data/visitor.tsv --day $(date -u +%F) --tmp tmp-own; done; cp data/own.tsv data/visitor.tsv out/) 2>&1 | tee out/own.log || true"}
+    - {uses: actions/upload-artifact@v4, with: {name: r-own, path: out, retention-days: 2}}
+  auth:
+    if: contains(github.event.head_commit.message, 'auth')
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy: {fail-fast: false, matrix: {w: [plain, firefox, edge, chrome]}}
+    steps:
+    - uses: actions/checkout@v4
+    - {shell: bash, run: "mkdir -p out; (pip install -q selenium; python auth.py ${{ matrix.w }}) 2>&1 | tee out/auth-${{ matrix.w }}.log || true"}
+    - {uses: actions/upload-artifact@v4, with: {name: "r-auth-${{ matrix.w }}", path: out, retention-days: 2}}

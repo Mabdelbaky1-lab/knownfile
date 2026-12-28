@@ -16,8 +16,8 @@ RLO = "\u202e"
 def tidy(name):
     """The same rule as page, command and list: small letters, without " (1)" and " - Copy"."""
     n = re.sub("[\x00-\x1f\x7f-\x9f\u200e\u200f\u202a-\u202e\u2066-\u2069]", "\ufffd", name).lower()
-    n = re.sub(r"\s*\(\d+\)(?=\.[a-z0-9]+$)", "", n)
-    return re.sub(r" - (copy|نسخة)(?=\.[a-z0-9]+$)", "", n).strip()
+    end = r"(?=(\.tar)?\.[a-z0-9]+$)"
+    return re.sub(r"\s*\(\d+\)" + end, "", re.sub(r" - (copy|نسخة)" + end, "", n)).strip()
 
 
 def sha(b):
@@ -65,6 +65,21 @@ S = [
 ]
 
 
+def loader(note):
+    """The outside of a Windows program without any code, with a made-up signature part that ends with `note`. Gives the file and its fingerprint without that part."""
+    note = note.encode().ljust(64, b"\0")
+    head = bytearray(b"MZ".ljust(60, b"\0") + (64).to_bytes(4, "little") + b"PE\0\0" + b"\x4c\x01" + bytes(18) + b"\x0b\x01" + bytes(94))
+    head[64 + 24 + 92:64 + 24 + 96] = (16).to_bytes(4, "little")
+    head += bytes(128)
+    front = bytes(head) + b"KnownFile sample. Not a program.\n".ljust(5000 - len(head), b" ")
+    sign = (8 + 64 + 64).to_bytes(4, "little") + b"\0\x02\x02\0" + b"made-up signature".ljust(64, b"\0") + note
+    e = 64 + 24 + 96 + 32
+    b = bytearray(front + sign)
+    b[e:e + 8] = len(front).to_bytes(4, "little") + len(sign).to_bytes(4, "little")
+    c = 64 + 24 + 64
+    return bytes(b), sha(bytes(b[:c]) + bytes(b[c + 4:e]) + bytes(b[e + 8:len(front)]))
+
+
 def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "wb") as f:
@@ -95,6 +110,16 @@ def main():
         for i in range(6):
             h = p + sha(("neighbour %s %d" % (p, i)).encode())[3:]
             pieces[p].append("\t".join([h[3:32]] + E("", "2025-0%d-1%d" % (i + 1, i), "", "winget", "Neighbour.App%d" % i, "%d.0" % i, "x86", "example.net", "Neighbour %d" % i, "Neighbour", "neighbour-%s-%d.0.exe" % (p, i))))
+    # A loader that is made anew for each visitor: known by its fingerprint without the signature part
+    a, part = loader("visitor 1")
+    b, same = loader("visitor 2")
+    assert part == same and sha(a) != sha(b)
+    for h in (sha(a), sha(b), part):
+        pieces.setdefault(h[:3], [])
+    pieces[part[:3]].append("\t".join([part[3:32]] + E("", "2026-12-01", "", "own-part", "visitor-loader", "", "", "example.com", "Visitor Loader", "Sample Maker", "VisitorLoader.exe")))
+    write(os.path.join(HERE, "part", "1.bin"), a)
+    write(os.path.join(HERE, "part", "2.bin"), b)
+    write(os.path.join(HERE, "part", "expected.tsv"), "#file\tname\tfingerprint\twithout the signature part\n" + "".join("%d.bin\tVisitorLoader.exe\t%s\t%s\n" % (i, sha(x), part) for i, x in ((1, a), (2, b))))
     root = os.path.join(HERE, "list", "v1")
     shutil.rmtree(os.path.join(HERE, "list"), True)
     shutil.rmtree(os.path.join(HERE, "files"), True)
@@ -125,7 +150,7 @@ def main():
         ("operasetup.exe", "Opera", "Opera Norway AS", DAY, "www.opera.com")])
     whole.update(visitor.encode())
     write(os.path.join(root, "visitor.tsv"), visitor)
-    now = {"form": 1, "day": DAY, "earliest": DAY, "name_signs": 3, "fingerprints": len({(p, l.split("\t")[0]) for p in pieces for l in pieces[p]}), "lines": lines,
+    now = {"form": 1, "day": DAY, "earliest": "2026-12-26", "name_signs": 3, "fingerprints": len({(p, l.split("\t")[0]) for p in pieces for l in pieces[p]}), "lines": lines,
            "names": sum(map(len, names.values())), "sources": {"winget": DAY, "cask": DAY, "scoop": DAY, "own": DAY}, "whole": whole.hexdigest()}
     write(os.path.join(root, "now.json"), json.dumps(now, indent=1) + "\n")
     out = "#file\tname (JSON)\tanswer on %s\tfingerprint\tremark\n" % DAY
