@@ -54,7 +54,8 @@ pub fn plain(template: &str, fields: &[(&str, String)]) -> String {
 
 /// "7-Zip 26.06"
 fn program(e: &Value) -> String {
-    format!("{} {}", e.text("name").unwrap_or(""), e.text("ver").unwrap_or("")).trim().to_string()
+    let (name, version) = (e.text("name").unwrap_or(""), e.text("ver").unwrap_or(""));
+    if name.ends_with(version) { name.trim().to_string() } else { format!("{name} {version}").trim().to_string() }
 }
 
 /// `a` is an answer of the core, `file` the name of the file.
@@ -103,7 +104,7 @@ pub fn say(w: &Words, a: &Value, file: &str, finish: Finish) -> Said {
         }
         "visitor" => {
             let get = |k: &str| a.text(&format!("app.{k}")).unwrap_or("").to_string();
-            fields.extend([("name", get("name")), ("signer", get("signer")), ("day", day(a.text("app.day")))]);
+            fields.extend([("name", get("name")), ("signer", get("signer")), ("seen", day(a.text("app.day")))]);
         }
         "unknown" => {
             if entry.is_some() {
@@ -124,15 +125,16 @@ pub fn say(w: &Words, a: &Value, file: &str, finish: Finish) -> Said {
                     (w.get("project.stars").into(), w.number(count("stars"))),
                     (w.get("project.down").into(), w.number(count("downloads"))),
                 ];
-            } else if yes("source") {
-                text = vec!["noproject.source".into()];
-                steps.clear();
             } else {
                 if !get("same").is_empty() {
                     text.push("noproject.same".into());
                 }
                 if count("nodigest") > 0 {
                     text.push("noproject.nodig".into());
+                }
+                if yes("source") {
+                    text.push("noproject.source".into());
+                    steps.clear();
                 }
             }
         }
@@ -143,8 +145,8 @@ pub fn say(w: &Words, a: &Value, file: &str, finish: Finish) -> Said {
     }
     said.headline = finish(w.get(&head), &fields);
     said.text = text.iter().map(|t| finish(w.get(t), &fields)).collect();
-    if key != "nameclue" && key != "unknown" {
-        said.text.extend(a.list("also").iter().map(|e| finish(w.get("also"), &[("p", program(e))])));
+    if matches!(key, "known" | "fresh") {
+        said.text.extend(a.list("also").iter().take(3).map(|e| finish(w.get("also"), &[("p", program(e))])));
     }
     said.steps = steps.iter().map(|t| finish(t, &fields)).collect();
     said.note = w.has(&of("n")).then(|| finish(w.get(&of("n")), &fields));
