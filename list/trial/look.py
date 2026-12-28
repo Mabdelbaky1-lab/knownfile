@@ -6,6 +6,7 @@ for f in sorted(glob.glob(root+"/p/*.txt")):
 live={(x[4],x[5],x[6]) for x in L if not x[1]}
 same=[x for x in L if x[1]=="old" and x[2]>="2023" and (x[4],x[5],x[6]) in live]
 print("old, but the same version is still there today:",len(same),collections.Counter(x[4] for x in same).most_common(8)); print("\n".join("\t".join(x) for x in same[::max(1,len(same)//25)]))
+ids={(x[4],x[5]) for x in L if not x[1]}; g=[x for x in L if x[1]=="old" and (x[4],x[5]) not in ids]; print("old, and the program is not in the list at all any more:",len(g),collections.Counter(x[4] for x in g).most_common(8))
 r=[x for x in L if x[1]=="replaced"]; print("replaced",len(r),collections.Counter(x[3][:4] for x in r).most_common()); print("in the last 30 days",sum(x[3]>="2026-11-28" for x in r)); print("\n".join("\t".join(x) for x in r[::len(r)//40]))
 for s in ("winget","cask","scoop"):
     for st in ("","old","replaced"):

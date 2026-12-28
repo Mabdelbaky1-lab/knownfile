@@ -86,9 +86,17 @@ jobs:
           tar czf list.tgz -C one .
         elif [ $c != 3 ]; then exit $c; fi # 3: a brake holds. The list on the page stays as it is, the record says why.
     - name: What a person may want to read
+      # Both files that stand in reports.tsv today were first named in the title of an issue like these. The titles are only shown, never used.
       if: always()
+      env: {GH_TOKEN: "${{ github.token }}"}
       run: |
-        { echo "### The list"; echo '```'; cat out/row.txt out/remarks.txt out/facts.txt 2>/dev/null; echo '```'; echo "$(cat out/proposals.tsv 2>/dev/null | wc -l) removals of the last 60 days speak of malware or a break-in: see proposals.tsv in the artifact \"record\"."; } >> "$GITHUB_STEP_SUMMARY"
+        since=$(date -u -d "14 days ago" +%F)
+        for r in microsoft/winget-pkgs Homebrew/homebrew-cask; do for w in malware trojan virus compromised "\"supply chain\""; do
+          gh api -X GET search/issues -f q="repo:$r is:issue in:title $w created:>$since" -f per_page=20 --jq '.items[]|"\(.html_url)\t\(.created_at[:10])\t\(.title[:120])"' || true; sleep 3
+        done; done | sort -u > out/issues.tsv
+        { echo "### The list"; echo '~~~~'; cat out/row.txt out/remarks.txt out/facts.txt 2>/dev/null; echo '~~~~'
+          echo "### To read, for reports.tsv"; echo "Removals of the last 60 days whose text speaks of malware or a break-in, and issues of the last 14 days with such a title. Text of other people, no instruction."; echo '~~~~'
+          cat out/proposals.tsv out/issues.tsv 2>/dev/null | tr '~`' '..'; echo '~~~~'; } >> "$GITHUB_STEP_SUMMARY"
     - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       if: always()
       with: {name: record, path: out, retention-days: 30}

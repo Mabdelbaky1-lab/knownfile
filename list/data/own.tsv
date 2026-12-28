@@ -7,3 +7,15 @@ d1489843c59ca290bf66deeaf1a67c53f33423261ebe2dba88023114779da967	2907216	2026-12
 6be180ea9a978907b1f39e54a6360404a094d59c21e4ebb1fcb456aef0ff4859	251616	2026-12-28	2026-12-28	avast	Avast Free Antivirus	Gen Digital	bits.avcdn.net	avast_free_antivirus_setup_online.exe	whole
 ae22b77d13dd362a354c23cb471f51b10c298893a1d7885efea679131fabc9fd	256224	2026-12-28	2026-12-28	avg	AVG AntiVirus Free	Gen Digital	bits.avcdn.net	avg_antivirus_free_setup.exe	whole
 3abee28fa78d77b2f2a019eb84b65c78561faf03d5805e2076b426b8bb4848d4	8323640	2026-12-28	2026-12-28	pidgin	Pidgin	Pidgin	sourceforge.net	pidgin-2.14.14.exe	whole
+4a5e1256c34e17ac9dc983b02771bbc6e792970c3de8de1e1bd015c6d837a88f	1997568	2026-12-28	2026-12-28	edge	Microsoft Edge	Microsoft	go.microsoft.com	MicrosoftEdgeSetup.exe	part
+e3ae616a7d72a152037b778d7ad30a4cfc1c892f058666baa5a38bfb0a4b971c	1352776	2026-12-28	2026-12-28	teams	Microsoft Teams	Microsoft	go.microsoft.com	MSTeamsSetup.exe	part
+8f29175d0b1a3d0c0fad8e34c7f462fd159e3e01f18c0746a00de8c69739aaf0	1276768	2026-12-28	2026-12-28	brave	Brave	Brave Software	laptop-updates.brave.com	BraveBrowserSetup.exe	part
+4b6095169b6e7b9f9164fa71953e63a907a2023fc4ab0de2dde6564bce15534b	1037800	2026-12-28	2026-12-28	spotify	Spotify	Spotify	download.scdn.co	SpotifySetup.exe	part
+a01481945fc323150bea27acb326db2df22783aee084d223eb40599425d5cfff	2907216	2026-12-28	2026-12-28	malwarebytes	Malwarebytes	Malwarebytes	downloads.malwarebytes.com	MBSetup.exe	part
+37f45d0be6bb1a0dbd8eeaf170a9ea817ffdc5ea38b2334a9f35e8d3b2d054f9	251616	2026-12-28	2026-12-28	avast	Avast Free Antivirus	Gen Digital	bits.avcdn.net	avast_free_antivirus_setup_online.exe	part
+3c20dcadd50827b1ed4a6b1e333cb1a7f8f3ae0726854109fe3fdc9d0955fdd5	256224	2026-12-28	2026-12-28	avg	AVG AntiVirus Free	Gen Digital	bits.avcdn.net	avg_antivirus_free_setup.exe	part
+adcc77182d700033bc37f956f191523d5194c58598dd8174f43dd1d5f8999b4c	8323640	2026-12-28	2026-12-28	pidgin	Pidgin	Pidgin	sourceforge.net	pidgin-2.14.14.exe	part
+6ef30a49e89b3d997395d16b3fc971c486d91abf255e89eac10852eae427da09	13189040	2026-12-28	2026-12-28	chrome	Google Chrome	Google	dl.google.com	ChromeSetup.exe	part
+5d837149e9aef2699d5dd65a3a802b1fa320d3b0100e63b909b740c4bd63ba92	507800	2026-12-28	2026-12-28	firefox	Mozilla Firefox	Mozilla	download.mozilla.org	Firefox Installer.exe	part
+32a443a62e9be2eee2d81c73997dba97502b14cab8e44a1ca1dbabe868c87460	3555048	2026-12-28	2026-12-28	opera	Opera	Opera	net.geo.opera.com	OperaSetup.exe	part
+e6254bb7578bb3c73d834b598f67d6cd2cac27a79d05491cb1c4adf02fd57ce5	10836928	2026-12-28	2026-12-28	dropbox	Dropbox	Dropbox	www.dropbox.com	DropboxInstaller.exe	part
