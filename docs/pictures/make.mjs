@@ -1,4 +1,4 @@
-// Takes the pictures of the README from the finished page: node docs/pictures/make.mjs (after core/build.sh and node page/build.mjs; needs Chrome)
+// Takes the pictures of the README and page/card.png from the finished page: node docs/pictures/make.mjs (after core/build.sh and node page/build.mjs; needs Chrome)
 // The file in the picture is a made-up one from samples/, chosen the way a person does it.
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -35,4 +35,8 @@ try {
     const { data } = await cdp('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: 1120, height: end, scale: 1 }, captureBeyondViewport: true });
     writeFileSync(join(here, `known-${lang}.png`), Buffer.from(data, 'base64')); console.log(`known-${lang}.png, 1120 x ${end}`);
   }
+  // The picture that other sites show beside a link to the page. Build the page once more afterwards.
+  await cdp('Page.navigate', { url: `${address}?lang=en` }); await wait(1200);
+  const card = await js(`drawPicture({ tone: 'blue', hash: '9b697f65ecc2d9b0152f5ee96d72dde5', chip: NAME.both, head: W.en.h1, go: W.en.about, small: W.en.share.lim, on: 'Free, in English and Arabic.', at: '', address: PUBLIC.replace(/^https:\\/\\/|\\/$/g, ''), made: '', rtl: false }).then(c => c.toDataURL('image/png'))`);
+  writeFileSync(join(root, 'page/card.png'), Buffer.from(card.split(',')[1], 'base64')); console.log('page/card.png');
 } finally { line.close(); browser.kill(); server.close(); await wait(500); rmSync(lab, { recursive: true, force: true, maxRetries: 5 }) }
