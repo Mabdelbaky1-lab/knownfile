@@ -50,6 +50,7 @@ const tests = {
     await open(); const s = SAMPLES.find(x => x.file === '27.bin'); await check(file(s.name, s.bytes));
     must(txt('.fname').includes('<img src=x onerror=alert(1)>.exe'), 'the name is not shown'); same(doc.querySelectorAll('img').length, 0, 'pictures'); same(stolen, 0, 'alerts');
     const b = SAMPLES.find(x => x.file === '22.bin'); press(buttonWith(W.en.again)); await check(file(b.name, b.bytes)); must(!/[\u202a-\u202e]/.test($('#answer').textContent) && $('#answer').textContent.includes('photo\ufffdgnp.exe'), 'the turning sign is not shown as a mark');
+    press(buttonWith(W.en.again)); await check(file('برنامج 2.exe', 'MZ arabic name')); same(win.getComputedStyle($('.fname bdi')).direction, 'ltr', 'the ending of an Arabic name has to stand at the end');
   },
   async 'known: names the program, the list and the limit, and promises nothing'() {
     await open(); same(await check(file(SAMPLES[0].name, SAMPLES[0].bytes)), 'known');
@@ -93,7 +94,7 @@ const tests = {
       await control('day=' + ago(0)); await open(); await until(() => txt('#listday'), 'the day'); must($('#listnote').hidden, 'warns too early');
       await control('winget=' + ago(9)); await open(); await until(() => !$('#listnote').hidden, 'the line about one part'); same(txt('#listnote').replace(/ \d.*/, ''), 'The part of the list that comes from Microsoft’s public list winget is older than the rest: it is from'); await control('winget=');
       await control('day=' + ago(5)); await open(); await until(() => !$('#listnote').hidden, 'the line'); must(txt('#listnote').startsWith('The list is old'), txt('#listnote'));
-      await check(file(SAMPLES[0].name, SAMPLES[0].bytes)); must(txt('#answer .aged').startsWith('The list is old'), 'not above the answer');
+      await check(file(SAMPLES[0].name, SAMPLES[0].bytes)); must(txt('#answer .aged').startsWith('The list is old'), 'not above the answer'); must(!$('#listnote').offsetParent, 'says it twice');
     } finally { await control('day=') }
   },
   async 'the host sees pieces only: no fingerprint, no name'() {

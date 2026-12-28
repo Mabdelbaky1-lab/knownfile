@@ -37,14 +37,16 @@ function el(tag, props = {}, ...kids) {
 }
 const button = (cls, text, onclick, more = {}) => el('button', { type: 'button', class: cls, onclick, ...more }, text);
 const outside = (href, text) => el('a', { href, target: '_blank', rel: 'noopener noreferrer' }, text);
-const bdi = s => el('bdi', { class: String(s).length <= 22 && 'nb' }, seen(s));   // short names stay in one piece
+const bdi = (s, dir) => el('bdi', { class: String(s).length <= 22 && 'nb', dir }, seen(s));   // short names stay in one piece
+/** A file name always runs from left to right, so that its ending stands at the right end, also behind an Arabic name. */
+const fileName = s => bdi(s, 'ltr'), FILE_FIELDS = ['file', 'a', 'b'];
 /** A text with {fields} and ** strong ** as pieces of the page. */
 function rich(text, vars = {}) {
   const out = []; let strong = null;
   for (const part of text.split(/(\*\*|\{\w+\})/)) {
     if (!part) continue;
     if (part === '**') { if (strong) { out.push(strong); strong = null } else strong = el('strong'); continue }
-    const m = part.match(/^\{(\w+)\}$/), n = m ? bdi(vars[m[1]] ?? '') : part;
+    const m = part.match(/^\{(\w+)\}$/), n = m ? (FILE_FIELDS.includes(m[1]) ? fileName : bdi)(vars[m[1]] ?? '') : part;
     if (strong) strong.append(n); else out.push(n);
   }
   return out;
@@ -222,7 +224,7 @@ function drawAnswer(a, focus) {
     a.shared && el('div', { class: 'sent' }, el('p', {}, el('strong', {}, w.shared.h), ' ', w.shared.p), button('main', w.shared.b, () => { reset(); $('#one').click() })),
     a.stale && el('p', { class: 'aged' }, rich(w.listold, { day: day(a.listday) })),
     el('div', { class: 'verdict' },
-      el('p', { class: 'chips' }, el('span', { class: 'chip' }, w.chip[a.key]), a.example && el('span', { class: 'made' }, w.exNote), (f.typed || f.name) && !a.second && el('span', { class: 'fname' }, bdi(f.typed ? w.fpFile : f.name))),
+      el('p', { class: 'chips' }, el('span', { class: 'chip' }, w.chip[a.key]), a.example && el('span', { class: 'made' }, w.exNote), (f.typed || f.name) && !a.second && el('span', { class: 'fname' }, f.typed ? bdi(w.fpFile) : fileName(f.name))),
       h, el('p', { class: 'go', id: 'go' }, rich(o.go, v)),
       OPENED.includes(a.key) && !a.shared && button('jump', w.opened.h2, () => { const d = $('.opened', out); d.open = true; d.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); $('summary', d).focus({ preventScroll: true }) })),
     a.key === 'unknown' && el('div', { class: 'words first' }, askPanel(a)),
@@ -265,7 +267,7 @@ function drawFolder(f, focus) {
       sum.listfail && el('p', { class: 'lead' }, rich(w.see.fail, { n: num(sum.listfail) }), ' ', button('second', w.see.again, () => askFolderAgain(f))),
       el('p', { class: 'sum' }, Object.keys(sum).map(k => el('span', { class: 'count ' + tone({ key: k }) }, el('b', {}, num(sum[k])), ' ' + w.chip[k]))),
       f.stopped && el('p', { class: 'hint' }, w.fold.stop),
-      el('ul', { class: 'files' }, list.map(a => { const o = say(a); return el('li', {}, button(tone(a), [el('span', { class: 'mini' }, a.file.hash ? weave(a.file.hash, 2) : null), el('span', { class: 'who' }, bdi(a.file.name), el('small', {}, rich(o.h, o.vars))), el('span', { class: 'chip' }, w.chip[a.key])], () => { folderView = f; view = { kind: 'answer', a }; draw(true) })) })),
+      el('ul', { class: 'files' }, list.map(a => { const o = say(a); return el('li', {}, button(tone(a), [el('span', { class: 'mini' }, a.file.hash ? weave(a.file.hash, 2) : null), el('span', { class: 'who' }, fileName(a.file.name), el('small', {}, rich(o.h, o.vars))), el('span', { class: 'chip' }, w.chip[a.key])], () => { folderView = f; view = { kind: 'answer', a }; draw(true) })) })),
       f.left > 0 && el('p', { class: 'hint' }, plain(w.fold.left, { k: num(f.left) })),
       n('red') + n('gold') > 0 && openedPanel(w.opened.h2),
       el('section', { class: 'limit' }, el('h3', {}, w.limitH), el('p', {}, w.limit)),
@@ -278,6 +280,8 @@ const toTop = () => { const y = (out.hidden ? loom : out).getBoundingClientRect(
 function draw(focus) {
   const w = t(), answered = view.kind === 'answer' || view.kind === 'folder';
   document.body.classList.toggle('answered', answered);
+  // An answer that says itself that the list is old or did not load needs no second line about it.
+  $('#listnote').classList.toggle('told', answered && [view.a, ...(view.list || [])].some(a => a && (a.stale || a.key === 'listfail')));
   if (view.kind === 'answer') drawAnswer(view.a, focus);
   else if (view.kind === 'folder') { folderView = null; drawFolder(view, focus) }
   else {

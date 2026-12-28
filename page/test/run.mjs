@@ -17,8 +17,8 @@ const which = args[0] && !args[0].startsWith('--') ? args[0] : 'chrome', web = j
 export const FAULTS = {
   'a piece that did not load counts as empty': ["return s } catch { return null }", "return s } catch { return /^[pn]/.test(path) ? `#knownfile 1 ${path.replace(/^p\\/|\\.txt$/g, '')} ${today()} 0\\n` : null }"],
   'the last answer of the list is kept for ever': ['forget() { kept.clear() }', 'forget() {}'],
-  'names go in as HTML': ["el('bdi', { class: String(s).length <= 22 && 'nb' }, seen(s))", "(b => { b.innerHTML = seen(s); return b })(el('bdi'))"],
-  'turning signs are obeyed': ["el('bdi', { class: String(s).length <= 22 && 'nb' }, seen(s))", "el('bdi', {}, String(s))"],
+  'names go in as HTML': ["el('bdi', { class: String(s).length <= 22 && 'nb', dir }, seen(s))", "(b => { b.innerHTML = seen(s); return b })(el('bdi'))"],
+  'turning signs are obeyed': ["el('bdi', { class: String(s).length <= 22 && 'nb', dir }, seen(s))", "el('bdi', {}, String(s))"],
   'a link can praise': ["PLAIN_KINDS.includes(q.get('kind'))", 'true'],
   'the link holds the name': ['return `${base}#file=${a.file.hash}`', 'return `${base}#file=${a.file.hash}&name=${a.file.name}`'],
   'the host learns the fingerprint': ['fetch(base + path,', 'fetch(base + path + "?" + (view.f || "9b697f65ecc2d9b0"),'],

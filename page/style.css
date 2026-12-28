@@ -52,6 +52,7 @@ svg{display:block;width:100%;height:100%}svg .out{fill:var(--a)}svg .in{fill:var
 .listnote,.aged{background:color-mix(in srgb,var(--gold2) 20%,var(--card));border-inline-start:5px solid var(--gold2);border-radius:8px;padding:10px 16px;max-width:none;margin:0 0 1.2em}
 #under{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 24px;margin-top:10px}#listday{margin:0;color:var(--soft);font-size:.95rem}#under .plain{margin-inline-start:auto;margin-inline-end:-12px}
 #worried{margin-top:6px}#worried .more{border-bottom:1px solid var(--line)}
+.told{display:none}
 .answered :is(#under,#worried),.busy~#under,.busy~#worried{display:none}
 .answered #check>h1,.answered .sub{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}.answered .top{padding-top:0}
 /* the answer: first what it is and what to do, then the picture, then the reasons */
