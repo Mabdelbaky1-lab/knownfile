@@ -228,11 +228,18 @@ pub fn read_piece<'a>(text: &'a str, which: &'a str) -> Result<Piece<'a>, &'stat
 }
 
 impl<'a> Piece<'a> {
-    /// All lines with these first 32 signs.
+    /// All lines for a whole file with these first 32 signs.
     pub fn find(&self, hash: &str) -> Vec<Line<'a>> {
+        self.search(hash, false)
+    }
+    /// The line for a program without its signature part. The two kinds never stand in for each other.
+    pub fn find_part(&self, hash: &str) -> Option<Line<'a>> {
+        self.search(hash, true).into_iter().next()
+    }
+    fn search(&self, hash: &str, part: bool) -> Vec<Line<'a>> {
         let mut found = Vec::new();
         for l in &self.lines {
-            if hash.strip_prefix(l.which).is_some_and(|h| h.starts_with(l.f[0])) {
+            if hash.strip_prefix(l.which).is_some_and(|h| h.starts_with(l.f[0])) && (l.src() == "own-part") == part {
                 found.push(*l);
             }
         }

@@ -1,8 +1,8 @@
 #knownfile 1 d14 2026-12-28 7
 013e3c96e7f1d04310d789e0ed7c2		2026-07-01		cask	whale	5.2		example.org	Whale		Whale.dmg	
-302535cd013809c4a1ef61e541c50		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2	Neighbour	neighbour-d14-2.0.exe	
-56dbf8c37376b856bb986ebfdf620		2025-06-15		winget	Neighbour.App5	5.0	x86	example.net	Neighbour 5	Neighbour	neighbour-d14-5.0.exe	
-948cf1cb0bd96a32abd15c7caca37		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1	Neighbour	neighbour-d14-1.0.exe	
-98da2962ec1bbf155f71dd64067c4		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4	Neighbour	neighbour-d14-4.0.exe	
-fb9b7c34ffd4253d547a8b6f3b897		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0	Neighbour	neighbour-d14-0.0.exe	
-fd6962ae27d859cae407c55718bcf		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3	Neighbour	neighbour-d14-3.0.exe	
+302535cd013809c4a1ef61e541c50		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2		neighbour-d14-2.0.exe	
+56dbf8c37376b856bb986ebfdf620		2025-06-15		winget	Neighbour.App5	5.0	x86	example.net	Neighbour 5		neighbour-d14-5.0.exe	
+948cf1cb0bd96a32abd15c7caca37		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1		neighbour-d14-1.0.exe	
+98da2962ec1bbf155f71dd64067c4		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4		neighbour-d14-4.0.exe	
+fb9b7c34ffd4253d547a8b6f3b897		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0		neighbour-d14-0.0.exe	
+fd6962ae27d859cae407c55718bcf		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3		neighbour-d14-3.0.exe	

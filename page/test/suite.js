@@ -105,7 +105,7 @@ const tests = {
   },
   async 'a whole folder: the worst first, papers left out, a detail and back'() {
     await open(); const pick = ['01', '04', '07', '12', '17', '20', '21', '24', '28'].map(n => SAMPLES.find(s => s.file === n + '.bin')); choose(pick.map(s => file(s.name, s.bytes)), '#many'); await answered();
-    must(txt('#verdict').startsWith('8 '), txt('#verdict')); const rows = [...doc.querySelectorAll('.files li')]; same(rows.length, 8, 'rows'); same(KEYS[rows[0].querySelector('.chip').textContent], 'withdrawn', 'first'); same(txt('.go'), 'Do not open the files marked in red: 3.'); must(txt('#answer').includes('The list could not be read for some files: 1.'), 'the missing piece is not named');
+    must(txt('#verdict').endsWith(': 8'), txt('#verdict')); const rows = [...doc.querySelectorAll('.files li')]; same(rows.length, 8, 'rows'); same(KEYS[rows[0].querySelector('.chip').textContent], 'withdrawn', 'first'); same(txt('.go'), 'Do not open the files marked in red: 3.'); must(txt('#answer').includes('The list could not be read for some files: 1.'), 'the missing piece is not named');
     rows[0].querySelector('button').click(); await until(() => txt('#verdict') === 'Do not open this file', 'the detail'); press(buttonWith(W.en.back)); same(doc.querySelectorAll('.files li').length, 8, 'back');
   },
   async 'GitHub: found, same name, older versions, and every way without an answer'() {
@@ -118,7 +118,7 @@ const tests = {
       same(asked.filter(u => u.includes('github')).join(' '), 'https://api.github.com/repos/maker/tool https://api.github.com/repos/maker/tool/releases?per_page=20&page=1', 'questions');
       await ask('maker/tool', g({ ...project, stargazers_count: 3 }, () => [version(hash)])); must($('#answer').className.includes('gold') && txt('#answer').includes('young or little known'), 'a young project');
       same(await ask('maker/tool', g(project, () => [version(hash.slice(0, 63) + (hash[63] === '0' ? '1' : '0'))])), 'noproject', 'one sign differs'); must(txt('#answer').includes('a file with the same name'), 'same name');
-      await ask('maker/tool', g(project, () => [version(null)])); must(txt('#answer').includes('1 files there have no fingerprint'), 'without fingerprint');
+      await ask('maker/tool', g(project, () => [version(null)])); must(txt('#answer').includes('Files there without a fingerprint at GitHub, because they are older than June 2025: 1.'), 'without fingerprint');
       same(await ask('maker/tool', g(project, u => u.endsWith('&page=2') ? [version(hash)] : Array(20).fill(version('0'.repeat(64), 'other.exe')))), 'noproject'); press(buttonWith(W.en.noproject.more)); await until(() => KEYS[txt('#answer .chip')] === 'project', 'the older version');
       await open(); github = g(project, () => [version(hash, 'SHA256SUMS.txt')]); await check(file('SHA256SUMS.txt', body)); same(KEYS[txt('#answer .chip')], 'noprogram'); [...doc.querySelectorAll('summary')].find(x => x.textContent === W.en.ask.g).click(); $('#repo').value = 'maker/tool'; press(buttonWith(W.en.ask.gb)); await until(() => KEYS[txt('#answer .chip')] === 'project', 'a file that is no program');
       same(await ask('not an address', g(project, () => [])), W.en.gerr.notgh); same(await ask('maker/tool', () => ({ status: 404, body: {} })), W.en.gerr.none); same(await ask('maker/tool', g(project, () => [])), W.en.gerr.norel);

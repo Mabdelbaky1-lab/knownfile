@@ -86,7 +86,7 @@ fn real(path: &str) -> Option<String> {
 }
 
 fn by_hash(hash: &str, today: &str) -> (J, Vec<String>) {
-    decide(&File { name: "x.exe".into(), hash: hash.into(), head: b"MZ\0\0".to_vec() }, today, &real)
+    decide(&File { name: "x.exe".into(), hash: hash.into(), head: b"MZ\0\0".to_vec(), content: vec![] }, today, &real)
 }
 
 #[test]
@@ -525,4 +525,49 @@ fn hex_both_ways() {
     assert_eq!(unhex("0"), None);
     assert_eq!(unhex("0g"), None);
     assert_eq!(unhex("éé"), None);
+}
+
+/// Loaders that a maker makes anew for each visitor: the same program, never the same file.
+#[test]
+fn without_the_signature_part() {
+    let table = std::fs::read_to_string(samples().join("part/expected.tsv")).unwrap();
+    let rows: Vec<Vec<&str>> = table.lines().skip(1).map(|l| l.split('\t').collect()).collect();
+    assert_eq!(rows.len(), 2);
+    for r in &rows {
+        let content = std::fs::read(samples().join("part").join(r[0])).unwrap();
+        let f = file(r[1], &content);
+        assert_eq!(f.hash, r[2]);
+        let (a, asked) = decide(&f, "2026-12-28", &from_samples);
+        assert_eq!((a.get("key").str(), a.get("tone").str(), a.get("exit").num()), ("part", "steel", Some(4)), "{r:?}");
+        assert_eq!(a.get("entry").get("hash").str(), &r[3][..32]);
+        assert_eq!(asked.len(), 3, "the day, two pieces, and no name: {asked:?}");
+
+        // the whole program has to be the same: every place that is not the checksum, the entry in the table or the signature
+        let end = content.len() - 136;
+        for at in [10, 151, 156, 215, 224, 4095, 4096, end - 1] {
+            let mut c = content.clone();
+            c[at] ^= 1;
+            assert_ne!(decide(&file(r[1], &c), "2026-12-28", &around_part).0.get("key").str(), "part", "changed at {at}");
+        }
+        // something behind the signature, no signature, the name of a paper
+        let more = [&content[..], b"x"].concat();
+        assert_ne!(decide(&file(r[1], &more), "2026-12-28", &around_part).0.get("key").str(), "part");
+        assert_ne!(decide(&file(r[1], &content[..end]), "2026-12-28", &around_part).0.get("key").str(), "part");
+        assert_eq!(decide(&file("invoice.pdf", &content), "2026-12-28", &around_part).0.get("key").str(), "disguised");
+        // the piece did not load: no answer, never a weaker one
+        let gone = |p: &str| if p.starts_with(&format!("p/{}", &r[3][..3])) { None } else { around_part(p) };
+        assert_eq!(decide(&f, "2026-12-28", &gone).0.get("key").str(), "listfail");
+    }
+    // The two kinds of lines never stand in for each other.
+    let part = rows[0][3];
+    let whole = File { name: "x.exe".into(), hash: part.into(), head: b"MZ".to_vec(), content: vec![] };
+    assert_eq!(decide(&whole, "2026-12-28", &around_part).0.get("key").str(), "unknown");
+    let content = std::fs::read(samples().join("part/1.bin")).unwrap();
+    let other = |p: &str| around_part(p).map(|t| t.replace("\town-part\t", "\twinget\t"));
+    assert_eq!(decide(&file("x.exe", &content), "2026-12-28", &other).0.get("key").str(), "unknown");
+}
+
+/// The samples, and an empty piece for every other place.
+fn around_part(path: &str) -> Option<String> {
+    from_samples(path).or_else(|| Some(format!("#knownfile 1 {} 2026-12-28 0\n", path.trim_start_matches("p/").trim_end_matches(".txt"))))
 }

@@ -141,7 +141,7 @@ impl Show {
         if key == "unknown" {
             self.where_from(&mut s, one);
         }
-        if key == "visitor" {
+        if matches!(key, "visitor" | "part") {
             s.push_str(&format!("\n{}\n{}\n", self.paint("1", w.get("sig.h")), w.get("sig.p")));
             self.steps(&mut s, &w.list("sig.s").iter().map(|t| self.finish(t, &[])).collect::<Vec<_>>(), "  ");
         }
@@ -269,7 +269,7 @@ impl Show {
                 s.push_str(&format!("    GitHub: {}\n", self.finish(w.get(error), &[("time", until.clone())])));
             }
         }
-        if all.iter().any(|o| matches!(o.key(), "known" | "fresh")) {
+        if all.iter().any(|o| matches!(o.key(), "known" | "fresh" | "part")) {
             s.push_str(&format!("\n{}\n", w.get("limit")));
         }
         if left > 0 {

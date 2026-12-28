@@ -141,7 +141,7 @@ fn proposals(good: &[Source], known: &[Line], today: i64) -> String {
         for r in s.recs.iter().filter(|r| r.state != State::Live && today - r.sday <= 60 && !have.contains(&r.print[..16])) {
             let Some(g) = r.gone.filter(|g| s.flagged.contains(g)) else { continue };
             let (print, day, sday, link) = (sha::hex(&r.print), day_text(r.day), day_text(r.sday), format!("https://github.com/{repo}/commit/{}", sha::hex(&g)));
-            let f: [&str; 12] = [&print, &day, &sday, &s.list, &r.id, &r.item.version, &r.item.arch, &r.item.host, &r.name, &r.maker, &r.item.file, &link];
+            let f: [&str; 12] = [&print, &day, &sday, &s.list, &r.id, &r.item.version, &r.item.arch, &r.item.host, &r.name, "", &r.item.file, &link];
             o.push(f.join("\t") + "\n");
         }
     }

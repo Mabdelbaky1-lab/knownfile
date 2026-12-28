@@ -21,7 +21,6 @@ pub struct Rec {
     pub sday: i64,
     pub id: String,
     pub name: String,
-    pub maker: String,
     pub item: Item,
     /// The change that took it away.
     pub gone: Option<Oid>,
@@ -145,7 +144,7 @@ pub fn run(log: &Log, contents: &HashMap<Oid, Manifest>) -> Vec<Rec> {
                 }
             }
             item.arch = arch.join(", ");
-            Rec { print, state, day: t.since, sday, id: m.id.clone(), name: m.name.clone(), maker: m.maker.clone(), item, gone }
+            Rec { print, state, day: t.since, sday, id: m.id.clone(), name: m.name.clone(), item, gone }
         })
         .collect();
     out.sort_unstable_by(|a, b| (&a.print, &a.id).cmp(&(&b.print, &b.id)));

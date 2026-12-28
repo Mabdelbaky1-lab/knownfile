@@ -20,7 +20,6 @@ pub mod json;
 pub mod judge;
 pub mod list;
 pub mod name;
-#[cfg(not(target_arch = "wasm32"))]
 pub mod pe;
 pub mod sha;
 

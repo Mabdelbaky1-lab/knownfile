@@ -30,7 +30,7 @@ def body(first, text):
 
 # number, name, content, answer on 28 December 2026, list entries (state, day, day of state, list, id, version, computer, host, program, maker, file, report), remark
 E = lambda state, day, sday, src, id, ver, arch, host, prog, maker, file, link="": [state, day, sday, src, id, ver, arch, host, prog, maker, file, link]
-HELLO = lambda state, day, sday, ver, file, link="": E(state, day, sday, "winget", "SampleMaker.HelloTool", ver, "x64", "example.com", "Hello Tool", "Sample Maker", file, link)
+HELLO = lambda state, day, sday, ver, file, link="": E(state, day, sday, "winget", "SampleMaker.HelloTool", ver, "x64", "example.com", "Hello Tool", "", file, link)
 S = [
     (1, "HelloTool-2.4.1-setup.exe", body(MZ, "Hello Tool 2.4.1"), "known", [HELLO("", "2026-11-07", "", "2.4.1", "HelloTool-2.4.1-setup.exe")], "on the list for weeks"),
     (2, "HelloTool-2.5.0-setup.exe", body(MZ, "Hello Tool 2.5.0"), "fresh", [HELLO("", "2026-12-22", "", "2.5.0", "HelloTool-2.5.0-setup.exe")], "came in 6 days ago"),
@@ -39,10 +39,10 @@ S = [
     (5, "HelloTool-2.0.0-setup.exe", body(MZ, "Hello Tool 2.0.0, first file"), "replaced", [HELLO("replaced", "2026-03-02", "2026-03-09", "2.0.0", "HelloTool-2.0.0-setup.exe")], "another file took its place"),
     (6, "HelloTool-2.0.0-setup.exe", body(MZ, "Hello Tool 2.0.0, second file"), "known", [HELLO("", "2026-03-09", "", "2.0.0", "HelloTool-2.0.0-setup.exe")], "the file that took the place of number 5"),
     (7, "HelloTool-2.2.0-setup.exe", body(MZ, "Hello Tool 2.2.0"), "withdrawn", [HELLO("withdrawn", "2026-06-01", "2026-06-05", "2.2.0", "HelloTool-2.2.0-setup.exe", "https://example.com/report")], "taken off after a report"),
-    (8, "SampleLoader.exe", body(MZ, "Sample Loader"), "known", [E("", "2026-12-28", "", "own", "sample-loader", "", "", "example.com", "Sample Loader", "Sample Maker", "SampleLoader.exe")], "own fetch: never 'fresh', although it is of today"),
-    (9, "Hello-3.1-arm64.dmg", body(b"", "Hello for the Mac 3.1"), "known", [E("", "2026-10-02", "", "cask", "hello-mac", "3.1", "arm", "example.org", "Hello for the Mac", "", "Hello-3.1-arm64.dmg")], "Homebrew names no maker"),
+    (8, "SampleLoader.exe", body(MZ, "Sample Loader"), "known", [E("", "2026-12-28", "", "own", "sample-loader", "", "", "example.com", "Sample Loader", "", "SampleLoader.exe")], "own fetch: never 'fresh', although it is of today"),
+    (9, "Hello-3.1-arm64.dmg", body(b"", "Hello for the Mac 3.1"), "known", [E("", "2026-10-02", "", "cask", "hello-mac", "3.1", "arm", "example.org", "Hello for the Mac", "", "Hello-3.1-arm64.dmg")], "a file for the Mac"),
     (10, "hello-cli-0.9.zip", body(b"PK\x03\x04", "hello-cli 0.9"), "known", [E("", "2025-05-05", "", "scoop-Main", "hello-cli", "0.9", "64bit", "github.com", "hello-cli", "", "hello-cli-0.9.zip")], "Scoop has no program name: the short name stands there"),
-    (11, "TwinSetup-7.0.exe", body(MZ, "Twin 7.0"), "known", [E("", "2026-08-08", "", "winget", "SampleMaker.Twin", "7.0", "x64", "example.com", "Twin", "Sample Maker", "TwinSetup-7.0.exe"), E("", "2026-09-09", "", "winget", "SampleMaker.Twin.Pro", "7.0", "x64", "example.com", "Twin Pro", "Sample Maker", "TwinSetup-7.0.exe")], "one fingerprint, two programs: two lines, name both"),
+    (11, "TwinSetup-7.0.exe", body(MZ, "Twin 7.0"), "known", [E("", "2026-08-08", "", "winget", "SampleMaker.Twin", "7.0", "x64", "example.com", "Twin", "", "TwinSetup-7.0.exe"), E("", "2026-09-09", "", "winget", "SampleMaker.Twin.Pro", "7.0", "x64", "example.com", "Twin Pro", "", "TwinSetup-7.0.exe")], "one fingerprint, two programs: two lines, name both"),
     (12, "HelloTool-2.4.1-setup.exe", body(MZ, "somebody changed Hello Tool 2.4.1"), "nameclue", [], "right name, other content"),
     (13, "HelloTool-2.4.1-setup (1).exe", body(MZ, "changed, second download"), "nameclue", [], "the browser's (1) does not count"),
     (14, "hellotool-2.4.1-SETUP - Copy.exe", body(MZ, "changed, copied"), "nameclue", [], "' - Copy' and big letters do not count"),
@@ -109,14 +109,14 @@ def main():
     for p in list(pieces):
         for i in range(6):
             h = p + sha(("neighbour %s %d" % (p, i)).encode())[3:]
-            pieces[p].append("\t".join([h[3:32]] + E("", "2025-0%d-1%d" % (i + 1, i), "", "winget", "Neighbour.App%d" % i, "%d.0" % i, "x86", "example.net", "Neighbour %d" % i, "Neighbour", "neighbour-%s-%d.0.exe" % (p, i))))
+            pieces[p].append("\t".join([h[3:32]] + E("", "2025-0%d-1%d" % (i + 1, i), "", "winget", "Neighbour.App%d" % i, "%d.0" % i, "x86", "example.net", "Neighbour %d" % i, "", "neighbour-%s-%d.0.exe" % (p, i))))
     # A loader that is made anew for each visitor: known by its fingerprint without the signature part
     a, part = loader("visitor 1")
     b, same = loader("visitor 2")
     assert part == same and sha(a) != sha(b)
     for h in (sha(a), sha(b), part):
         pieces.setdefault(h[:3], [])
-    pieces[part[:3]].append("\t".join([part[3:32]] + E("", "2026-12-01", "", "own-part", "visitor-loader", "", "", "example.com", "Visitor Loader", "Sample Maker", "VisitorLoader.exe")))
+    pieces[part[:3]].append("\t".join([part[3:32]] + E("", "2026-12-01", "", "own-part", "visitor-loader", "", "", "example.com", "Visitor Loader", "", "VisitorLoader.exe")))
     write(os.path.join(HERE, "part", "1.bin"), a)
     write(os.path.join(HERE, "part", "2.bin"), b)
     write(os.path.join(HERE, "part", "expected.tsv"), "#file\tname\tfingerprint\twithout the signature part\n" + "".join("%d.bin\tVisitorLoader.exe\t%s\t%s\n" % (i, sha(x), part) for i, x in ((1, a), (2, b))))

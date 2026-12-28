@@ -1,8 +1,8 @@
 #knownfile 1 7d5 2026-12-28 7
-13d611d98d2adb36bb3db0168d99a		2025-06-15		winget	Neighbour.App5	5.0	x86	example.net	Neighbour 5	Neighbour	neighbour-7d5-5.0.exe	
-209e2db05c4b04fac1a2a28320206		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4	Neighbour	neighbour-7d5-4.0.exe	
-2474774ae8e78585fcfa291a491fb		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1	Neighbour	neighbour-7d5-1.0.exe	
-59c6249360c1f02d847faa14c0a8d		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0	Neighbour	neighbour-7d5-0.0.exe	
-675d3623cbb189f89372ee4c6a664		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3	Neighbour	neighbour-7d5-3.0.exe	
-7479588052db4405a3db60d7989e7		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2	Neighbour	neighbour-7d5-2.0.exe	
-8286313bfcf62a474e3be46c36da3		2026-11-07		winget	SampleMaker.HelloTool	2.4.1	x64	example.com	Hello Tool	Sample Maker	HelloTool-2.4.1-setup.exe	
+13d611d98d2adb36bb3db0168d99a		2025-06-15		winget	Neighbour.App5	5.0	x86	example.net	Neighbour 5		neighbour-7d5-5.0.exe	
+209e2db05c4b04fac1a2a28320206		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4		neighbour-7d5-4.0.exe	
+2474774ae8e78585fcfa291a491fb		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1		neighbour-7d5-1.0.exe	
+59c6249360c1f02d847faa14c0a8d		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0		neighbour-7d5-0.0.exe	
+675d3623cbb189f89372ee4c6a664		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3		neighbour-7d5-3.0.exe	
+7479588052db4405a3db60d7989e7		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2		neighbour-7d5-2.0.exe	
+8286313bfcf62a474e3be46c36da3		2026-11-07		winget	SampleMaker.HelloTool	2.4.1	x64	example.com	Hello Tool		HelloTool-2.4.1-setup.exe	

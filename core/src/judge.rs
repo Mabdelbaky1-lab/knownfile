@@ -2,12 +2,13 @@
 //!
 //! 1. unfinished, empty, opened program (before the file is read)
 //! 2. in the list: withdrawn, replaced, fresh, known, old
-//! 3. disguised  4. script, no program  5. loader made for each visitor  6. same name in the list  7. unknown
+//! 3. disguised  4. script, no program  5. the same program as a loader of ours, apart from its signature part
+//! 6. loader made for each visitor  7. same name in the list  8. unknown
 
 use crate::json::{cat, texts, Fields, J};
 use crate::list::{self, Line, Piece};
 use crate::name::{self, Kind};
-use crate::{cut, day, sha};
+use crate::{cut, day, pe, sha};
 use alloc::{borrow::ToOwned, string::String, vec, vec::Vec};
 
 /// An entry counts as new for so many days of the list.
@@ -19,7 +20,7 @@ const STALE_DAYS: i64 = 2;
 type Look = (&'static str, i64, i64);
 
 pub fn look(key: &str) -> Look {
-    const LOOKS: [(&str, Look); 16] = [
+    const LOOKS: [(&str, Look); 17] = [
         ("withdrawn", ("red", 0, 5)),
         ("disguised", ("red", 1, 5)),
         ("nameclue", ("gold", 2, 4)),
@@ -31,6 +32,7 @@ pub fn look(key: &str) -> Look {
         ("script", ("grey", 6, 3)),
         ("visitor", ("grey", 7, 3)),
         ("unknown", ("grey", 8, 3)),
+        ("part", ("steel", 8, 4)), // not the same file, so never blue and never 0
         ("old", ("steel", 9, 0)),
         ("known", ("blue", 10, 0)),
         ("project", ("blue", 10, 0)),
@@ -63,7 +65,7 @@ pub fn before(name: &str, size: i64, folder: bool) -> Option<&'static str> {
 }
 
 pub fn entry(e: &Line) -> J {
-    let keys = ["", "state", "day", "sday", "src", "id", "ver", "arch", "host", "", "maker", "file", "link"];
+    let keys = ["", "state", "day", "sday", "src", "id", "ver", "arch", "host", "", "", "file", "link"];
     let mut a = Fields::default();
     a.put("hash", J::Str(cat(&[e.which, e.f[0]]))).texts(&[("name", e.name())]).put("url", J::Str(e.url()));
     for (key, v) in keys.iter().zip(e.f) {
@@ -86,12 +88,17 @@ struct Asked<'a> {
     /// Pieces before this day are leftovers in some store on the way.
     earliest: String,
     last: bool,
+    size: u64,
+    /// The fingerprint without the signature part: not worked out yet, not possible, or 64 signs.
+    part: Got<'a>,
 }
 
 /// Why there is no answer yet: these files are wanted, or wanted once more, or there will be none.
 enum Stop {
     Want(Vec<String>),
     Again(String),
+    /// Work out the fingerprint of these parts of the file, one after the other.
+    Count([(u64, u64); 3]),
     Fail,
 }
 
@@ -100,6 +107,15 @@ impl Stop {
         let (key, paths) = match self {
             Stop::Want(v) => ("want", v),
             Stop::Again(p) => ("again", vec![p]),
+            Stop::Count(parts) => {
+                let mut a = Vec::new();
+                for (from, to) in parts {
+                    a.push(J::Arr(vec![J::Num(from as i64), J::Num(to as i64)]));
+                }
+                let mut f = Fields::default();
+                f.put("count", J::Arr(a));
+                return f;
+            }
             Stop::Fail => return answer("listfail"),
         };
         let mut a = Vec::with_capacity(paths.len());
@@ -183,7 +199,7 @@ pub fn name_path(name: &str, signs: usize) -> String {
     cat(&["n/", name::key(name).get(..signs).unwrap_or(""), ".txt"])
 }
 
-/// Fields: name, hash (64 signs), head (first bytes as hex), today, typed, got, last. `None`: the question itself is wrong.
+/// Fields: name, size, hash (64 signs), head (first 4,096 bytes as hex, fewer are allowed), today, typed, got, last, part. `None`: the question itself is wrong.
 pub fn decide(q: &J) -> Option<J> {
     let (file, hash) = (q.get("name").text()?, q.get("hash").text()?);
     let today = day::read(q.get("today").text()?)?;
@@ -191,7 +207,12 @@ pub fn decide(q: &J) -> Option<J> {
         return None;
     }
     let head = sha::unhex(q.get("head").str())?;
-    let asked = Asked { got: q.get("got"), earliest: String::new(), last: q.get("last").yes() };
+    let part = match q.get("part") {
+        J::Str(s) if sha::is_hex(s, 64) => Got::Text(s),
+        _ if q.has("part") => Got::Failed,
+        _ => Got::NotYet,
+    };
+    let asked = Asked { got: q.get("got"), earliest: String::new(), last: q.get("last").yes(), size: q.get("size").num().unwrap_or(0).max(0) as u64, part };
     let typed = q.get("typed").yes();
     let result = search(asked, file, hash, &head, today, typed).unwrap_or_else(|stop| match (stop, name::kind(file, &head)) {
         // "Do not open it" is right with and without a list.
@@ -312,12 +333,32 @@ fn disguised(why: &str) -> Fields {
     a
 }
 
+/// Some makers write notes for each download into the signature part of a loader. Without that part it is the same for everybody,
+/// and our own fetch has recorded it. This says "the same program", never "the same file": the program can read those notes.
+fn same_program<'a>(asked: &Asked<'a>, head: &[u8]) -> Result<Option<Line<'a>>, Stop> {
+    const MOST: u64 = 60_000_000; // loaders are small
+    if asked.size > MOST {
+        return Ok(None);
+    }
+    let Some(parts) = pe::without_signature(head, asked.size) else { return Ok(None) };
+    match asked.part {
+        Got::NotYet => Err(Stop::Count(parts)),
+        Got::Failed => Ok(None),
+        Got::Text(hash) => Ok(asked.piece(hash)?.find_part(hash)),
+    }
+}
+
 fn not_in_list(asked: &Asked, file: &str, head: &[u8], signs: usize) -> Result<Fields, Stop> {
     match name::kind(file, head) {
         Kind::Disguised(why) => return Ok(disguised(why)),
         Kind::Script => return Ok(answer("script")),
         Kind::Other => return Ok(answer("noprogram")),
         Kind::Program => {}
+    }
+    if let Some(e) = same_program(asked, head)? {
+        let mut a = answer("part");
+        a.put("entry", entry(&e));
+        return Ok(a);
     }
     let missing = asked.missing(&["visitor.tsv", &name_path(file, signs)]);
     if !missing.is_empty() {

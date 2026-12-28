@@ -24,7 +24,7 @@ function fingerCore(post, loadCore) {
     try {
       const core = await ready, t0 = performance.now();
       if (!core) return post({ id, nocore: true });
-      const head = Array.from(new Uint8Array(await file.slice(0, 64).arrayBuffer()), b => b.toString(16).padStart(2, '0')).join('');
+      const head = Array.from(new Uint8Array(await file.slice(0, 4096).arrayBuffer()), b => b.toString(16).padStart(2, '0')).join('');
       const hash = await read(core, id, file);
       post(hash ? { id, hash, head, ms: performance.now() - t0 } : { id, stopped: true });
     } catch (err) { post({ id, error: String(err && err.name || err) }) }

@@ -50,7 +50,7 @@ const steps = (list, v) => el('ol', { class: 'steps' }, list.map(s => el('li', {
 
 // ---- the words of one answer ----
 const family = e => e.src.startsWith('scoop') ? 'scoop' : e.src;
-const TONE = { known: 'blue', project: 'blue', same: 'blue', old: 'steel', fresh: 'gold', replaced: 'gold', nameclue: 'gold', noproject: 'gold', diff: 'gold', withdrawn: 'red', disguised: 'red' };
+const TONE = { known: 'blue', project: 'blue', same: 'blue', old: 'steel', part: 'steel', fresh: 'gold', replaced: 'gold', nameclue: 'gold', noproject: 'gold', diff: 'gold', withdrawn: 'red', disguised: 'red' };
 const tone = a => a.tone || TONE[a.key] || 'grey';   // the core names the tone; the table is for buttons and links without a file
 const stale = d => !!d && d < plusDays(today(), -2);
 
@@ -69,13 +69,14 @@ function say(a, nameless = !a.file || !a.file.name) {
     const g = a.g;
     Object.assign(v, { repo: g.repo, ver: g.tag, day: g.published && day(g.published), n: num(g.compared), r: num(g.versions), k: num(g.nodigest) });
     o.b = [x.b];
-    if (k === 'project') { if (g.fork) o.b.push(x.fork); if (g.young) { o.b.push(x.young); o.go = w.go.young } o.limit = x.limit } else { if (g.same) o.b.push(x.same); if (g.nodigest) o.b.push(x.nodig); if (g.source) { o.go = w.archive.go; o.b.push(w.archive.b); o.s = [] } }
+    if (k === 'project') { if (g.fork) o.b.push(x.fork); if (g.young) { o.b.push(x.young); o.go = w.go.young } o.limit = x.limit } else { if (g.same) o.b.push(x.same); if (g.nodigest) o.b.push(x.nodig); if (g.source) { o.go = w.archive.go; o.b.push(x.source); o.s = [] } }
   } else {
     if (a.second) Object.assign(v, { a: a.file.name, b: a.second.name });
     if (a.app) Object.assign(v, { name: a.app.name, signer: a.app.signer, seen: day(a.app.day) });
     if (bare) o.h = bare.h;
     if (bare && k === 'visitor') o.s = o.s.slice(1);
-    o.b = [bare ? bare.b : x.b];
+    o.b = [bare ? bare.b : k === 'old' && !e.sday ? x.b0 : x.b];
+    if (k === 'part') o.limit = w.limit;
     if (k === 'unknown') { if (e) o.b.push([x.same, { p: full(e) }]); if (a.file.typed) o.go = w.go.typed }
   }
   if (a.shared) {
@@ -97,6 +98,7 @@ function bandsOf(a) {
   const w = t(), f = a.file, first = band(f && f.hash, a.shared ? w.shared.yours : w.yours);
   switch (a.key) {
     case 'known': case 'fresh': return [first, band(a.entry.hash, w.theirs[family(a.entry)] || w.theirs.example, 'join')];
+    case 'part': return [band(f.part, w.yoursPart), band(a.entry.hash, w.theirsPart, 'join')];
     case 'old': case 'withdrawn': return [first, band(a.entry.hash, w.theirsWas, 'join')];
     case 'replaced': return [first, a.now ? band(a.now.hash, w.theirsNow, 'other') : null];
     case 'nameclue': return a.entry ? [first, band(a.entry.hash, w.theirs[family(a.entry)] || w.theirs.example, 'other')] : [];
@@ -111,7 +113,7 @@ function bandsOf(a) {
 function signature() { const w = t().sig; return el('details', { class: 'more' }, el('summary', {}, w.h), el('p', {}, w.p), steps(w.s, {})) }
 /** For whoever has already opened the file: what helps in any case. */
 function openedPanel(head) { const w = t().opened; return el('details', { class: 'more opened' }, el('summary', {}, head), el('p', {}, w.p), steps(w.s, {})) }
-const OPENED = ['withdrawn', 'disguised', 'nameclue', 'replaced', 'noproject', 'unknown', 'script', 'visitor', 'fresh', 'diff', 'listfail'];
+const OPENED = ['withdrawn', 'disguised', 'nameclue', 'replaced', 'noproject', 'unknown', 'script', 'visitor', 'part', 'fresh', 'diff', 'listfail'];
 
 async function copy(text, b) {
   const back = b.textContent;
@@ -126,7 +128,7 @@ function details(a) {
   if (f.size !== undefined) rows.push([w.size, f.size < 1000 ? size(f.size) : `${size(f.size)} (${num(f.size)})`]);
   if (f.ms !== undefined) rows.push([w.time, plain(w.sec, { n: f.ms < 10 ? '< 0.01' : (f.ms / 1000).toFixed(f.ms < 1000 ? 2 : 1) })]);
   if (e) {
-    rows.push([w.cmp, w.cmpv]);
+    rows.push([w.cmp, a.key === 'part' ? w.cmpp : w.cmpv]);
     if (e.id) rows.push([w.entry, bdi(`${e.src}: ${e.id} ${e.ver}`)]);
     if (e.arch && e.arch !== 'mac') rows.push([w.kind, bdi(e.arch)]);
     if (e.url) rows.push(['', outside(e.url, w.open)]);
@@ -230,7 +232,7 @@ function drawAnswer(a, focus) {
       o.n && el('p', { class: 'aside' }, o.n),
       ['nameclue', 'replaced'].includes(a.key) && !a.shared && compareButton(a),
       a.key === 'noproject' && a.more && olderButton(a),
-      a.key === 'visitor' && signature(),
+      ['visitor', 'part'].includes(a.key) && signature(),
       ['script', 'noprogram', 'nameclue', 'replaced'].includes(a.key) && !a.shared && el('details', { class: 'more', open: !!a.err }, el('summary', {}, w.ask.g), githubForm(a)),
       OPENED.includes(a.key) && openedPanel(w.opened.h2),
       o.limit && el('section', { class: 'limit' }, el('h3', {}, w.limitH), el('p', {}, o.limit)),
@@ -301,7 +303,7 @@ async function read(file, i = 1, n = 1) {
   const t0 = performance.now(), r = await finger.of(file, progress);
   if (r.hash && n === 1 && !calm) { $('#growing').replaceChildren(weave(r.hash)); progress(1); const left = 900 - (performance.now() - t0); if (left > 0) await wait(left) }
   $('#busysub').textContent = t().asking;
-  return { name: file.name, size: file.size, hash: r.hash, head: r.head, ms: r.ms, error: r.error, stopped: r.stopped };
+  return { name: file.name, size: file.size, hash: r.hash, head: r.head, blob: file, ms: r.ms, error: r.error, stopped: r.stopped };
 }
 /** What can be said before anything is read: an unfinished download, an empty file. */
 async function before(file, folder = false) {

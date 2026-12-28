@@ -15,7 +15,7 @@ use knownfile_core::{
 };
 use std::collections::HashMap;
 use std::fs::File;
-use std::io::{IsTerminal, Read, Write};
+use std::io::{IsTerminal, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::Mutex;
@@ -26,6 +26,8 @@ use words::{Value, Words, json, quote};
 const LIST: &str = "https://mabdelbaky1-lab.github.io/knownfile/list/v1/";
 const PIECE: usize = 3_000_000;
 const GITHUB: usize = 12_000_000;
+/// So many bytes of the start of a file go to the core. That is where a Windows program says how it is built.
+const HEAD: usize = 4096;
 
 /// The commands of the help, in the order of `cmd.use` in words.js.
 const USE: [&str; 11] = [
@@ -248,8 +250,9 @@ fn read(one: &mut One, progress: &mut dyn FnMut(f64)) {
             if n == 0 {
                 break;
             }
-            if done == 0 {
-                one.head = buffer[..n.min(64)].iter().map(|b| format!("{b:02x}")).collect();
+            if done < HEAD as u64 {
+                let missing = HEAD - done as usize;
+                one.head.extend(buffer[..n.min(missing)].iter().map(|b| format!("{b:02x}")));
             }
             sha.add(&buffer[..n]);
             done += n as u64;
@@ -264,14 +267,32 @@ fn read(one: &mut One, progress: &mut dyn FnMut(f64)) {
     }
 }
 
+/// The fingerprint of some parts of the file, one after the other. The core names them when it needs the program without its signature part.
+fn count(path: &Path, parts: &[Value]) -> std::io::Result<String> {
+    let (mut file, mut sha) = (File::open(path)?, Sha::new());
+    for p in parts {
+        let (from, to) = (p.number("0").unwrap_or(0.0) as u64, p.number("1").unwrap_or(0.0) as u64);
+        file.seek(SeekFrom::Start(from))?;
+        let mut left = to.saturating_sub(from);
+        let mut buffer = vec![0; 1 << 20];
+        while left > 0 {
+            let most = left.min(buffer.len() as u64) as usize;
+            file.read_exact(&mut buffer[..most])?;
+            sha.add(&buffer[..most]);
+            left -= most as u64;
+        }
+    }
+    Ok(hex(&sha.end()))
+}
+
 /// Asks the core, and fetches the pieces that it wants, until it has an answer.
 fn decide(one: &mut One, list: &Source, today: &str, typed: bool) {
     let mut got: Vec<(String, Option<String>)> = Vec::new();
-    let mut last = false;
-    for _ in 0..8 {
+    let (mut last, mut part) = (false, String::new());
+    for _ in 0..9 {
         let pieces: Vec<String> = got.iter().map(|(k, v)| format!("{}:{}", quote(k), v.as_deref().map_or("null".into(), quote))).collect();
         let answer = core(&format!(
-            r#"{{"do":"decide","name":{},"size":{},"hash":{},"head":{},"today":{},"typed":{typed},"last":{last},"got":{{{}}}}}"#,
+            r#"{{"do":"decide","name":{},"size":{},"hash":{},"head":{},"today":{},"typed":{typed},"last":{last}{part},"got":{{{}}}}}"#,
             quote(&one.name),
             one.size.unwrap_or(0),
             quote(&one.hash),
@@ -279,6 +300,11 @@ fn decide(one: &mut One, list: &Source, today: &str, typed: bool) {
             quote(today),
             pieces.join(",")
         ));
+        let parts = answer.list("count");
+        if !parts.is_empty() {
+            part = format!(r#","part":{}"#, count(&one.path, parts).map_or("null".into(), |h| quote(&h)));
+            continue;
+        }
         let again = !answer.list("again").is_empty();
         let wants = if again { answer.list("again") } else { answer.list("want") };
         if wants.is_empty() {
@@ -495,7 +521,7 @@ fn main() -> ExitCode {
     if let Some(project) = &wish.project {
         for one in &mut all {
             // An answer of the list stays. GitHub must never turn "taken off the list" into something friendlier.
-            if matches!(one.key(), "unknown" | "nameclue") && one.github.is_none() {
+            if matches!(one.key(), "unknown" | "nameclue" | "replaced" | "script" | "noprogram") && one.github.is_none() {
                 ask_github(one, project, wish.older, &today);
             } else {
                 not_needed = true;

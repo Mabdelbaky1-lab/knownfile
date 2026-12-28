@@ -1,8 +1,8 @@
 #knownfile 1 43c 2026-12-28 7
-1a7f15377e1f7744401f1ba0c8e96		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2	Neighbour	neighbour-43c-2.0.exe	
-48a5a8dbd61d642c23e530f881c46		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3	Neighbour	neighbour-43c-3.0.exe	
-583727c8f31ee06412b80ab9f822e		2026-12-28		own	sample-loader			example.com	Sample Loader	Sample Maker	SampleLoader.exe	
-6dfa150c3b6735b65daafa3c9f64b		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4	Neighbour	neighbour-43c-4.0.exe	
-6e586741d61c0a232253b52cbf7f1		2025-06-15		winget	Neighbour.App5	5.0	x86	example.net	Neighbour 5	Neighbour	neighbour-43c-5.0.exe	
-7bd8443abf1109b9d826df6fa3ba4		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0	Neighbour	neighbour-43c-0.0.exe	
-ee39879e6d233bd4c7b13bb34fc96		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1	Neighbour	neighbour-43c-1.0.exe	
+1a7f15377e1f7744401f1ba0c8e96		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2		neighbour-43c-2.0.exe	
+48a5a8dbd61d642c23e530f881c46		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3		neighbour-43c-3.0.exe	
+583727c8f31ee06412b80ab9f822e		2026-12-28		own	sample-loader			example.com	Sample Loader		SampleLoader.exe	
+6dfa150c3b6735b65daafa3c9f64b		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4		neighbour-43c-4.0.exe	
+6e586741d61c0a232253b52cbf7f1		2025-06-15		winget	Neighbour.App5	5.0	x86	example.net	Neighbour 5		neighbour-43c-5.0.exe	
+7bd8443abf1109b9d826df6fa3ba4		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0		neighbour-43c-0.0.exe	
+ee39879e6d233bd4c7b13bb34fc96		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1		neighbour-43c-1.0.exe	

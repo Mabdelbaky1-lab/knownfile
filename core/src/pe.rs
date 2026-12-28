@@ -40,6 +40,14 @@ pub fn places(head: &[u8]) -> Option<Places> {
     Some(Places { checksum: optional as u64 + 64, entry: entry as u64, signature })
 }
 
+/// The parts of a signed program, from and to, that stay when the signature part is taken out: what `Unsigned` counts.
+/// `None` if it is not signed, or if the signature does not reach exactly to the end of the file.
+pub fn without_signature(head: &[u8], size: u64) -> Option<[(u64, u64); 3]> {
+    let p = places(head)?;
+    let (from, long) = p.signature;
+    (long > 0 && from >= p.entry + 8 && from + long == size).then_some([(0, p.checksum), (p.checksum + 4, p.entry), (p.entry + 8, from)])
+}
+
 /// The fingerprint without the parts that a signature changes ("Authenticode"), for a file that comes in pieces.
 /// Two files with the same one run the same code, but the signature part may still carry other data, and some programs read it.
 pub struct Unsigned {

@@ -7,7 +7,7 @@
 06.bin	"HelloTool-2.0.0-setup.exe"	known	50b5a536a90b7b8a0d2dde55382ac8b5bc43a8031ed33efd0076939885931f50	the file that took the place of number 5
 07.bin	"HelloTool-2.2.0-setup.exe"	withdrawn	2037796d3dce545520d4bf49963e5ecc5a89143ac46170079f69bfac629996e7	taken off after a report
 08.bin	"SampleLoader.exe"	known	43c583727c8f31ee06412b80ab9f822e655a8ef7ed1dceccf4621e9c032381e2	own fetch: never 'fresh', although it is of today
-09.bin	"Hello-3.1-arm64.dmg"	known	4ba5147e546dbb3014402fee4003d823baa12fad4735c71df807f1bccc237656	Homebrew names no maker
+09.bin	"Hello-3.1-arm64.dmg"	known	4ba5147e546dbb3014402fee4003d823baa12fad4735c71df807f1bccc237656	a file for the Mac
 10.bin	"hello-cli-0.9.zip"	known	566d2e30dc45f26e77a2714ed6769cb30a8e6f94dfedd984ee3cc539c7c5f79a	Scoop has no program name: the short name stands there
 11.bin	"TwinSetup-7.0.exe"	known	67bb5cfe046aa8471cf9e28491ed426af28d32dd48860c75eda6e9fa76e43a3d	one fingerprint, two programs: two lines, name both
 12.bin	"HelloTool-2.4.1-setup.exe"	nameclue	302888bb5d22ab779997c3ea67a3d5a1e7cba57fd763a9615a2be7aff62cd788	right name, other content

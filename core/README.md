@@ -8,11 +8,12 @@ It reads no disk and asks no network. No crates of other people. MIT licence.
 `ask(text) -> text`, JSON in and JSON out, the same in Rust and in the module for the page. When it needs a piece of the list, it says which one; fetch it, put it into `got` and ask again.
 
 ```js
-const got = {}; let last = false, a;
+const got = {}; let last = false, part, a;
 for (;;) {
-  a = c.ask({ do: 'decide', name, size, hash, head, today: '2026-12-28', got, last });
+  a = c.ask({ do: 'decide', name, size, hash, head, today: '2026-12-28', got, last, part });
   if (a.want) for (const p of a.want) got[p] = await load(p);              // the text, or null when it did not load
   else if (a.again) { for (const p of a.again) got[p] = await loadPastTheCache(p); last = true }
+  else if (a.count) part = await fingerprintOf(a.count);                    // [[from, to], ...] of the file, one after the other; null when it cannot be read
   else break;
 }
 ```
@@ -20,7 +21,7 @@ for (;;) {
 | `do` | Fields | Answer |
 |---|---|---|
 | `before` | `name`, `size`, `folder` | `key`: `unfinished`, `empty`, `appfolder` or `null` (read the file) |
-| `decide` | `name`, `hash` (64 signs), `head` (first 16 to 4,096 bytes as hex), `today`, `got`, `last`, `typed` | `want`, `again` or an answer |
+| `decide` | `name`, `size`, `hash` (64 signs), `head` (first 4,096 bytes as hex, 16 are the least), `today`, `got`, `last`, `typed`, `part` | `want`, `again`, `count` or an answer |
 | `worth` | `name`, `head` | `worth`: is this file looked at in a folder? |
 | `fingerprint` | `text` | `hash`, or `null` and `n`, the number of signs typed |
 | `compare` | `a`, `b` | `key`: `same` or `diff` |
@@ -36,6 +37,7 @@ Every answer has `key`, `tone`, `rank` (order in a folder) and `exit` (exit code
 - `withdrawn` needs a public report with an https address, or the line is refused.
 - "New" means less than seven days **of the list**. The visitor's clock cannot make a new file look old.
 - One fingerprint may have several lines: withdrawn, replaced, known, new, old, in this order. `replaced` does not count while the same list still has the file.
+- `part`: a small signed Windows program whose own fingerprint is on no list, but without its signature part it is the same as a loader that we fetched. Never `known`: the signature part can carry data that the program reads. Lines of the list `own-part` count only here, and no other line does.
 - On GitHub all 64 signs are compared, in the list the first 32.
 - A signer's name that is only read from the file is never shown on the page. The module cannot even read it.
 

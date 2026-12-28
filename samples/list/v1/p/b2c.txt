@@ -1,7 +1,7 @@
 #knownfile 1 b2c 2026-12-28 6
-23f179f439637759ced1085a6b69c		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4	Neighbour	neighbour-b2c-4.0.exe	
-64baf00f9f57167cfc69833866787		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0	Neighbour	neighbour-b2c-0.0.exe	
-784e34a9acbb057f200d2f89d3472		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3	Neighbour	neighbour-b2c-3.0.exe	
-9330414527ee9b7ec3b2cf597d1ad		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1	Neighbour	neighbour-b2c-1.0.exe	
-965b601c97fa7dbbc879bd82ea55c		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2	Neighbour	neighbour-b2c-2.0.exe	
-d09d7cab2ecf25d4b333954b45f11		2025-06-15		winget	Neighbour.App5	5.0	x86	example.net	Neighbour 5	Neighbour	neighbour-b2c-5.0.exe	
+23f179f439637759ced1085a6b69c		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4		neighbour-b2c-4.0.exe	
+64baf00f9f57167cfc69833866787		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0		neighbour-b2c-0.0.exe	
+784e34a9acbb057f200d2f89d3472		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3		neighbour-b2c-3.0.exe	
+9330414527ee9b7ec3b2cf597d1ad		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1		neighbour-b2c-1.0.exe	
+965b601c97fa7dbbc879bd82ea55c		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2		neighbour-b2c-2.0.exe	
+d09d7cab2ecf25d4b333954b45f11		2025-06-15		winget	Neighbour.App5	5.0	x86	example.net	Neighbour 5		neighbour-b2c-5.0.exe	

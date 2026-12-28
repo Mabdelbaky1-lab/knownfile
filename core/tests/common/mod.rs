@@ -15,10 +15,11 @@ pub struct File {
     pub name: String,
     pub hash: String,
     pub head: Vec<u8>,
+    pub content: Vec<u8>,
 }
 
 pub fn file(name: &str, content: &[u8]) -> File {
-    File { name: name.to_owned(), hash: hex(&Sha::of(content)), head: content[..content.len().min(64)].to_vec() }
+    File { name: name.to_owned(), hash: hex(&Sha::of(content)), head: content[..content.len().min(4096)].to_vec(), content: content.to_vec() }
 }
 
 /// Goes the way of page and command. `load`: the text of a file of the list, or nothing. Gives the answer and what was asked for.
@@ -26,14 +27,18 @@ pub fn decide(f: &File, today: &str, load: &dyn Fn(&str) -> Option<String>) -> (
     let mut got = Fields::default();
     let mut asked = Vec::new();
     let mut last = false;
-    for _ in 0..8 {
+    let mut part: Option<String> = None;
+    for _ in 0..9 {
         let mut q = Fields::default();
         q.texts(&[("do", "decide"), ("name", &f.name), ("hash", &f.hash), ("head", &hex(&f.head)), ("today", today)]);
         let now = got.done();
-        q.put("got", now.clone()).yes("last", last);
+        q.put("got", now.clone()).yes("last", last).nums(&[("size", f.content.len() as i64)]);
+        if let Some(p) = &part {
+            q.texts(&[("part", p)]);
+        }
         let a = ask(q.done());
         let again = a.has("again");
-        if !again && !a.has("want") {
+        if !again && !a.has("want") && !a.has("count") {
             return (a, asked);
         }
         last |= again;
@@ -41,6 +46,15 @@ pub fn decide(f: &File, today: &str, load: &dyn Fn(&str) -> Option<String>) -> (
             for (k, v) in all {
                 got.put(&k, v);
             }
+        }
+        if a.has("count") {
+            let mut sha = Sha::new();
+            for p in a.get("count").list() {
+                let (from, to) = (p.list()[0].num().unwrap(), p.list()[1].num().unwrap());
+                sha.add(&f.content[from as usize..to as usize]);
+            }
+            part = Some(hex(&sha.end()));
+            continue;
         }
         for p in a.get(if again { "again" } else { "want" }).list() {
             asked.push(p.str().to_owned());

@@ -1,7 +1,7 @@
 #knownfile 1 9a8 2026-12-28 6
-07ac12512c7522d88bc3651b4ae69		2025-06-15		winget	Neighbour.App5	5.0	x86	example.net	Neighbour 5	Neighbour	neighbour-9a8-5.0.exe	
-32f118f5530fef89eb0083423256b		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3	Neighbour	neighbour-9a8-3.0.exe	
-3e52791091bfe8e5e2a5ac0a2af62		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0	Neighbour	neighbour-9a8-0.0.exe	
-8370d6f4ddac8276388ad661da6b2		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4	Neighbour	neighbour-9a8-4.0.exe	
-92e1a59ff2346aef19fa618df5c46		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2	Neighbour	neighbour-9a8-2.0.exe	
-a5b15bb3970fe8e77e9afa504689d		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1	Neighbour	neighbour-9a8-1.0.exe	
+07ac12512c7522d88bc3651b4ae69		2025-06-15		winget	Neighbour.App5	5.0	x86	example.net	Neighbour 5		neighbour-9a8-5.0.exe	
+32f118f5530fef89eb0083423256b		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3		neighbour-9a8-3.0.exe	
+3e52791091bfe8e5e2a5ac0a2af62		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0		neighbour-9a8-0.0.exe	
+8370d6f4ddac8276388ad661da6b2		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4		neighbour-9a8-4.0.exe	
+92e1a59ff2346aef19fa618df5c46		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2		neighbour-9a8-2.0.exe	
+a5b15bb3970fe8e77e9afa504689d		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1		neighbour-9a8-1.0.exe	

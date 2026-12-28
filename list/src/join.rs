@@ -26,15 +26,15 @@ pub struct Line {
     pub arch: String,
     pub host: String,
     pub name: String,
-    pub maker: String,
     pub file: String,
     pub report: String,
 }
 
 impl Line {
+    /// Field 11 was meant for the maker. In winget private persons stand there, and no answer needs it: it stays empty.
     pub fn text(&self) -> String {
         let sday = if self.state.is_empty() { String::new() } else { day_text(self.sday) };
-        [&hex(&self.key)[3..], &self.state, &day_text(self.day), &sday, &self.list, &self.id, &self.version, &self.arch, &self.host, &self.name, &self.maker, &self.file, &self.report].join("\t")
+        [&hex(&self.key)[3..], &self.state, &day_text(self.day), &sday, &self.list, &self.id, &self.version, &self.arch, &self.host, &self.name, "", &self.file, &self.report].join("\t")
     }
     /// Strict on purpose: the brakes use it to read what was written.
     pub fn read(piece: &str, l: &str) -> Result<Line, String> {
@@ -67,7 +67,7 @@ impl Line {
             return bad("report");
         }
         let s = |i: usize| f[i].to_string();
-        Ok(Line { key, state: s(1), day, sday, list: s(4), id: s(5), version: s(6), arch: s(7), host: s(8), name: s(9), maker: s(10), file: s(11), report: s(12) })
+        Ok(Line { key, state: s(1), day, sday, list: s(4), id: s(5), version: s(6), arch: s(7), host: s(8), name: s(9), file: s(11), report: s(12) })
     }
 }
 
@@ -176,7 +176,7 @@ pub fn own(text: &str) -> Result<Vec<Line>, Error> {
         let last = day_number(f[3]).ok_or("own.tsv: no day")?;
         let h = hex(&print);
         let list = if f[9] == "whole" { "own" } else { "own-part" };
-        let t = [&h[3..32], "", f[2], "", list, f[4], "", "", f[7], f[5], f[6], f[8], ""].join("\t");
+        let t = [&h[3..32], "", f[2], "", list, f[4], "", "", f[7], f[5], "", f[8], ""].join("\t");
         v.push((Line::read(&h[..3], &t).map_err(|e| format!("own.tsv: {e}"))?, last));
     }
     let newest: HashMap<(String, String), i64> = v.iter().fold(HashMap::new(), |mut m, (l, d)| {
@@ -209,7 +209,6 @@ pub fn from_source(s: &Source) -> Vec<Line> {
             arch: r.item.arch.clone(),
             host: r.item.host.clone(),
             name: r.name.clone(),
-            maker: r.maker.clone(),
             file: r.item.file.clone(),
             report: String::new(),
         })
@@ -388,7 +387,7 @@ mod tests {
     use super::*;
 
     fn line(state: &str, list: &str, id: &str, version: &str, day: i64, sday: i64) -> Line {
-        Line { key: [7; 16], state: state.into(), day, sday, list: list.into(), id: id.into(), version: version.into(), arch: String::new(), host: "a.com".into(), name: id.into(), maker: String::new(), file: format!("{id}-{version}.exe"), report: if state == "withdrawn" { "https://a.com/1".into() } else { String::new() } }
+        Line { key: [7; 16], state: state.into(), day, sday, list: list.into(), id: id.into(), version: version.into(), arch: String::new(), host: "a.com".into(), name: id.into(), file: format!("{id}-{version}.exe"), report: if state == "withdrawn" { "https://a.com/1".into() } else { String::new() } }
     }
     fn said(v: Vec<Line>) -> Vec<String> {
         choose(v, 1000).into_iter().map(|l| format!("{} {} {}", l.state, l.list, l.id)).collect()

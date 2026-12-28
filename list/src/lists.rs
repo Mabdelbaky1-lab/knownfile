@@ -23,7 +23,6 @@ pub struct Item {
 pub struct Manifest {
     pub id: String,
     pub name: String,
-    pub maker: String,
     pub items: Vec<Item>,
     /// Entries that should have had a fingerprint but had none that we can read.
     pub bad: usize,
@@ -127,7 +126,6 @@ pub fn winget(s: &str) -> Manifest {
                 "PackageIdentifier" | "Id" => m.id = clean(&v, 128),
                 "PackageVersion" | "Version" => version = v,
                 "PackageName" | "Name" => m.name = clean(&v, 100),
-                "Publisher" => m.maker = clean(&v, 80),
                 "Installers" => list = true,
                 _ => {
                     if let Some(i) = slot(k) {
@@ -161,9 +159,10 @@ pub fn winget(s: &str) -> Manifest {
     m
 }
 
-/// Name and maker from a file X.locale.Y.yaml. None if it is not the main language.
-pub fn winget_words(s: &str, any: bool) -> Option<(String, String)> {
-    let (mut name, mut maker, mut main) = (String::new(), String::new(), any);
+/// Name of the program from a file X.locale.Y.yaml. None if it is not the main language.
+/// The maker is left alone on purpose: private persons stand there too, and no answer needs it.
+pub fn winget_words(s: &str, any: bool) -> Option<String> {
+    let (mut name, mut main) = (String::new(), any);
     for l in s.trim_start_matches('\u{feff}').lines() {
         if l.starts_with([' ', '-', '#', '\t']) {
             continue;
@@ -171,13 +170,12 @@ pub fn winget_words(s: &str, any: bool) -> Option<(String, String)> {
         if let Some((k, v)) = yaml_pair(l.trim_end()) {
             match k {
                 "PackageName" => name = clean(&v, 100),
-                "Publisher" => maker = clean(&v, 80),
                 "ManifestType" if v == "defaultLocale" => main = true,
                 _ => {}
             }
         }
     }
-    (main && !name.is_empty()).then_some((name, maker))
+    (main && !name.is_empty()).then_some(name)
 }
 
 // ---------------------------------------------------------------- Homebrew casks
@@ -529,13 +527,13 @@ mod tests {
         // entries set in, wide gaps, keys of the first form of 2020, everything in one file
         let s = format!("Id: A.B\nVersion: 1.0\nName: \"A \\\"B\\\"\"\nPublisher: A\nInstallers:\n    -   Arch: x86\n        Url: http://a.com/b.msi\n        Sha256: {A}\n");
         let m = winget(&s);
-        assert_eq!((m.name.as_str(), m.maker.as_str(), m.items.len()), ("A \"B\"", "A", 1));
+        assert_eq!((m.name.as_str(), m.items.len()), ("A \"B\"", 1));
         assert_eq!((m.items[0].arch.as_str(), m.items[0].file.as_str()), ("x86", "b.msi"));
         let m = winget(&format!("PackageIdentifier: A.B\nPackageVersion: 1\nInstallerUrl: https://a.com/b.msi\nInstallerSha256: {A}\nInstallers:\n- Architecture: x64\n- Architecture: x86\n"));
         assert_eq!(m.items.len(), 2);
         assert_eq!(winget("PackageIdentifier: A.B\nPackageVersion: 1\nDefaultLocale: en-US\nManifestType: version\n").items.len(), 0);
         assert_eq!(winget("").items.len(), 0);
-        assert_eq!(winget_words("PackageName: X\nPublisher: Y\nManifestType: defaultLocale\n", false), Some(("X".into(), "Y".into())));
+        assert_eq!(winget_words("PackageName: X\nPublisher: Y\nManifestType: defaultLocale\n", false), Some("X".into()));
         assert_eq!(winget_words("PackageName: X\nPublisher: Y\nManifestType: locale\n", false), None);
     }
 

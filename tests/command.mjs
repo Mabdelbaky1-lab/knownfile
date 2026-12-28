@@ -50,6 +50,17 @@ is('taken off: the report', (await text('07')).report, 'https://example.com/repo
 ok('taken off: who and when', (await text('07')).text[0].endsWith('the people who keep that list took it off on 5 June 2026.'));
 if (!windows) ok('a turning sign is shown as a mark', (await run(['--offline', list, place['22']])).out.includes('photo\ufffdgnp.exe'));
 
+// ---- a loader that is made anew for each visitor: the same program, never "the same file" ----
+const loaders = readFileSync(join(root, 'samples/part/expected.tsv'), 'utf8').trim().split('\n').slice(1).map(l => l.split('\t'));
+for (const [from, name, hash, part] of loaders) {
+  mkdirSync(join(lab, 'part' + from)); const p = join(lab, 'part' + from, name); copyFileSync(join(root, 'samples/part', from), p); const r = await asked(['--offline', list, p]);
+  is('loader ' + from, [r.exit, r.one.answer, r.one.headline, r.one.sha256, r.one.entry.hash], [4, 'part', 'This is the same program as Visitor Loader', hash, part.slice(0, 32)]);
+  ok('it never says "same file" or "exactly"', !/same file|exactly|complete and unchanged/.test([r.one.headline, ...r.one.text, ...r.one.steps].join()));
+  is('the fingerprint without the signature part is no fingerprint of a file', (await asked(['--offline', list, '--fingerprint', part])).one.answer, 'unknown');
+}
+{ const b = readFileSync(join(root, 'samples/part/1.bin')), q = join(lab, 'changed.exe'); b[4000] ^= 1; writeFileSync(q, b); is('one letter of the program changed', (await asked(['--offline', list, q])).one.answer === 'part', false);
+  const long = join(lab, 'longer.exe'); writeFileSync(long, Buffer.concat([readFileSync(join(root, 'samples/part/1.bin')), Buffer.from('more')])); is('something hangs behind the signature', (await asked(['--offline', list, long])).one.answer === 'part', false) }
+
 // ---- days ----
 is('new on 28 December', (await text('02')).answer, 'fresh');
 const later = (await asked(['--offline', list, place['02']], { KNOWNFILE_TODAY: '2027-01-20' }));
@@ -67,7 +78,7 @@ if (!windows) symlinkSync(folder, join(folder, 'deep/round')); // a link back mu
 const f = await asked(['--offline', list, folder]);
 is('folder: the most urgent first', f.json.files.map(x => x.answer), ['withdrawn', 'disguised', 'unknown', 'known']);
 is('folder: left out, exit code', [f.json.left_out, f.exit], [2, 5]);
-ok('folder: a table', /4 program files checked/.test((await run(['--offline', list, folder])).out));
+ok('folder: a table', /Program files checked: 4/.test((await run(['--offline', list, folder])).out));
 mkdirSync(join(lab, 'none')); ok('an empty folder', (await run([join(lab, 'none')])).out.includes(W.en.fold.none));
 
 // ---- comparing, fingerprint ----
@@ -111,7 +122,7 @@ github = answers(project, [release('v1.8', [asset('a.exe', 'a'.repeat(64))]), re
 is('found on GitHub', [g.exit, g.one.answer, g.one.headline, g.one.text[0]], [0, 'project', 'This is the file that the project some/tool published', 'GitHub records exactly this file in version v1.7, published on 1 December 2026.']);
 github = answers({ ...project, stargazers_count: 3 }, [release('v1.7', [asset('b.exe', mine)])]); ok('a little known project is called so', (await hub('17')).one.text.join().includes('young or little known'));
 github = answers(project, [release('v1.7', [asset('SomethingNobodyKnows-1.2.3.exe', 'b'.repeat(64)), asset('old.exe', null)])]); g = await hub('17');
-is('not found on GitHub', [g.exit, g.one.answer, ...g.one.text], [4, 'noproject', 'We compared it with 1 files from its newest versions (1). None is the same.', 'The project has a file with the same name, but it is another one.', '1 files there have no fingerprint at GitHub, because they are older than June 2025. We cannot compare those.']);
+is('not found on GitHub', [g.exit, g.one.answer, ...g.one.text], [4, 'noproject', 'We compared it with the files of its newest versions (files: 1, versions: 1). None is the same.', 'The project has a file with the same name, but it is another one.', 'Files there without a fingerprint at GitHub, because they are older than June 2025: 1. We cannot compare those.']);
 github = answers(project, []); is('a project without files', (r => [r.exit, r.one.answer, r.one.github_error])(await hub('17')), [2, 'unknown', W.en.gerr.norel]);
 github = {}; is('no such project', (await hub('17')).one.github_error, W.en.gerr.none);
 github = { '/hub/repos/some/tool': { status: 403, head: { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': '1798480800' }, body: {} } }; is('too many questions', (await hub('17')).one.github_error, 'GitHub allows 60 questions an hour from one internet address. Try again after 18:00 UTC.');

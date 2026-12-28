@@ -1,4 +1,4 @@
-// Page and command have to say the same, sentence by sentence, in both languages: for the 30 sample files, for entries of the real pieces, and for a project on GitHub.
+// Page and command have to say the same, sentence by sentence, in both languages: for the sample files, for entries of the real pieces, and for a project on GitHub.
 // node tests/same_words.mjs PATH-OF-KNOWNFILE [FOLDER-OF-THE-PAGE]
 // The page's own functions run here, without a browser: words, list, the core as a module, and what app.js has before it starts to draw.
 import { execFile } from 'node:child_process';
@@ -16,13 +16,13 @@ const TODAY = '2026-12-28', text = p => readFileSync(p, 'utf8'), sha = b => crea
 // ---- the page ----
 const END = '// ---- drawing one answer ----', app = text(join(page, 'app.js'));
 if (!app.includes(END)) throw new Error('app.js has no line "' + END + '" any more: this test needs a new place to cut');
-const source = [text(join(root, 'words.js')), ...['words-page.js', 'door.js', 'list.js', 'github.js'].map(f => text(join(page, f))), app.slice(0, app.indexOf(END))].join('\n');
+const source = [text(join(root, 'words.js')), ...['words-page.js', '../core/door.js', 'door.js', 'finger.js', 'list.js', 'github.js'].map(f => text(join(page, f))), app.slice(0, app.indexOf(END))].join('\n');
 class Day extends Date { constructor(...a) { a.length ? super(...a) : super(TODAY + 'T12:00:00Z') } static now() { return Date.parse(TODAY + 'T12:00:00Z') } }
 let answers = {};
 const fetchHere = async a => { const r = answers[a.replace('https://api.github.com/', '')]; return { status: r ? 200 : 404, headers: { get: () => null }, text: async () => JSON.stringify(r || {}) } };
 const module = 'b64:' + readFileSync(join(root, 'core/dist/plain.wasm')).toString('base64');
 const P = new Function('location', 'matchMedia', 'localStorage', 'Date', 'fetch', 'FORMS',
-  source + '\nconst CORE = openCore(FORMS);\nreturn { CORE, makeList, askProject, say, words, speak: l => { lang = l } }')({ search: '' }, () => ({ matches: false }), {}, Day, fetchHere, [module]);
+  source + '\nreturn { CORE, makeList, askProject, say, words, speak: l => { lang = l } }')({ search: '' }, () => ({ matches: false }), {}, Day, fetchHere, [module]);
 const core = await P.CORE;
 const spoken = (a, lang) => { P.speak(lang); const o = P.say(a), w = s => P.words(s, o.vars); return { headline: w(o.h), text: o.b.map(w), steps: o.s.map(w), note: o.n && w(o.n), limit: o.limit && w(o.limit) } };
 
@@ -38,11 +38,12 @@ function same(what, p, c) {
 const lab = mkdtempSync(join(tmpdir(), 'knownfile-')), jobs = [];
 const loadFrom = folder => async path => readFileSync(join(folder, path), 'utf8');
 const samples = join(root, 'samples'), listFolder = join(samples, 'list/v1');
-for (const [i, line] of text(join(samples, 'expected.tsv')).trim().split('\n').slice(1).entries()) jobs.push(async () => {
-  const [file, quoted] = line.split('\t'), name = JSON.parse(quoted), bytes = readFileSync(join(samples, 'files', file));
+const rows = [...text(join(samples, 'expected.tsv')).trim().split('\n').slice(1).map(l => l.split('\t')).map(([file, quoted]) => [join(samples, 'files', file), JSON.parse(quoted)]), ...['1.bin', '2.bin'].map(f => [join(samples, 'part', f), 'VisitorLoader.exe'])];
+for (const [i, [file, name]] of rows.entries()) jobs.push(async () => {
+  const bytes = readFileSync(file);
   if (process.platform === 'win32' && /[<>:"/\\|?*]/.test(name)) return;
-  mkdirSync(join(lab, String(i))); const path = join(lab, String(i), name); copyFileSync(join(samples, 'files', file), path);
-  const f = { name, size: bytes.length, hash: sha(bytes), head: bytes.subarray(0, 64).toString('hex') }, early = core.ask({ do: 'before', name, size: f.size, folder: false });
+  mkdirSync(join(lab, String(i))); const path = join(lab, String(i), name); copyFileSync(file, path);
+  const f = { name, size: bytes.length, hash: sha(bytes), head: bytes.subarray(0, 4096).toString('hex'), blob: new Blob([bytes]) }, early = core.ask({ do: 'before', name, size: f.size, folder: false });
   const a = early.key ? { ...early, file: f } : await P.makeList(loadFrom(listFolder)).decide(f);
   for (const lang of ['en', 'ar']) { const c = await run(lang, ['--offline', listFolder, path]); if (c.answer !== a.key) { bad++; console.log(`BAD ${file}: page ${a.key}, command ${c.answer}`) } same(`${file} ${lang}`, spoken(a, lang), c) }
 });

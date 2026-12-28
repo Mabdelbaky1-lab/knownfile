@@ -128,7 +128,7 @@ pub fn winget(dir: &str, archive: &str, now: i64, old: bool) -> Result<Source, E
     // today's state
     let mut child = Command::new("gzip").args(["-dc", archive]).stdout(Stdio::piped()).spawn()?;
     let mut contents: HashMap<Oid, Manifest> = HashMap::new();
-    let mut words: HashMap<String, (String, String)> = HashMap::new();
+    let mut words: HashMap<String, String> = HashMap::new();
     let mut found = 0;
     let n = tar::each(std::io::BufReader::with_capacity(1 << 20, child.stdout.take().unwrap()), |p| p.starts_with("manifests/") && p.ends_with(".yaml"), |p, b| {
         let s = String::from_utf8_lossy(b);
@@ -166,15 +166,15 @@ pub fn winget(dir: &str, archive: &str, now: i64, old: bool) -> Result<Source, E
     }
 
     // Names. First the words beside the entry, then those of the newest version with the same name, then those of long ago.
-    let mut by_id: HashMap<String, (String, String)> = HashMap::new();
+    let mut by_id: HashMap<String, String> = HashMap::new();
     let mut order: Vec<(&str, Oid)> = at.iter().map(|(p, o)| (*p, *o)).collect();
     order.sort_unstable();
     for (p, o) in order {
         let w = words.get(&dir_of(p)).cloned();
         let Some(m) = contents.get_mut(&o) else { continue };
-        if let Some((n, k)) = w {
-            by_id.insert(m.id.to_lowercase(), (n.clone(), k.clone()));
-            (m.name, m.maker) = (n, k);
+        if let Some(n) = w {
+            by_id.insert(m.id.to_lowercase(), n.clone());
+            m.name = n;
         }
     }
     if old {
@@ -201,7 +201,7 @@ pub fn winget(dir: &str, archive: &str, now: i64, old: bool) -> Result<Source, E
     let mut nameless = 0;
     for m in contents.values_mut().filter(|m| m.name.is_empty()) {
         match by_id.get(&m.id.to_lowercase()) {
-            Some((n, k)) => (m.name, m.maker) = (n.clone(), k.clone()),
+            Some(n) => m.name = n.clone(),
             None => {
                 nameless += usize::from(!m.items.is_empty());
                 m.name = lists::last_word(&m.id);

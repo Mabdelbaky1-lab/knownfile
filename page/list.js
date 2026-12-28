@@ -23,11 +23,12 @@ function makeList(load) {
     async decide(f) {
       const core = await CORE, got = {}, typed = !f.name;
       if (!core) return { key: 'nocore', file: f };
-      const question = { do: 'decide', name: f.name || '', size: f.size || 0, hash: f.hash, head: f.head || '', today: today(), typed, got, last: false };
+      const question = { do: 'decide', name: f.name || '', size: f.size || 0, hash: f.hash, head: f.head || '', today: today(), typed, got, last: false };   // when the core asks, `part` joins it: the fingerprint without the signature part
       for (let i = 0; i < 9; i++) {
         const a = askCore(core, question);
         if (a.want) await Promise.all(a.want.map(async p => { got[p] = await text(p, false) }));
         else if (a.again) { await Promise.all(a.again.map(async p => { got[p] = await text(p, true) })); question.last = true }
+        else if (a.count) question.part = f.part = f.blob ? (await finger.of(new Blob(a.count.map(([from, to]) => f.blob.slice(from, to))))).hash || null : null;
         else if (a.key) return { ...a, file: f };
         else break;
       }

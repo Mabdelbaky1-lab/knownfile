@@ -102,6 +102,12 @@ pub fn say(w: &Words, a: &Value, file: &str, finish: Finish) -> Said {
             }
             said.limit = Some(finish(w.get("limit"), &fields));
         }
+        "part" => said.limit = Some(finish(w.get("limit"), &fields)),
+        "old" => {
+            if entry.and_then(|e| e.text("sday")).unwrap_or("").is_empty() {
+                text = vec!["old.b0".into()];
+            }
+        }
         "visitor" => {
             let get = |k: &str| a.text(&format!("app.{k}")).unwrap_or("").to_string();
             fields.extend([("name", get("name")), ("signer", get("signer")), ("seen", day(a.text("app.day")))]);

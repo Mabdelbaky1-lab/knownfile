@@ -10,7 +10,7 @@
 ## Form of a piece, `p/9b6.txt`
 First line `#knownfile 1 9b6 2026-12-28 1`: form 1, which piece, day of the list, number of lines that follow. Every line ends with a line feed, also the last one. If the piece is another one, or the number of lines is wrong, or the last line feed is missing, then the piece counts as **not loaded**.
 
-Then 13 fields with tabs between them: rest of the fingerprint (29 signs), state, day, day of the state, list, name in the list, version, kind of computer, host, program, maker, file name, report. A field can be empty. A reader ignores further fields at the end, so that the form can grow.
+Then 13 fields with tabs between them: rest of the fingerprint (29 signs), state, day, day of the state, list, name in the list, version, kind of computer, host, program, a field that stays empty (see `list/src/join.rs`), file name, report. A field can be empty. A reader ignores further fields at the end, so that the form can grow.
 
 **One fingerprint, two programs:** two lines one after the other with the same field 1 (at most four). The first is the best one. The state is the same in both if it is `withdrawn`.
 
