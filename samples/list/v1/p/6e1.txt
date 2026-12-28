@@ -1,4 +1,4 @@
-#knownfile 1 6e1 2026-12-28 7
+#knownfile 1 6e1 2026-12-28 7 8bdf9a90
 530d7be4a11375c78b6aee5339ae1		2025-06-15		winget	Neighbour.App5	5.0	x86	example.net	Neighbour 5		neighbour-6e1-5.0.exe	
 580c81c9b20dcf666c8dfb8d051a6		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4		neighbour-6e1-4.0.exe	
 5e17c8f7cd29fa1ec6932b87c928d		2026-12-22		winget	SampleMaker.HelloTool	2.5.0	x64	example.com	Hello Tool		HelloTool-2.5.0-setup.exe	

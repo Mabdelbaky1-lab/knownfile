@@ -1,4 +1,4 @@
-#knownfile 1 d14 2026-12-28 7
+#knownfile 1 d14 2026-12-28 7 8bdf9a90
 013e3c96e7f1d04310d789e0ed7c2		2026-07-01		cask	whale	5.2		example.org	Whale		Whale.dmg	
 302535cd013809c4a1ef61e541c50		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2		neighbour-d14-2.0.exe	
 56dbf8c37376b856bb986ebfdf620		2025-06-15		winget	Neighbour.App5	5.0	x86	example.net	Neighbour 5		neighbour-d14-5.0.exe	

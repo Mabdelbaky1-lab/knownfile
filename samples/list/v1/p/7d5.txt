@@ -1,4 +1,4 @@
-#knownfile 1 7d5 2026-12-28 7
+#knownfile 1 7d5 2026-12-28 7 8bdf9a90
 13d611d98d2adb36bb3db0168d99a		2025-06-15		winget	Neighbour.App5	5.0	x86	example.net	Neighbour 5		neighbour-7d5-5.0.exe	
 209e2db05c4b04fac1a2a28320206		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4		neighbour-7d5-4.0.exe	
 2474774ae8e78585fcfa291a491fb		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1		neighbour-7d5-1.0.exe	

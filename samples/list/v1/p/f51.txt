@@ -1,0 +1,8 @@
+#knownfile 1 f51 2026-12-28 7 8bdf9a90
+392385d0206b63d686eff40a1612a		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4		neighbour-f51-4.0.exe	
+7f1f69c4160fe2f8254a262e33ed8		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2		neighbour-f51-2.0.exe	
+9407959d09d58138487b9e4417045		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1		neighbour-f51-1.0.exe	
+ae6cf53ec5c0b320ff7dd409c9071		2025-06-15		winget	Neighbour.App5	5.0	x86	example.net	Neighbour 5		neighbour-f51-5.0.exe	
+b8a87036e7d52b853e36178cd6961		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3		neighbour-f51-3.0.exe	
+cd301bb671974e071230a96486612		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0		neighbour-f51-0.0.exe	
+f34667e0d7a69fc4c970fea1115b8		2026-10-10		winget	stranger.Twin	8.0	x64	example.org	Twin	maker	TwinSetup-8.0.exe	

@@ -30,12 +30,12 @@ const buttonWith = text => [...doc.querySelectorAll('button')].find(b => b.offse
 
 let SAMPLES, PARTS, W;
 const tests = {
-  async 'the 30 sample files get the answer in the table'() {
+  async 'the sample files get the answer in the table'() {
     await open();
-    const wrong = [];
+    const wrong = [], closer = { '35.bin': 'doubt', '36.bin': 'doubt', '39.bin': 'starter', '40.bin': 'macros' };   // the same answer with words of its own
     for (const s of SAMPLES) {
       const key = await check(file(s.name, s.bytes));
-      if (key !== s.key) wrong.push(`${s.file} ${s.name}: ${key}, not ${s.key}`);
+      if (key !== (closer[s.file] || s.key)) wrong.push(`${s.file} ${s.name}: ${key}, not ${s.key}`);
       const h = txt('#answer code').replace(/ /g, ''); if (h && h !== s.hash) wrong.push(s.file + ': fingerprint ' + h);
       if (!['empty', 'unfinished'].includes(s.key) && !h) wrong.push(s.file + ': no fingerprint');
       press(buttonWith(W.en.again));
@@ -54,7 +54,29 @@ const tests = {
   },
   async 'known: names the program, the list and the limit, and promises nothing'() {
     await open(); same(await check(file(SAMPLES[0].name, SAMPLES[0].bytes)), 'known');
-    must(/^This is the same file as Hello Tool 2\.4\.1$/.test(txt('#verdict')), txt('#verdict')); must(txt('#answer').includes('It is no promise that the program does no harm'), 'no limit'); must(txt('.go').includes('Hello Tool'), txt('.go'));
+    must(/^This is the same file as Hello Tool 2\.4\.1$/.test(txt('#verdict')), txt('#verdict')); must(txt('#answer').includes('It is no promise that the program does no harm'), 'no limit'); must(txt('.go').includes('SampleMaker.HelloTool') && txt('.lead').includes('entry SampleMaker.HelloTool'), txt('.go'));
+  },
+  async 'a disguise is said in red, also when a list knows the program inside'() {
+    for (const [n, p] of [['31', 'Remote Help 9.6'], ['32', 'Remote Help 9.5'], ['33', 'Remote Help 9.7']]) { const s = SAMPLES.find(x => x.file === n + '.bin'); await open(); same(await check(file(s.name, s.bytes)), 'disguised', n); must($('#answer').className.includes('red'), 'colour'); same(txt('.go'), 'Do not open it.'); must(txt('#answer').includes(`Inside is ${p}, and`), 'does not say what is inside') }
+    await open(); await check(file('RemoteHelp-9.6.exe', SAMPLES[30].bytes)); must($('#answer').className.includes('blue'), 'under its own name it is a known file');
+  },
+  async 'another maker with the same name, and a removal that nobody has read: gold, with the entry in the text'() {
+    await open(); let s = SAMPLES.find(x => x.file === '35.bin'); same(await check(file(s.name, s.bytes)), 'doubt'); must($('#answer').className.includes('gold') && txt('.go') === W.en.go.maker, txt('.go')); must(txt('.lead').includes('entry stranger.Twin') && txt('#answer .words').includes('An older entry with the name Twin belongs to another maker.'), 'the entry');
+    press(buttonWith(W.en.again)); s = SAMPLES.find(x => x.file === '36.bin'); same(await check(file(s.name, s.bytes)), 'doubt'); must($('#answer').className.includes('gold') && txt('#answer .words').includes('Nobody here has read the report yet'), 'the report'); must([...doc.querySelectorAll('#answer a')].some(x => x.href === 'https://example.com/change'), 'the change'); must(!txt('#answer').includes('harmless reasons'), 'says two things');
+  },
+  async 'where it came from changes the line on top: no "not a warning" above "do not open it"'() {
+    for (const l of ['en', 'ar']) {
+      const w = W[l]; await open('lang=' + l, { width: 390 }); const s = SAMPLES.find(x => x.file === '41.bin'); await check(file(s.name, s.bytes));
+      must(txt('#answer .words.first').startsWith(w.unknown.phone), 'no word about phones'); same(txt('.go'), w.go.unknown); must($('#answer').className.includes('grey'), 'colour');
+      press(buttonWith(w.ask.o)); same(txt('.go'), w.go.other); must($('#answer').className.includes('gold'), 'colour after the choice'); must(!$('#answer').textContent.includes(l === 'en' ? 'not a warning' : 'ليس تحذيرًا'), 'still says the opposite'); must(txt('.askbody').includes(w.ask.os[0]), 'the steps');
+      press('#lang'); const x = W[l === 'en' ? 'ar' : 'en']; same(txt('.go'), x.go.other, 'after the change of language'); press('#lang');
+      press(buttonWith(w.ask.w)); same(txt('.go'), w.go.unknown); must($('#answer').className.includes('grey'), 'colour after another choice');
+    }
+    await open(); await check(file(SAMPLES[16].name, SAMPLES[16].bytes)); must(!txt('#answer').includes(W.en.unknown.phone), 'a word about phones for a Windows program');
+  },
+  async 'right name or replaced: a way out, and the signature for files for Windows only'() {
+    for (const n of ['05', '12']) { const s = SAMPLES.find(x => x.file === n + '.bin'); await open(); await check(file(s.name, s.bytes)); must(txt('#answer .steps').includes('The same file again from the maker’s own site?'), 'no way out ' + n); must(txt('#answer').includes('Digital Signatures'), 'no signature ' + n) }
+    await open(); await check(file('Hello-3.1-arm64.dmg', 'changed')); same(KEYS[txt('#answer .chip')], 'nameclue'); must(!txt('#answer').includes('Digital Signatures'), 'Windows for a Mac file');
   },
   async 'a loader made for each visitor: the same program, never "the same file"'() {
     for (const [i, s] of PARTS.entries()) {
@@ -97,8 +119,14 @@ const tests = {
       await control('day=' + ago(0)); await open(); await until(() => txt('#listday'), 'the day'); must($('#listnote').hidden, 'warns too early');
       await control('winget=' + ago(9)); await open(); await until(() => !$('#listnote').hidden, 'the line about one part'); same(txt('#listnote').replace(/ \d.*/, ''), 'The part of the list that comes from Microsoft’s public list winget is older than the rest: it is from'); await control('winget=');
       await control('day=' + ago(5)); await open(); await until(() => !$('#listnote').hidden, 'the line'); must(txt('#listnote').startsWith('The list is old'), txt('#listnote'));
-      await check(file(SAMPLES[0].name, SAMPLES[0].bytes)); must(txt('#answer .aged').startsWith('The list is old'), 'not above the answer'); must(!$('#listnote').offsetParent, 'says it twice');
+      await check(file(SAMPLES[0].name, SAMPLES[0].bytes)); must(txt('#answer .aged').startsWith('The list is old'), 'not above the answer'); must(!$('#listnote').offsetParent, 'says it twice'); must($('#answer').className.includes('blue'), 'five days are not too old');
+      must(txt('#answer .aged').includes('A file that was taken off since then still shows as known.'), 'what an old list does not say');
+      for (const n of [15, 365]) { await control('day=' + ago(n)); await open(); same(await check(file(SAMPLES[9].name, SAMPLES[9].bytes)), 'doubt', n + ' days'); must($('#answer').className.includes('gold') && txt('#answer .words').includes('Our list is more than two weeks old.'), n + ' days') }
     } finally { await control('day=') }
+  },
+  async 'a piece from before the last report is asked for again, and never called known in blue'() {
+    await control('behind=on'); try { await open(); await control('log=clear'); same(await check(file(SAMPLES[0].name, SAMPLES[0].bytes)), 'doubt'); must($('#answer').className.includes('gold') && txt('#answer .words').includes('is not the newest'), 'the reason'); same((await (await fetch('/control?log=get')).json()).filter(u => u.startsWith('/list/v1/p/')).length, 2, 'questions') } finally { await control('behind=off') }
+    press(buttonWith(W.en.listfail.again)); await until(() => KEYS[txt('#answer .chip')] === 'known', 'the newest piece'); must($('#answer').className.includes('blue'), 'colour');
   },
   async 'the host sees pieces only: no fingerprint, no name'() {
     await control('log=clear'); await open(); asked = [];
@@ -114,6 +142,7 @@ const tests = {
     await open(); press('#two'); same(txt('#pairhead'), W.en.two.h); choose([file('x1.exe', 'MZ a'), file('x2.exe', 'MZ b')]); await answered(); same(KEYS[txt('#answer .chip')], 'diff'); must(txt('.lead').includes('x1.exe') && txt('.lead').includes('x2.exe'), 'the names'); same(doc.querySelectorAll('#answer .band').length, 2, 'bands');
     press(buttonWith(W.en.again)); must(!$('#loom').classList.contains('waits'), 'still comparing');
     const bad = SAMPLES.find(x => x.key === 'withdrawn'); press('#two'); choose([file('a.exe', bad.bytes), file('b.exe', bad.bytes)]); await answered(); same(KEYS[txt('#answer .chip')], 'withdrawn');
+    for (const [n, key, tone] of [['12', 'nameclue', 'gold'], ['05', 'replaced', 'gold'], ['01', 'known', 'blue'], ['17', 'same', 'grey']]) { const s = SAMPLES.find(x => x.file === n + '.bin'); press(buttonWith(W.en.again)); press('#two'); choose([file(s.name, s.bytes), file(s.name.replace('.exe', ' (1).exe'), s.bytes)]); await answered(); same(KEYS[txt('#answer .chip')], key, 'twice ' + n); must($('#answer').className.includes(tone), 'colour of twice ' + n); must(txt('#answer .words').includes(key === 'same' ? 'Two downloads from the same place prove nothing' : 'Both downloads are the same: '), 'twice ' + n) }
     press(buttonWith(W.en.again)); press('#two'); press('#nopair'); same(await check(file(SAMPLES[0].name, SAMPLES[0].bytes)), 'known', 'after Cancel');
   },
   async 'a whole folder: the worst first, papers left out, a detail and back'() {
@@ -129,6 +158,9 @@ const tests = {
     try {
       same(await ask('https://github.com/maker/tool/releases/tag/v1.7', g(project, () => [version(hash)])), 'project'); must(txt('#verdict').includes('maker/tool') && txt('.tiles').includes('1,240'), 'the numbers'); must($('#answer').className.includes('blue'), 'colour');
       same(asked.filter(u => u.includes('github')).join(' '), 'https://api.github.com/repos/maker/tool https://api.github.com/repos/maker/tool/releases?per_page=20&page=1', 'questions');
+      await ask('maker/tool', g({ ...project, stargazers_count: 200 }, () => [version(hash)])); must($('#answer').className.includes('steel'), 'a project that only the visitor has named');
+      await ask('maker/tool', g({ ...project, full_name: 'new/home' }, () => [version(hash)])); must(!$('#answer').className.includes('blue') && txt('#answer').includes('You typed maker/tool. GitHub leads to new/home.'), 'another name');
+      await ask('maker/tool', g(project, () => [{ ...version(hash), published_at: new Date(Date.now() - 864e5).toISOString() }])); must($('#answer').className.includes('gold') && txt('#answer').includes('few people have fetched it so far'), 'a version of yesterday');
       await ask('maker/tool', g({ ...project, stargazers_count: 3 }, () => [version(hash)])); must($('#answer').className.includes('gold') && txt('#answer').includes('young or little known'), 'a young project');
       same(await ask('maker/tool', g(project, () => [version(hash.slice(0, 63) + (hash[63] === '0' ? '1' : '0'))])), 'noproject', 'one sign differs'); must(txt('#answer').includes('a file with the same name'), 'same name');
       await ask('maker/tool', g(project, () => [version(null)])); must(txt('#answer').includes('Files there without a fingerprint at GitHub, because they are older than June 2025: 1.'), 'without fingerprint');
@@ -139,7 +171,7 @@ const tests = {
     } finally { github = null }
   },
   async 'sharing: the link holds no name, opens the same answer, and asks the list anew'() {
-    for (const [n, key] of [['01', 'known'], ['07', 'withdrawn'], ['17', 'unknown'], ['12', 'nameclue'], ['20', 'disguised'], ['19', 'visitor'], ['23', 'script']]) {
+    for (const [n, key] of [['01', 'known'], ['07', 'withdrawn'], ['17', 'unknown'], ['12', 'nameclue'], ['20', 'disguised'], ['19', 'visitor'], ['23', 'script'], ['39', 'starter'], ['40', 'macros'], ['31', 'disguised']]) {
       const s = SAMPLES.find(x => x.file === n + '.bin'); await open(); await check(file(s.name, s.bytes)); press(buttonWith(W.en.share.b)); const canvas = await until(() => $('.shot canvas'), 'the picture'); same(canvas.width + 'x' + canvas.height, '1200x630');
       const link = $('[data-link]').dataset.link, stem = s.name.replace(/[-.].*/, '').toLowerCase(); must(!decodeURIComponent(link).toLowerCase().includes(stem), 'the name is in the link: ' + link); must(!link.includes('known='), link);
       await open('lang=ar', { hash: link.slice(link.indexOf('#')) }); await answered(); same(txt('#answer .chip'), W.ar.chip[key], 'the opened link'); must(txt('.sent').includes(W.ar.shared.h), 'it does not say that it is about another file'); must(!txt('#answer').toLowerCase().includes(stem) || key === 'known' || key === 'withdrawn', 'the name came along');

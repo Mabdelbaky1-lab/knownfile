@@ -1,4 +1,4 @@
-#knownfile 1 306 2026-12-28 6
+#knownfile 1 306 2026-12-28 6 8bdf9a90
 169da798ae57115db53f66f109dde		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4		neighbour-306-4.0.exe	
 2cdf66c239bf5cf29b92837307896		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3		neighbour-306-3.0.exe	
 485cede38205f2d9404d44360ad68		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1		neighbour-306-1.0.exe	

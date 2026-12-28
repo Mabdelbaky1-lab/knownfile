@@ -1,4 +1,4 @@
-#knownfile 1 b2c 2026-12-28 6
+#knownfile 1 b2c 2026-12-28 6 8bdf9a90
 23f179f439637759ced1085a6b69c		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4		neighbour-b2c-4.0.exe	
 64baf00f9f57167cfc69833866787		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0		neighbour-b2c-0.0.exe	
 784e34a9acbb057f200d2f89d3472		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3		neighbour-b2c-3.0.exe	

@@ -19,11 +19,16 @@ export const FAULTS = {
   'the last answer of the list is kept for ever': ['forget() { kept.clear() }', 'forget() {}'],
   'names go in as HTML': ["el('bdi', { class: String(s).length <= 22 && 'nb', dir }, seen(s))", "(b => { b.innerHTML = seen(s); return b })(el('bdi'))"],
   'turning signs are obeyed': ["el('bdi', { class: String(s).length <= 22 && 'nb', dir }, seen(s))", "el('bdi', {}, String(s))"],
-  'a link can praise': ["PLAIN_KINDS.includes(q.get('kind'))", 'true'],
+  'a link can praise': ["[...PLAIN_KINDS, ...PLAIN_WHYS].includes(q.get('kind'))", 'true'],
   'the link holds the name': ['return `${base}#file=${a.file.hash}`', 'return `${base}#file=${a.file.hash}&name=${a.file.name}`'],
   'the host learns the fingerprint': ['fetch(base + path,', 'fetch(base + path + "?" + (view.f || "9b697f65ecc2d9b0"),'],
   'GitHub is asked without a press': ["if (p === 'g') box.append(...githubForm(a));", "if (p === 'g') { box.append(...githubForm(a)); askApi('https://api.github.com/repos/a/b') }"],
-  'a comparison ignores the list': ["if (tone(a) === 'red') return show(a)", ''],
+  'a comparison ignores the list': ["tone(a) === 'red' || (same && SAYS_MORE.includes(a.key))", 'false'],
+  'two copies of a file with the wrong inside are praised': ["same && SAYS_MORE.includes(a.key)", 'false'],
+  'the line on top contradicts the steps': ["show(p); mood(a)", 'show(p)'],
+  'no word about phones': ["a.phone && el(", 'false && el('],
+  'the disguise is named, the program inside is not': ["if (k === 'disguised' && e)", 'if (false)'],
+  'nobody says that the entry may belong to another maker': ["for (const d of doubts) o.b.push(w.doubt[d]);", ''],
   'the program part of a loader is never counted': ['f.part = f.blob ?', 'f.part = false ?'],
   'one part of the list stands still and nobody says so': ['> 7 * 864e5', '> 7e9 * 864e5'],
   'the old list is not mentioned': ['a.stale && el(', 'false && el('],
@@ -49,16 +54,18 @@ const big = createHash('sha256').update(Buffer.alloc(60 << 20, 97)).digest('hex'
 
 // ---- the server: the page as on the web, the sample list, and switches for things that go wrong ----
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', wasm: 'application/wasm', woff2: 'font/woff2', txt: 'text/plain; charset=utf-8', tsv: 'text/plain; charset=utf-8', json: 'application/json', png: 'image/png' };
-let state = { list: 'on', names: 'on', modules: 'on', cut: 'off', day: '', winget: '' }, log = [], report;
+let state = { list: 'on', names: 'on', modules: 'on', cut: 'off', behind: 'off', day: '', winget: '' }, log = [], report;
 const reported = new Promise(r => { report = r });
+const EDITION = JSON.parse(readFileSync(join(root, 'samples/list/v1/now.json'), 'utf8')).edition;
 const MISSING = 'da3';   // the piece that is missing on purpose, see samples/README.md
 function listFile(p) {
   if (state.list === 'off') return null;
   if (state.names === 'off' && p.startsWith('n/')) return 404;
   const f = join(root, 'samples/list/v1', p);
   let s = existsSync(f) ? readFileSync(f, 'utf8') : null;
-  if (s === null) { const m = /^(p|n)\/([0-9a-f]{3})\.txt$/.exec(p); if (!m || p === `p/${MISSING}.txt`) return 404; s = `#knownfile 1 ${m[1] === 'n' ? 'n/' : ''}${m[2]} 2026-12-28 0\n` }
+  if (s === null) { const m = /^(p|n)\/([0-9a-f]{3})\.txt$/.exec(p); if (!m || p === `p/${MISSING}.txt`) return 404; s = `#knownfile 1 ${m[1] === 'n' ? 'n/' : ''}${m[2]} 2026-12-28 0 ${EDITION}\n` }
   if (state.cut === 'on' && p !== 'now.json') return s.slice(0, -9);
+  if (state.behind === 'on' && p !== 'now.json') return s.replace(EDITION, '0000000a');
   if (state.day) s = p === 'now.json' ? s.replace(/("(?:day|earliest)": ")[^"]+/g, '$1' + state.day) : s.replace(/^(#knownfile 1 \S+ )\S+/, '$1' + state.day);
   if (p === 'now.json') { const j = JSON.parse(s); j.sources = { winget: state.winget || j.day, cask: j.day, scoop: j.day, own: j.day }; s = JSON.stringify(j) }
   return s;

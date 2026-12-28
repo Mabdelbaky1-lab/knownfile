@@ -1,4 +1,4 @@
-#knownfile 1 c13 2026-12-28 7
+#knownfile 1 c13 2026-12-28 7 8bdf9a90
 0236580f28d1fb1488b31dd011085		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2		neighbour-c13-2.0.exe	
 4d690fdacb077efc33415baea3757		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0		neighbour-c13-0.0.exe	
 b7a21b029add2112be0a8f98492ef	replaced	2026-03-02	2026-03-09	winget	SampleMaker.HelloTool	2.0.0	x64	example.com	Hello Tool		HelloTool-2.0.0-setup.exe	

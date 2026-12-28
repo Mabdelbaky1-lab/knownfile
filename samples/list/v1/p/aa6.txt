@@ -1,0 +1,8 @@
+#knownfile 1 aa6 2026-12-28 7 8bdf9a90
+1b2929fe08bca9fc2555574766ffc	old	2026-07-01	2026-09-01	winget	SampleMaker.RemoteHelp	9.5	x64	example.com	Remote Help		RemoteHelp-9.5.exe	
+85b47c0bad906ca2b118182a3ac3f		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2		neighbour-aa6-2.0.exe	
+b43c749e76f25873f3c34b5eb4e95		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3		neighbour-aa6-3.0.exe	
+c2f56182a50426ee0a8497d5ee681		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0		neighbour-aa6-0.0.exe	
+ce46483c1cef70f1cb6a020a2404a		2025-06-15		winget	Neighbour.App5	5.0	x86	example.net	Neighbour 5		neighbour-aa6-5.0.exe	
+db33d98c7e8dedee222f5cf8d3cef		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4		neighbour-aa6-4.0.exe	
+f49f6790db83e27118003cac1630f		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1		neighbour-aa6-1.0.exe	

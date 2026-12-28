@@ -34,11 +34,15 @@ Every answer has `key`, `tone`, `rank` (order in a folder) and `exit` (exit code
 
 ## Rules that the tests hold fast
 - A piece that is missing, cut off, too old, of another place or with one bad line counts as not loaded: `listfail`, never `unknown`. Only `disguised` is said without a list.
+- `disguised` comes before every other answer except `withdrawn`, also when the list knows the file. Then `entry` says what is inside.
+- `doubts` in an answer are reasons not to be sure: `said`, `maker`, `aged` (list older than 14 days), `behind` (a piece of another day or edition than `now.json`). With one of them `known` and `old` are gold with exit code 4.
+- `sign` says whether it is worth looking at the signature in Windows, `why` which kind of `disguised` or `script` it is, `phone` that it is an app for phones.
+- A piece that does not fit to `now.json` is asked for once more, together with `now.json`.
 - `withdrawn` needs a public report with an https address, or the line is refused.
 - "New" means less than seven days **of the list**. The visitor's clock cannot make a new file look old.
 - One fingerprint may have several lines: withdrawn, replaced, known, new, old, in this order. `replaced` does not count while the same list still has the file.
 - `part`: a small signed Windows program whose own fingerprint is on no list, but without its signature part it is the same as a loader that we fetched. Never `known`: the signature part can carry data that the program reads. Lines of the list `own-part` count only here, and no other line does.
-- On GitHub all 64 signs are compared, in the list the first 32.
+- On GitHub all 64 signs are compared, in the list the first 32. A project is blue only from 1,000 stars and one year on, and not when its version is a few days old and hardly fetched, or when GitHub leads to another name.
 - A signer's name that is only read from the file is never shown on the page. The module cannot even read it.
 
 ## Build and test

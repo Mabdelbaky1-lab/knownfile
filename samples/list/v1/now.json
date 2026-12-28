@@ -2,15 +2,16 @@
  "form": 1,
  "day": "2026-12-28",
  "earliest": "2026-12-26",
+ "edition": "8bdf9a90",
  "name_signs": 3,
- "fingerprints": 188,
- "lines": 189,
- "names": 9,
+ "fingerprints": 260,
+ "lines": 261,
+ "names": 13,
  "sources": {
   "winget": "2026-12-28",
   "cask": "2026-12-28",
   "scoop": "2026-12-28",
   "own": "2026-12-28"
  },
- "whole": "b2df7ae406444e790e6ee6fb1c7cb2871435e44c3fad0c83cc660f1f1bbc1ff6"
+ "whole": "8c86ebf7be27a7674efce5a9653248602ed51472a44919611f954184842cd0d4"
 }

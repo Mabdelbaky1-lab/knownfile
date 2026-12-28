@@ -1,4 +1,4 @@
-#knownfile 1 3cd 2026-12-28 6
+#knownfile 1 3cd 2026-12-28 6 8bdf9a90
 0461f5ebcfb32fcf90e96d8fc0af3		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4		neighbour-3cd-4.0.exe	
 1610c5c6f25ef71c98a4f7a6dc334		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0		neighbour-3cd-0.0.exe	
 2cd7afed369c9426849613c3718d5		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1		neighbour-3cd-1.0.exe	

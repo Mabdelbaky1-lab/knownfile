@@ -1,4 +1,4 @@
-#knownfile 1 d1f 2026-12-28 7
+#knownfile 1 d1f 2026-12-28 7 8bdf9a90
 22871c83f7e23e4098f3973e1102d		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1		neighbour-d1f-1.0.exe	
 294d9297985f56e82bd8e7ca1a2c1		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4		neighbour-d1f-4.0.exe	
 37c06cc8d45aaeb13e9362a622c8e	old	2024-02-29	2025-03-01	winget	SampleMaker.HelloTool	1.0.0	x64	example.com	Hello Tool		HelloTool-1.0.0-setup.exe	

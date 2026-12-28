@@ -1,4 +1,4 @@
-#knownfile 1 302 2026-12-28 6
+#knownfile 1 302 2026-12-28 6 8bdf9a90
 31a6e136d845c38228e693c7f80ab		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2		neighbour-302-2.0.exe	
 7379a84a49dfafbb850e981656f23		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3		neighbour-302-3.0.exe	
 7af6b9128f2ad24f68d608202efd8		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4		neighbour-302-4.0.exe	

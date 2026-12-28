@@ -1,0 +1,7 @@
+#knownfile 1 088 2026-12-28 6 8bdf9a90
+6037d2ba62f429209b558397a84ce		2025-06-15		winget	Neighbour.App5	5.0	x86	example.net	Neighbour 5		neighbour-088-5.0.exe	
+63564801de73db998920044d1b3a2		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2		neighbour-088-2.0.exe	
+9947e20c878cdc0cb0bd1655e1d2b		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1		neighbour-088-1.0.exe	
+a48174d937ec0cfc42b0bc9c9cc5e		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0		neighbour-088-0.0.exe	
+b18bb9e67f22c3c5386621f6f6839		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3		neighbour-088-3.0.exe	
+b4f73d4f0392c84c7adfdc16ac8de		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4		neighbour-088-4.0.exe	

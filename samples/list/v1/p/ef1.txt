@@ -1,4 +1,4 @@
-#knownfile 1 ef1 2026-12-28 6
+#knownfile 1 ef1 2026-12-28 6 8bdf9a90
 250c14d3b844f248f07f3210d6036		2025-06-15		winget	Neighbour.App5	5.0	x86	example.net	Neighbour 5		neighbour-ef1-5.0.exe	
 5cedd76ff9641df507268305a1f60		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3		neighbour-ef1-3.0.exe	
 653c1435a75602f8712a2f2a0b57b		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0		neighbour-ef1-0.0.exe	

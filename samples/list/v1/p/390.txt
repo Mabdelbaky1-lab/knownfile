@@ -1,0 +1,8 @@
+#knownfile 1 390 2026-12-28 7 8bdf9a90
+019fa2363aa39186834affe149980		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4		neighbour-390-4.0.exe	
+1abd0cb10bfa068b8eef52e24661c		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1		neighbour-390-1.0.exe	
+322576b25507e7ede15b90be8a4c3		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2		neighbour-390-2.0.exe	
+446226da96f99e0d14997b1c18eb1		2025-06-15		winget	Neighbour.App5	5.0	x86	example.net	Neighbour 5		neighbour-390-5.0.exe	
+4f4d4e1098c045c75d3b410caa902		2026-12-26		winget	SampleMaker.RemoteHelp	9.7	x64	example.com	Remote Help		RemoteHelp-9.7.exe	
+5cc0a1d83c9ec434ea5263d3e7d5a		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3		neighbour-390-3.0.exe	
+a4b4cd3293265e930baaf5e7579a8		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0		neighbour-390-0.0.exe	

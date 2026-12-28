@@ -19,6 +19,8 @@ Tests: `cargo test --offline`, then `cargo build --release --offline`, `python3 
 - empty: the file is in the list today. The day is the first day of its present time there. A change can carry any date, so a day never goes back below that of the change before it.
 - `old`: not in the list any more, and nothing else is known. No warning.
 - `replaced`: another fingerprint took its place under the same name, version, kind of computer and ending. Not for test versions that change every day (nightly and so on, or four files under one version).
+- `old` or `replaced` with the mark `said`: the change that took it off speaks of a harmful program or a break-in. The page says so in gold, and that nobody has read about it yet, until a person writes a line in `data/reports.tsv` (it was bad) or in `data/read.tsv` (there was nothing).
+- Mark `maker`: in winget an older entry of another publisher has the same program name. In 13,067 entries of 28 December 2026 this hit 31, most of them honest.
 - `withdrawn`: only from `data/reports.tsv`, written by a person who has read the report.
 - If Homebrew replaced a file in the last 30 days and Scoop still has it under the same version (or the other way round), the careful one counts.
 - `own-part`: our own loaders without the signature part. Makers write data for each visitor into that part.
@@ -27,6 +29,7 @@ Tests: `cargo test --offline`, then `cargo build --release --offline`, `python3 
 | File | Who writes it |
 |---|---|
 | `reports.tsv` | a person. A change starts the job at once; the entry is out a few minutes later, also on a day when a big list is broken |
+| `read.tsv` | a person: fingerprint, day and address, when a removal sounded bad and was not |
 | `loaders.tsv` | a person: address and the signer that Windows must show (for a private person only the first 16 signs of the SHA-256 of the name) |
 | `fixed.tsv` | a person: 20 old fingerprints that must always be there |
 | `own.tsv`, `visitor.tsv`, `log.tsv` | the daily job |
@@ -34,13 +37,15 @@ Tests: `cargo test --offline`, then `cargo build --release --offline`, `python3 
 ## How the list could be poisoned, and what stands against it
 | Attack or accident | What happens |
 |---|---|
-| A bad file gets onto winget, as PDFCreator did | New files are called new for seven days. If it is replaced, the old fingerprint turns to `replaced` by itself. If it is only taken off, it turns to `old`, **and nobody is warned until a person writes a line in `reports.tsv`**. The job lists what is worth reading in the summary of each run |
+| A bad file gets onto winget, as PDFCreator did | New files are called new for seven days. If it is replaced, the old fingerprint turns to `replaced` by itself. If it is only taken off, it turns to `old`. If the change speaks of a harmful program, the page says at once that nobody has read about it yet; if not, **nobody is warned until a person writes a line in `reports.tsv`**. The job lists what is worth reading in the summary of each run, also the older ones |
+| An entry with the name of a well-known program | The page names the entry, such as `lencx.ChatGPT`, and asks whether it belongs to the maker. If another publisher had the name first, it is gold |
 | A change with a date of long ago, so that a bad file does not look new | The day of the change before counts |
 | A bad file under an old version number | It counts from its own day, not from the day of the version |
 | `https://good.com@bad.com/`, hidden signs, signs that turn the text, HTML, endless names | The real host is shown; hidden signs go; texts are cut; everything is shown as text only |
-| Somebody names his file `7z2606-x64.exe` in his own entry | A file name leads to the program that had it first. Names used by more than three makers lead nowhere |
+| Somebody names his file `7z2606-x64.exe` in his own entry | A file name leads to the program that had it first. Names used by more than three makers, and names such as `1.1.zip` that say nothing, lead nowhere |
 | Thousands of entries at once, or many files exchanged under the same version | Brake: more than 10,000 new or 1,000 exchanged in a day |
-| Somebody puts a false "last good list" among the artifacts | It is counted again and must be the one that `log.tsv` names |
+| Somebody puts a false "last good list" among the artifacts | Only those of our own runs on `main` are looked at. Each is counted again and must be the one that `log.tsv` names; a wrong one does not end the search |
+| A store on the way still holds a piece from before a report | Each piece names its edition. The page asks again, and says so if that does not help |
 | The maker's server gives out a bad loader | Windows must find the signature valid and with the known name, twice, else the line stays out |
 | **Not covered** | A bad file with the maker's real signature. A bad file that nobody notices. Our repository or GitHub itself broken into |
 
@@ -57,4 +62,4 @@ When one list does not answer or has a new form, its part of the last good list 
 4. **winget, Homebrew or a bucket moves or changes its form.** Its part stays at its old day, the rest goes on, an issue says so. The last good list is kept for 60 days as an artifact and made new with each good day, so this can go on for long. Only if nothing goes out for 60 days is it gone, and then a broken list means no list at all until somebody looks.
 5. **The schedule.** GitHub stops schedules in repositories without any change for 60 days. The line in `log.tsv` is a change each day, so this should not happen; it can if writing is refused for 60 days.
 6. **Size.** On 28 December 2026 a piece had 19 KB packed (the biggest 23 KB) and all files together 239 MB. With about 1,300 new fingerprints a day a piece grows by about 7 KB in a year. The brake is at 40 KB, GitHub Pages ends at 1 GB. GitHub also stops a publishing that takes longer than 10 minutes; whether 8,194 files with 246 MB stay below that is not tried yet.
-7. **Reports.** Nobody reads them, so bad files found after today are at best called replaced or old, never withdrawn. This is the one thing that really needs a person: five minutes a week with the summary of the last run.
+7. **Reports.** Nobody reads them, so bad files found after today are at best called replaced, old or "nobody has read about it yet", never withdrawn. After two weeks without a new list the page no longer says "known" in blue. This is the one thing that really needs a person: five minutes a week with the summary of the last run.

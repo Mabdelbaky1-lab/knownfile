@@ -1,0 +1,8 @@
+#knownfile 1 d62 2026-12-28 7 8bdf9a90
+08d5e7e47592057232b97225295dc		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2		neighbour-d62-2.0.exe	
+57a5da0ac9f0f4576b7bc58110f69		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0		neighbour-d62-0.0.exe	
+871809d0885e0e29528405272a118		2026-04-04		winget	SampleMaker.HelloScript	1.2.0		example.com	Hello Script		hello-install-1.2.0.sh	
+93611d3267f4ace993ae1a1c8a7e2		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1		neighbour-d62-1.0.exe	
+976d425da5794465958558ad96117		2025-06-15		winget	Neighbour.App5	5.0	x86	example.net	Neighbour 5		neighbour-d62-5.0.exe	
+9ae662dc65fbe3d0b40b1b6924f5a		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3		neighbour-d62-3.0.exe	
+fc2e36025dd5556ec87195c65346b		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4		neighbour-d62-4.0.exe	

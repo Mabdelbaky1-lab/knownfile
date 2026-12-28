@@ -6,12 +6,12 @@ import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..'), program = process.argv[2], page = process.argv[3] || join(root, 'page');
 if (!program || !existsSync(program)) { console.log('Usage: node tests/same_words.mjs PATH-OF-KNOWNFILE [FOLDER-OF-THE-PAGE]'); process.exit(2) }
-const TODAY = '2026-12-28', text = p => readFileSync(p, 'utf8'), sha = b => createHash('sha256').update(b).digest('hex');
+let TODAY = '2026-12-28'; const text = p => readFileSync(p, 'utf8'), sha = b => createHash('sha256').update(b).digest('hex');
 
 // ---- the page ----
 const END = '// ---- drawing one answer ----', app = text(join(page, 'app.js'));
@@ -57,7 +57,17 @@ for (const f of readdirSync(join(real, 'p'))) { copyFileSync(join(real, 'p', f),
     jobs.push(async () => { const a = await P.makeList(loadFrom(whole)).decide({ hash, typed: true });
       for (const lang of ['en', 'ar']) { const c = await run(lang, ['--offline', whole, '--fingerprint', hash]); if (c.answer !== a.key) { bad++; console.log(`BAD ${hash.slice(0, 32)}: page ${a.key}, command ${c.answer}`) }
         same(`${hash.slice(0, 32)} ${lang}`, spoken({ ...a, file: { ...a.file, name: c.file } }, lang), c) } }) } }
-await Promise.all(Array.from({ length: 8 }, async () => { while (jobs.length) await jobs.pop()() }));
+const work = () => Promise.all(Array.from({ length: 8 }, async () => { while (jobs.length) await jobs.pop()() }));
+await work();
+// A list that nobody has looked after for three weeks
+TODAY = '2027-01-20';
+for (const n of ['01', '02', '04', '05', '08', '12', '36']) jobs.push(async () => { const hash = sha(readFileSync(join(samples, `files/${n}.bin`))), a = await P.makeList(loadFrom(listFolder)).decide({ hash, typed: true });
+  for (const lang of ['en', 'ar']) { const c = await run(lang, ['--offline', listFolder, '--fingerprint', hash]); same(`old list, ${n}, ${lang}`, spoken({ ...a, file: { ...a.file, name: c.file } }, lang), c) } });
+await work(); TODAY = '2026-12-28';
+// The same file twice
+for (const n of ['01', '05', '07', '12', '31', '35']) { const row = rows[n - 1], names = [1, 2].map(i => { mkdirSync(join(lab, `twice${i}-${n}`)); const p = join(lab, `twice${i}-${n}`, i === 1 ? row[1] : row[1].replace(/(\.\w+)$/, ' (1)$1')); copyFileSync(row[0], p); return p }), bytes = readFileSync(row[0]);
+  const f = i => ({ name: basename(names[i]), size: bytes.length, hash: sha(bytes), head: bytes.toString('hex'), blob: new Blob([bytes]) }), a = await P.makeList(loadFrom(listFolder)).decide(f(0));
+  for (const lang of ['en', 'ar']) same(`twice ${n}, ${lang}`, spoken({ ...a, twice: { a: f(0).name, b: f(1).name } }, lang), await run(lang, ['--offline', listFolder, '--compare', ...names])) }
 
 // ---- GitHub ----
 const server = createServer((q, a) => { const r = answers[q.url.slice(1)]; a.statusCode = r ? 200 : 404; a.end(JSON.stringify(r || {})) });
@@ -72,6 +82,9 @@ const cases = {
   found: [tool, [version('v2', [asset('a.exe', other)]), version('v1', [asset('b.exe', mine)])]],
   'found, young copy': [{ ...tool, fork: true, stargazers_count: 2, created_at: '2026-12-20T00:00:00Z' }, [version('v1', [asset('b.exe', mine)])]],
   'not found': [tool, [version('v2', [asset('a.exe', other)])]],
+  'found, another name': [{ ...tool, full_name: 'new/home' }, [version('v1', [asset('b.exe', mine)])]],
+  'found, a version of yesterday': [tool, [{ ...version('v1', [asset('b.exe', mine, 3)]), published_at: '2026-12-27T09:00:00Z' }]],
+  'not found, another name': [{ ...tool, full_name: 'new/home' }, [version('v2', [asset('a.exe', other)])]],
   "GitHub's own archive": [tool, [version('v2', [asset('a.exe', other)])], 'tool-2.zip'],
   'not found, same name, files without fingerprint': [tool, [version('v2', [asset('SomethingNobodyKnows-1.2.3.exe', other), asset('old.exe', null)])]]
 };

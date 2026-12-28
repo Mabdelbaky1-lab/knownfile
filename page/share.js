@@ -3,17 +3,18 @@
 // So nobody can build a link that praises a file. Only answers that praise nothing travel as a word.
 
 const PLAIN_KINDS = ['nameclue', 'visitor', 'disguised', 'script'];
+const PLAIN_WHYS = ['starter', 'macros'];   // kinds of `script` with words of their own
 const BY_FINGERPRINT = ['known', 'fresh', 'old', 'replaced', 'withdrawn', 'unknown', 'project', 'noproject'];
 const canShare = a => PLAIN_KINDS.includes(a.key) || (BY_FINGERPRINT.includes(a.key) && /^[0-9a-f]{64}$/.test(a.file.hash));
 
 function shareLink(a, base) {
-  if (PLAIN_KINDS.includes(a.key)) return `${base}#kind=${a.key}`;
+  if (PLAIN_KINDS.includes(a.key)) return `${base}#kind=${PLAIN_WHYS.includes(a.why) ? a.why : a.key}`;
   return `${base}#file=${a.file.hash}` + (a.g ? '&project=' + a.g.repo : '');
 }
 /** Reads the part of the address behind the #. Gives null, { bad: true }, { kind } or { hash, repo }. */
 function readLink(hash) {
   const q = new URLSearchParams(hash.replace(/^#/, ''));
-  if (q.has('kind')) return PLAIN_KINDS.includes(q.get('kind')) ? { kind: q.get('kind') } : { bad: true };
+  if (q.has('kind')) return [...PLAIN_KINDS, ...PLAIN_WHYS].includes(q.get('kind')) ? { kind: q.get('kind') } : { bad: true };
   if (!q.has('file')) return null;
   const h = q.get('file').toLowerCase(), repo = q.get('project') || '';
   return /^[0-9a-f]{64}$/.test(h) ? { hash: h, repo: /^[\w-]{1,40}\/[\w.-]{1,100}$/.test(repo) ? repo : '' } : { bad: true };

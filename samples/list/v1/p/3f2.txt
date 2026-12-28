@@ -1,2 +1,2 @@
-#knownfile 1 3f2 2026-12-28 1
+#knownfile 1 3f2 2026-12-28 1 8bdf9a90
 a9744a937350955f6472d10fcc11c		2026-12-01		own-part	visitor-loader			example.com	Visitor Loader		VisitorLoader.exe	

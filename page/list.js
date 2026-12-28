@@ -51,10 +51,13 @@ const fromAddress = base => async (path, fresh) => {
   } finally { clearTimeout(clock) }
 };
 /** Loads from a small list inside the page. A piece that is not in there is empty. */
-const fromInside = box => async path => {
-  if (path in box.files) return box.files[path];
-  if (!/^[pn]\//.test(path)) throw new Error(path);
-  return `#knownfile 1 ${path.replace(/^p\/|\.txt$/g, '')} ${box.day} 0\n`;
+const fromInside = box => {
+  const { edition } = JSON.parse(box.files['now.json']);
+  return async path => {
+    if (path in box.files) return box.files[path];
+    if (!/^[pn]\//.test(path)) throw new Error(path);
+    return `#knownfile 1 ${path.replace(/^p\/|\.txt$/g, '')} ${box.day} 0${edition ? ' ' + edition : ''}\n`;
+  };
 };
 /** A list that cannot be reached. */
 const noList = makeList(() => Promise.reject(new Error('no list')));

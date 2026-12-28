@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Makes the made-up part of samples/: 30 small files and a small list that knows some of them.
+"""Makes the made-up part of samples/: small files and a small list that knows some of them.
 None of the files is a program: they are short texts, some with the first letters of a program in front.
 
   python3 -I samples/make.py            writes samples/files, samples/list, samples/expected.tsv again (same bytes each time)
-  python3 -I samples/make.py names DIR  writes the 30 files into DIR under their real names, for a try by hand (not on Windows: two names are not allowed there)
+  python3 -I samples/make.py names DIR  writes the files into DIR under their real names, for a try by hand (not on Windows: two names are not allowed there)
 """
 import hashlib, json, os, re, shutil, sys
 
@@ -28,8 +28,8 @@ def body(first, text):
     return first + ("KnownFile sample. Not a program. " + text + "\n").encode()
 
 
-# number, name, content, answer on 28 December 2026, list entries (state, day, day of state, list, id, version, computer, host, program, maker, file, report), remark
-E = lambda state, day, sday, src, id, ver, arch, host, prog, maker, file, link="": [state, day, sday, src, id, ver, arch, host, prog, maker, file, link]
+# number, name, content, answer on 28 December 2026, list entries (state, day, day of state, list, id, version, computer, host, program, mark, file, report), remark
+E = lambda state, day, sday, src, id, ver, arch, host, prog, mark, file, link="": [state, day, sday, src, id, ver, arch, host, prog, mark, file, link]
 HELLO = lambda state, day, sday, ver, file, link="": E(state, day, sday, "winget", "SampleMaker.HelloTool", ver, "x64", "example.com", "Hello Tool", "", file, link)
 S = [
     (1, "HelloTool-2.4.1-setup.exe", body(MZ, "Hello Tool 2.4.1"), "known", [HELLO("", "2026-11-07", "", "2.4.1", "HelloTool-2.4.1-setup.exe")], "on the list for weeks"),
@@ -62,6 +62,17 @@ S = [
     (28, "PieceMissing-1.0.exe", body(MZ, "its piece is not there"), "listfail", [], "the piece is not there (404)"),
     (29, "PieceCutOff-1.0.exe", body(MZ, "its piece ends too early"), "listfail", [HELLO("", "2026-01-01", "", "9.9", "PieceCutOff-1.0.exe")], "the piece has fewer lines than its first line says"),
     (30, "PieceOfAnother-1.0.exe", body(MZ, "its piece belongs to another place"), "listfail", [], "the first line names another piece"),
+    (31, "invoice-2026.pdf.exe", body(MZ, "Remote Help 9.6"), "disguised", [E("", "2026-09-01", "", "winget", "SampleMaker.RemoteHelp", "9.6", "x64", "example.com", "Remote Help", "", "RemoteHelp-9.6.exe")], "on the list, but dressed as a paper: the name is the lie"),
+    (32, "holiday" + RLO + "gpj.exe", body(MZ, "Remote Help 9.5"), "disguised", [E("old", "2026-07-01", "2026-09-01", "winget", "SampleMaker.RemoteHelp", "9.5", "x64", "example.com", "Remote Help", "", "RemoteHelp-9.5.exe")], "the same with a sign that turns the name around"),
+    (33, "contract.pdf", body(MZ, "Remote Help 9.7"), "disguised", [E("", "2026-12-26", "", "winget", "SampleMaker.RemoteHelp", "9.7", "x64", "example.com", "Remote Help", "", "RemoteHelp-9.7.exe")], "the same with the ending of a paper"),
+    (34, "\u062f\u0639\u0648\u0629 \u0632\u0641\u0627\u0641.pdf.apk", body(b"PK\x03\x04", "an app for phones"), "disguised", [], "an app for phones that is dressed as a wedding invitation"),
+    (35, "TwinSetup-8.0.exe", body(MZ, "Twin of another maker"), "known", [E("", "2026-10-10", "", "winget", "stranger.Twin", "8.0", "x64", "example.org", "Twin", "maker", "TwinSetup-8.0.exe")], "an older entry of another maker has the same name: gold"),
+    (36, "HelloTool-0.9.0-setup.exe", body(MZ, "Hello Tool 0.9.0"), "old", [E("old", "2024-01-05", "2024-01-09", "winget", "SampleMaker.HelloTool", "0.9.0", "x64", "example.com", "Hello Tool", "said", "HelloTool-0.9.0-setup.exe", "https://example.com/change")], "the change that took it off speaks of a harmful program: gold"),
+    (37, "hello-install-1.2.0.sh", body(b"#!/bin/sh\n", "a script on the list"), "known", [E("", "2026-04-04", "", "winget", "SampleMaker.HelloScript", "1.2.0", "", "example.com", "Hello Script", "", "hello-install-1.2.0.sh")], "some scripts are on a list"),
+    (38, "hello-install-1.2.0.sh", body(b"#!/bin/sh\n", "somebody changed the script"), "nameclue", [], "and then a changed one is noticed"),
+    (39, "report.msc", body(b"<?xml ", "opens the management console"), "script", [], "no program, but it can start one"),
+    (40, "orders.docm", body(b"PK\x03\x04", "a paper that can hold a program"), "script", [], "macros"),
+    (41, "little-game-1.2.apk", body(b"PK\x03\x04", "a little game for phones"), "unknown", [], "the lists hold no apps for phones"),
 ]
 
 
@@ -121,6 +132,8 @@ def main():
     write(os.path.join(HERE, "part", "2.bin"), b)
     write(os.path.join(HERE, "part", "expected.tsv"), "#file\tname\tfingerprint\twithout the signature part\n" + "".join("%d.bin\tVisitorLoader.exe\t%s\t%s\n" % (i, sha(x), part) for i, x in ((1, a), (2, b))))
     root = os.path.join(HERE, "list", "v1")
+    # Two lists of one day have different editions. Here it is worked out from the lines and names; any 8 signs would do.
+    edition = sha(json.dumps([pieces, {k: sorted(v.items()) for k, v in names.items()}], sort_keys=True).encode())[:8]
     shutil.rmtree(os.path.join(HERE, "list"), True)
     shutil.rmtree(os.path.join(HERE, "files"), True)
     whole = hashlib.sha256()
@@ -129,7 +142,7 @@ def main():
     for p in sorted(pieces):
         body_ = sorted(pieces[p], key=lambda l: l.split("\t")[0])
         lines += len(body_)
-        text = "#knownfile 1 %s %s %d\n" % (p, DAY, len(body_)) + "".join(l + "\n" for l in body_)
+        text = "#knownfile 1 %s %s %d %s\n" % (p, DAY, len(body_), edition) + "".join(l + "\n" for l in body_)
         whole.update(text.encode())
         if p == by[28]:
             continue
@@ -140,10 +153,10 @@ def main():
         write(os.path.join(root, "p", p + ".txt"), text)
     for p in sorted(names):
         L = ["%s\t%s" % (k, v[1]) for k, v in sorted(names[p].items())]
-        text = "#knownfile 1 n/%s %s %d\n" % (p, DAY, len(L)) + "".join(l + "\n" for l in L)
+        text = "#knownfile 1 n/%s %s %d %s\n" % (p, DAY, len(L), edition) + "".join(l + "\n" for l in L)
         whole.update(text.encode())
         write(os.path.join(root, "n", p + ".txt"), text)
-    visitor = "#knownfile 1 visitor %s 6\n" % DAY + "".join("\t".join(r) + "\n" for r in [
+    visitor = "#knownfile 1 visitor %s 6 %s\n" % (DAY, edition) + "".join("\t".join(r) + "\n" for r in [
         ("chromesetup.exe", "Google Chrome", "Google LLC", DAY, "www.google.com"),
         ("dropboxinstaller.exe", "Dropbox", "Dropbox, Inc", DAY, "www.dropbox.com"),
         ("firefox *.dmg", "Mozilla Firefox", "", DAY, "www.firefox.com"),
@@ -152,7 +165,7 @@ def main():
         ("operasetup.exe", "Opera", "Opera Norway AS", DAY, "www.opera.com")])
     whole.update(visitor.encode())
     write(os.path.join(root, "visitor.tsv"), visitor)
-    now = {"form": 1, "day": DAY, "earliest": "2026-12-26", "name_signs": 3, "fingerprints": len({(p, l.split("\t")[0]) for p in pieces for l in pieces[p]}), "lines": lines,
+    now = {"form": 1, "day": DAY, "earliest": "2026-12-26", "edition": edition, "name_signs": 3, "fingerprints": len({(p, l.split("\t")[0]) for p in pieces for l in pieces[p]}), "lines": lines,
            "names": sum(map(len, names.values())), "sources": {"winget": DAY, "cask": DAY, "scoop": DAY, "own": DAY}, "whole": whole.hexdigest()}
     write(os.path.join(root, "now.json"), json.dumps(now, indent=1) + "\n")
     out = "#file\tname (JSON)\tanswer on %s\tfingerprint\tremark\n" % DAY

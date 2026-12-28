@@ -1,4 +1,4 @@
-#knownfile 1 c62 2026-12-28 7
+#knownfile 1 c62 2026-12-28 7 8bdf9a90
 0f9bf92ce905f3655a669ddf1b4fb		2026-01-01		winget	SampleMaker.HelloTool	9.9	x64	example.com	Hello Tool		PieceCutOff-1.0.exe	
 20f4cb9545779ea3e4e677a3c6106		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2		neighbour-c62-2.0.exe	
 56f35f9b9f2453093aa804e30c37c		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1		neighbour-c62-1.0.exe	

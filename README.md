@@ -15,24 +15,27 @@ Drop the file on **[the page](https://mabdelbaky1-lab.github.io/knownfile/)**. I
 
 | Answer | It means |
 |---|---|
-| **Known file** | It is the file that a public list recorded, under which name, from which address and since when |
+| **Known file** | It is the file that a public list recorded, under which name and entry, from which address and since when |
+| **Known, but look closer** | The same, but something is not sure: an older entry of another maker has this name, the list is more than two weeks old, or the entry was taken off by a change that speaks of a harmful program and nobody here has read about it yet |
 | **Known, but new on the list** | The same, but it came in less than seven days ago. If it can wait, wait |
 | **Known, no longer on the list** | It was recorded once and then dropped, usually because there is a newer version |
 | **Same program, other notes** | A loader that the maker makes anew for each download, such as those of Chrome and Firefox. The program inside is the one that we fetched ourselves, only the maker's notes in it differ |
 | **Right name, other file** | The list knows a file with this name, but yours is another one inside |
 | **Replaced on the list** | Another file took its place under the same version number |
 | **Taken off the list** | It was recorded and then taken off after a public report. The page says when, and shows the report. Do not open it |
-| **In disguise** | It looks like a document or a picture, and inside is a program. Do not open it |
+| **In disguise** | It looks like a document or a picture, and in truth it holds a program or starts one. Do not open it, even if a list knows the program |
 | **Not on our lists** | That is not a warning. Many honest files are on no list. The page then asks where you got the file, and helps you on |
 
-After a miss, the page can also ask GitHub whether a certain project published this file. You can compare two downloads, check a whole folder, and read everything in English or in Arabic.
+After a miss, the page can also ask GitHub whether a certain project published this file. Only a project with at least 1,000 stars that is older than a year gets the colour of a known file, because anyone can open a project. You can compare two downloads, check a whole folder, and read everything in English or in Arabic.
 
 ## What it cannot do
 
 - **It is no promise that a program does no harm.** It tells you which file you have, not how the file behaves.
 - If the maker's own server was broken into, a list may have recorded the bad file too. That happened in November 2026: a changed installer of PDFCreator stood on winget's list for four days ([the public report](https://github.com/microsoft/winget-pkgs/issues/489061)). That is why new entries are marked, and why entries that were taken off stay in our list.
 - Some installers are made anew for every visitor and can be on no list. Chrome, Firefox, Opera and Dropbox do that. On Windows we compare the program without the maker's notes. If that does not fit either, for example because the maker's program is newer than our list, the page shows you how to look at the signature. For Firefox on the Mac it can only say that this is normal, and where to get the file.
-- It knows nothing about files that nobody has recorded.
+- Anyone can propose an entry for winget, even one with the name of a well-known program. So look at the entry that the page names, for example `7zip.7zip`: does it belong to the maker you wanted?
+- Two downloads that are the same prove little if both came from the same place.
+- It knows nothing about files that nobody has recorded, and the lists hold no apps for phones.
 
 **How often does it know a file?** On 28 December 2026 we fetched well-known programs the way a person does, by the button on the maker's page. The lists knew **69 of 85** for Windows and **20 of 30** for the Mac. Most of the misses on Windows were small loaders. We fetch some of these loaders ourselves every day now.
 
@@ -55,8 +58,8 @@ With `knownfile menu add`, Windows shows **Which file is this?** when you click 
 |---|---|
 | 0 | known, also when it is no longer on the list |
 | 2 | something failed: file not read, list not loaded |
-| 3 | not on our lists |
-| 4 | look closer: new, replaced, same program with other notes, or right name and other file |
+| 3 | no list knows it. Also with `--compare`, when two downloads are the same and the list says nothing about them |
+| 4 | look closer: new, replaced, same program with other notes, right name and other file, an entry that is not sure, or a project on GitHub that few people know |
 | 5 | do not open |
 
 With several files the most urgent one counts, in the order 5, 2, 4, 3, 0.
@@ -72,7 +75,7 @@ It fetches the list with `curl`, which Windows 10 and 11, the Mac and most Linux
 ## Who learns what
 
 - **Nobody gets your file.** Your own computer works out its fingerprint: 64 signs that stand for everything inside.
-- **The host of the page and the list** sees your internet address and which of 4,096 pieces of the list you ask for. Hundreds of files share each piece. For some answers it also sees one of 4,096 pieces with file names, and then perhaps one or two more pieces of the list. It never sees the name itself.
+- **The host of the page and the list** sees your internet address and which of 4,096 pieces of the list you ask for. Hundreds of files share each piece. For some answers it also sees one of 4,096 pieces with file names, and then perhaps one or two more pieces of the list. It never sees the name itself. But when the list knows the name of your file and not the file, the host could mostly work out from these pieces which program that name belongs to: for 96 of 100 names no other name leads to the same pieces.
 - **GitHub** learns the name of a project and your internet address, and only if you ask for it.
 - No statistics, no cookies, no other host. A rule in the page forbids your browser to send anything anywhere else.
 
@@ -82,7 +85,7 @@ Every day a program on GitHub's computers makes the list anew. All of it can be 
 
 1. It copies three public lists with their history: **winget** and **Scoop** for Windows, **Homebrew** for the Mac. Volunteers and Microsoft keep them, and each entry has the fingerprint of a file and the address it was taken from.
 2. It fetches a few well-known loaders from the makers' own addresses, works out their fingerprints and deletes them. Nothing is ever started.
-3. For each fingerprint it notes since when it is known, and whether it is of today, older, replaced or taken off. "Taken off after a report" is only said when a person has read a public report. These entries stand in one file that is kept by hand, with a link to each report.
+3. For each fingerprint it notes since when it is known, and whether it is of today, older, replaced or taken off. "Taken off after a report" is only said when a person has read a public report. These entries stand in one file that is kept by hand, with a link to each report. As long as nobody has read what a change says about a harmful program, the page says just that.
 4. If something looks wrong, for example a list that has suddenly shrunk, the old list stays, and the page says how old it is.
 5. One line for each day goes into a public log, with the fingerprint of the whole list. So anybody can see that nothing was changed later in silence.
 

@@ -1,4 +1,4 @@
-#knownfile 1 67b 2026-12-28 8
+#knownfile 1 67b 2026-12-28 8 8bdf9a90
 37b703c64e0dd87ae36808669eda5		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0		neighbour-67b-0.0.exe	
 3829a903c9ec24e89b869d579fbb9		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2		neighbour-67b-2.0.exe	
 4ab7f814d416c82af2ac02ac29aca		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4		neighbour-67b-4.0.exe	

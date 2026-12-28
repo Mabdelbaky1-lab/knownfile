@@ -474,10 +474,28 @@ fn main() -> ExitCode {
                 return ExitCode::from(2);
             }
         }
+        // Two copies of a bad file are the same too, so what the list says about the file comes first. Without the list the comparing still works.
+        let same = a.hash == b.hash;
+        let names = [("a", a.name.clone()), ("b", b.name.clone())];
+        for one in [&mut a, &mut b] {
+            decide(one, &list, &today, false);
+            let more = matches!(one.key(), "withdrawn" | "disguised" | "replaced" | "nameclue" | "known" | "fresh" | "old" | "part");
+            if one.answer.text("tone") == Some("red") || (same && more) {
+                if same && let Value::Object(o) = &mut one.answer {
+                    o.push(("twice".into(), Value::Text(String::new())));
+                    o.extend(names.map(|(k, n)| (k.into(), Value::Text(n))));
+                }
+                if wish.json {
+                    shown.json(&[&*one], list.about().as_ref(), 0)
+                } else {
+                    shown.answer(one, list.about().as_ref(), true)
+                }
+                return ExitCode::from(one.exit());
+            }
+        }
         b.answer = core(&format!(r#"{{"do":"compare","a":"{}","b":"{}"}}"#, a.hash, b.hash));
         if let Value::Object(o) = &mut b.answer {
-            o.retain(|(k, _)| k != "a" && k != "b");
-            o.extend([("a".into(), Value::Text(a.name.clone())), ("b".into(), Value::Text(b.name.clone()))]);
+            o.extend(names.map(|(k, n)| (k.into(), Value::Text(n))));
         }
         if wish.json {
             shown.json(&[&b], None, 0)

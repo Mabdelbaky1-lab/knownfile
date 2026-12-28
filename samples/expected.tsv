@@ -29,3 +29,14 @@
 28.bin	"PieceMissing-1.0.exe"	listfail	da3f507218c4c46ff0d5578c757d6593e730fcb2886c100e99d8fe325bd4d903	the piece is not there (404)
 29.bin	"PieceCutOff-1.0.exe"	listfail	c620f9bf92ce905f3655a669ddf1b4fb4ee913b9b41f987376b069be60dbe98d	the piece has fewer lines than its first line says
 30.bin	"PieceOfAnother-1.0.exe"	listfail	62ceeb64130f74815681631402c9829721608471d52cbe1cd1cfb74229558d19	the first line names another piece
+31.bin	"invoice-2026.pdf.exe"	disguised	87fb6e00a17343a63120c2f2360a94deeaaa61467c899f12a56f79461d12ed50	on the list, but dressed as a paper: the name is the lie
+32.bin	"holiday\u202egpj.exe"	disguised	aa61b2929fe08bca9fc2555574766ffc63f6929d1a1f20bb672c547672b00a39	the same with a sign that turns the name around
+33.bin	"contract.pdf"	disguised	3904f4d4e1098c045c75d3b410caa90257a907975a25708f7dc73d31cc27b420	the same with the ending of a paper
+34.bin	"\u062f\u0639\u0648\u0629 \u0632\u0641\u0627\u0641.pdf.apk"	disguised	6cd9a08bdc6930e3107707fbabd0cf7a86536c3c360a87fe7b04a68efd5973c5	an app for phones that is dressed as a wedding invitation
+35.bin	"TwinSetup-8.0.exe"	known	f51f34667e0d7a69fc4c970fea1115b8c2517fac328231c1ee4c4de5536fa905	an older entry of another maker has the same name: gold
+36.bin	"HelloTool-0.9.0-setup.exe"	old	e05eaec7079749be875d6c16d702041d6c62cc1abb6ee89076c5fb27ec59c96c	the change that took it off speaks of a harmful program: gold
+37.bin	"hello-install-1.2.0.sh"	known	d62871809d0885e0e29528405272a1189f8cfcc9d967bf8eb34fe2b205bb43bb	some scripts are on a list
+38.bin	"hello-install-1.2.0.sh"	nameclue	f6edb3d3b1fbd09a7e7d86fb7481024fd722f60111ea50fcaf9c36aa9c67e6e2	and then a changed one is noticed
+39.bin	"report.msc"	script	088a507b1f20187baf3c966ad507c835b9c3165175e0ada203806b62a319b33b	no program, but it can start one
+40.bin	"orders.docm"	script	73d724983ed819a540be3038487556eb38f8f05ff5bd169f8c5b3e25407ce81b	macros
+41.bin	"little-game-1.2.apk"	unknown	308d7cd57ae34a4f08e4ad71eb4966c30b4085dce7de8a2308e3182e6b6e8949	the lists hold no apps for phones

@@ -1,0 +1,7 @@
+#knownfile 1 6cd 2026-12-28 6 8bdf9a90
+2afc8925c88d00116cfe4dd84d7bd		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0		neighbour-6cd-0.0.exe	
+3c2d193c09034d8e63b991f8f28d6		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4		neighbour-6cd-4.0.exe	
+437138e7ae3d1c3509a0211d26625		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1		neighbour-6cd-1.0.exe	
+5de9f285fe53fa8de59beaee246b5		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3		neighbour-6cd-3.0.exe	
+87e2c9227e5bdaa4021a077e6a473		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2		neighbour-6cd-2.0.exe	
+c8de770c25d57ff61d70a2c59c9bd		2025-06-15		winget	Neighbour.App5	5.0	x86	example.net	Neighbour 5		neighbour-6cd-5.0.exe	

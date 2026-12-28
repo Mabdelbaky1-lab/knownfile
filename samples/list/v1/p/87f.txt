@@ -1,0 +1,8 @@
+#knownfile 1 87f 2026-12-28 7 8bdf9a90
+01b835e60f0d9e7538bed8353482a		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4		neighbour-87f-4.0.exe	
+2359d69175469661b39ecdff583ef		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0		neighbour-87f-0.0.exe	
+8869bb839386e4d037a5da04b50a3		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2		neighbour-87f-2.0.exe	
+b6e00a17343a63120c2f2360a94de		2026-09-01		winget	SampleMaker.RemoteHelp	9.6	x64	example.com	Remote Help		RemoteHelp-9.6.exe	
+cb2dba15f9c96e896a3571cc825a4		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1		neighbour-87f-1.0.exe	
+d96574c3865503b0f9a1e7565d505		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3		neighbour-87f-3.0.exe	
+dc064fc5b96ea939874938651845f		2025-06-15		winget	Neighbour.App5	5.0	x86	example.net	Neighbour 5		neighbour-87f-5.0.exe	

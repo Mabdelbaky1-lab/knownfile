@@ -1,4 +1,4 @@
-#knownfile 1 43c 2026-12-28 7
+#knownfile 1 43c 2026-12-28 7 8bdf9a90
 1a7f15377e1f7744401f1ba0c8e96		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2		neighbour-43c-2.0.exe	
 48a5a8dbd61d642c23e530f881c46		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3		neighbour-43c-3.0.exe	
 583727c8f31ee06412b80ab9f822e		2026-12-28		own	sample-loader			example.com	Sample Loader		SampleLoader.exe	

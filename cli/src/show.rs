@@ -141,7 +141,7 @@ impl Show {
         if key == "unknown" {
             self.where_from(&mut s, one);
         }
-        if key == "part" || (key == "visitor" && one.answer.text("app.signer").is_some_and(|s| !s.is_empty())) {
+        if one.answer.get("sign") == Some(&Value::Bool(true)) {
             s.push_str(&format!("\n{}\n{}\n", self.paint("1", w.get("sig.h")), w.get("sig.p")));
             self.steps(&mut s, &w.list("sig.s").iter().map(|t| self.finish(t, &[])).collect::<Vec<_>>(), "  ");
         }
@@ -173,7 +173,7 @@ impl Show {
             s.push_str(&format!("  {k}: {v}\n"));
         }
         if let Some(report) = &said.report {
-            s.push_str(&format!("{}: {report}\n", w.get("withdrawn.link")));
+            s.push_str(&format!("{}: {report}\n", said.report_label));
         }
         if !said.steps.is_empty() {
             s.push_str(&format!("\n{}\n", self.paint("1", w.get("next"))));
@@ -239,6 +239,9 @@ impl Show {
         }
         s.push('\n');
         self.body(&mut s, &said, tone, "");
+        if let Some(limit) = &said.limit {
+            s.push_str(&format!("\n{}\n{limit}\n", self.paint("1", self.words.get("limitH"))));
+        }
         self.text(&s, 0);
     }
 
@@ -263,7 +266,7 @@ impl Show {
             let path = self.finish("{p}", &[("p", one.path.to_string_lossy().into_owned())]);
             s.push_str(&format!("{}  {path}\n    {}\n", self.chip(tone, &said.label), said.headline));
             if let Some(r) = &said.report {
-                s.push_str(&format!("    {}: {r}\n", w.get("withdrawn.link")));
+                s.push_str(&format!("    {}: {r}\n", said.report_label));
             }
             if let Some((error, until)) = &one.github {
                 s.push_str(&format!("    GitHub: {}\n", self.finish(w.get(error), &[("time", until.clone())])));
@@ -290,7 +293,7 @@ impl Show {
             let said = say::say(&self.words, &one.answer, &one.name, &say::plain);
             let part = |k: &str| one.answer.get(k).map_or("null".into(), write);
             s.push_str(&format!(
-                "{}\n{{\"file\":{},\"path\":{},\"size\":{},\"sha256\":{},\"answer\":{},\"exit\":{},\"label\":{},\"headline\":{},\"text\":{},\"steps\":{},\"note\":{},\"limit\":{},\"report\":{},\"entry\":{},\"also\":{},\"project\":{},\"stale\":{},\"github_error\":{}}}",
+                "{}\n{{\"file\":{},\"path\":{},\"size\":{},\"sha256\":{},\"answer\":{},\"exit\":{},\"label\":{},\"headline\":{},\"text\":{},\"steps\":{},\"note\":{},\"limit\":{},\"report\":{},\"entry\":{},\"also\":{},\"doubts\":{},\"project\":{},\"stale\":{},\"github_error\":{}}}",
                 if i > 0 { "," } else { "" },
                 quote(&one.name),
                 quote(&one.path.to_string_lossy()),
@@ -307,6 +310,7 @@ impl Show {
                 maybe(&said.report),
                 part("entry"),
                 part("also"),
+                part("doubts"),
                 part("g"),
                 part("stale"),
                 one.github.as_ref().map_or("null".into(), |(k, t)| quote(&say::plain(self.words.get(k), &[("time", t.clone())]))),

@@ -1,4 +1,4 @@
-#knownfile 1 f5b 2026-12-28 6
+#knownfile 1 f5b 2026-12-28 6 8bdf9a90
 230a4cee0603490fa73cdf800586e		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2		neighbour-f5b-2.0.exe	
 3c60ac1e44ae728ee18eaa8858cc7		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0		neighbour-f5b-0.0.exe	
 7111ca2525b3ae9208731c3f103bd		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4		neighbour-f5b-4.0.exe	

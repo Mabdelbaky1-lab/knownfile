@@ -15,7 +15,9 @@ pub struct Said {
     pub limit: Option<String>,
     /// Numbers about a GitHub project: what it is, and the value.
     pub facts: Vec<(String, String)>,
+    /// Address of a report, and what to call it.
     pub report: Option<String>,
+    pub report_label: String,
 }
 
 /// Signs that move the cursor, colour the terminal or turn the reading direction are shown as a mark, not obeyed.
@@ -67,7 +69,10 @@ fn program(e: &Value) -> String {
 /// `a` is an answer of the core, `file` the name of the file.
 pub fn say(w: &Words, a: &Value, file: &str, finish: Finish) -> Said {
     let key = a.text("key").unwrap_or("listfail");
-    let of = |k: &str| format!("{key}.{k}");
+    // A script can also be a file that starts something, or a paper that can hold a program: they have words of their own.
+    let words = a.text("why").filter(|w| matches!(*w, "starter" | "macros")).unwrap_or(key);
+    let doubts: Vec<&str> = a.list("doubts").iter().filter_map(|d| if let Value::Text(d) = d { Some(d.as_str()) } else { None }).collect();
+    let of = |k: &str| format!("{words}.{k}");
     let day = |v: Option<&str>| w.day(v.unwrap_or("").get(..10).unwrap_or(""));
     let mut fields: Vec<(&str, String)> = vec![("file", file.to_string())];
     let entry = a.get("entry").filter(|e| matches!(e, Value::Object(_)));
@@ -84,11 +89,12 @@ pub fn say(w: &Words, a: &Value, file: &str, finish: Finish) -> Said {
             ("day", day(e.text("day"))),
             ("sday", day(e.text("sday"))),
             ("ver", get("ver")),
-            ("id", get("id")),
+            ("id", if matches!(list, "own" | "own-part") || get("id").is_empty() { get("name") } else { get("id") }),
         ]);
     }
 
-    let mut said = Said { label: w.get(&format!("chip.{key}")).to_string(), ..Said::default() };
+    let label = if matches!(key, "known" | "old") && !doubts.is_empty() { "doubt" } else { words };
+    let mut said = Said { label: w.get(&format!("chip.{label}")).to_string(), ..Said::default() };
     let (mut head, mut text, mut steps) = (of("h"), vec![of("b")], w.list(&of("s")));
     match key {
         "known" | "fresh" => {
@@ -100,7 +106,7 @@ pub fn say(w: &Words, a: &Value, file: &str, finish: Finish) -> Said {
                 _ => "known.b",
             };
             text = vec![first.into()];
-            steps = w.list("known.s");
+            steps = w.list(if matches!(a.text("how"), Some("own" | "github")) { "own.s" } else { "known.s" });
             if key == "fresh" {
                 text.push("fresh.b2".into());
                 steps.push(w.get("fresh.s"));
@@ -112,6 +118,13 @@ pub fn say(w: &Words, a: &Value, file: &str, finish: Finish) -> Said {
         "old" => {
             if entry.and_then(|e| e.text("sday")).unwrap_or("").is_empty() {
                 text = vec!["old.b0".into()];
+            } else if doubts.contains(&"said") {
+                text = vec!["old.b1".into()];
+            }
+        }
+        "disguised" => {
+            if entry.is_some() {
+                text.push("disguised.known".into());
             }
         }
         "visitor" => {
@@ -125,15 +138,21 @@ pub fn say(w: &Words, a: &Value, file: &str, finish: Finish) -> Said {
             if entry.is_some() {
                 text.push("unknown.same".into());
             }
+            if a.get("phone") == Some(&Value::Bool(true)) {
+                text.push("unknown.phone".into());
+            }
         }
         "project" | "noproject" => {
             let get = |k: &str| a.text(&format!("g.{k}")).unwrap_or("").to_string();
             let count = |k: &str| a.number(&format!("g.{k}")).unwrap_or(0.0) as u64;
             let yes = |k: &str| a.get(&format!("g.{k}")) == Some(&Value::Bool(true));
-            fields.extend([("repo", get("repo")), ("ver", get("tag")), ("day", day(a.text("g.published")))]);
+            fields.extend([("repo", get("repo")), ("typed", get("typed")), ("ver", get("tag")), ("day", day(a.text("g.published")))]);
             fields.extend([("n", w.number(count("compared"))), ("r", w.number(count("versions"))), ("k", w.number(count("nodigest")))]);
+            if yes("renamed") {
+                text.push("project.renamed".into());
+            }
             if key == "project" {
-                text.extend([("fork", "project.fork"), ("young", "project.young")].iter().filter(|(k, _)| yes(k)).map(|(_, t)| t.to_string()));
+                text.extend([("fork", "project.fork"), ("young", "project.young"), ("new", "project.new")].iter().filter(|(k, _)| yes(k)).map(|(_, t)| t.to_string()));
                 said.limit = Some(finish(w.get("project.limit"), &fields));
                 said.facts = vec![
                     (w.get("project.since").into(), day(a.text("g.created"))),
@@ -154,14 +173,23 @@ pub fn say(w: &Words, a: &Value, file: &str, finish: Finish) -> Said {
             }
         }
         "readerr" => text = vec![if a.get("missing").is_some() { "cmd.readmissing".into() } else { "cmd.readb".into() }],
-        "withdrawn" => said.report = entry.and_then(|e| e.text("link")).filter(|l| l.starts_with("https://")).map(seen),
-        "same" | "diff" => fields.extend(["a", "b"].map(|k| (k, a.text(k).unwrap_or("").to_string()))),
+        "same" => said.limit = Some(finish(w.get("same.limit"), &fields)),
         _ => {}
     }
+    text.extend(doubts.iter().map(|d| format!("doubt.{d}")));
+    if key == "withdrawn" || doubts.contains(&"said") {
+        said.report = entry.and_then(|e| e.text("link")).filter(|l| l.starts_with("https://")).map(seen);
+        said.report_label = w.get(if key == "withdrawn" { "withdrawn.link" } else { "doubt.link" }).into();
+    }
+    // Two downloads: their names, and that they are the same when something else is said about them.
+    fields.extend(["a", "b"].map(|k| (k, a.text(k).unwrap_or("").to_string())));
     said.headline = finish(w.get(&head), &fields);
     said.text = text.iter().map(|t| finish(w.get(t), &fields)).collect();
     if matches!(key, "known" | "fresh") {
         said.text.extend(a.list("also").iter().take(3).map(|e| finish(w.get("also"), &[("p", program(e))])));
+    }
+    if a.text("twice").is_some() {
+        said.text.push(finish(w.get("same.also"), &fields));
     }
     said.steps = steps.iter().map(|t| finish(t, &fields)).collect();
     said.note = w.has(&of("n")).then(|| finish(w.get(&of("n")), &fields));

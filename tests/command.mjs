@@ -1,4 +1,4 @@
-// The command, as a person uses it: the 30 sample files, folders, GitHub, a list that does not come, broken arguments.
+// The command, as a person uses it: the sample files, folders, GitHub, a list that does not come, broken arguments.
 // node tests/command.mjs PATH-OF-KNOWNFILE. Nothing goes to the internet: list and GitHub are played by a small server on this computer.
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -28,21 +28,28 @@ const place = {}, all = [];
 for (const [i, s] of samples.entries()) {
   if (windows && /[<>:"/\\|?*]/.test(s.name)) continue; // Windows allows no such name
   mkdirSync(join(lab, String(i))); s.path = join(lab, String(i), s.name); copyFileSync(join(root, 'samples/files', s.file), s.path); place[s.file.slice(0, 2)] = s.path; all.push(s) }
-is('number of samples', samples.length, 30);
+is('number of samples', samples.length, 41);
+const CLOSER = { 35: 'doubt', 36: 'doubt', 39: 'starter', 40: 'macros' }, label = s => CLOSER[s.file.slice(0, 2)] || s.answer, code = s => label(s) === 'doubt' ? 4 : CODE[s.answer];   // the same answer with words of its own
 await Promise.all(all.map(async s => {
   const r = await asked(['--lang', 'en', '--offline', list, s.path]), a = r.one;
   is(`answer for ${s.file} ${JSON.stringify(s.name)}`, a.answer, s.answer);
-  is('exit code for ' + s.file, r.exit, CODE[s.answer]);
+  is('exit code for ' + s.file, r.exit, code(s));
   is('name of ' + s.file, a.file, s.name);
   if (!['empty', 'unfinished'].includes(s.answer)) is('fingerprint of ' + s.file, a.sha256, s.hash);
-  is('label of ' + s.file, a.label, W.en.chip[s.answer]);
-  const ar = (await asked(['--lang', 'ar', '--offline', list, s.path])).one; is('Arabic label of ' + s.file, ar.label, W.ar.chip[s.answer]);
+  is('label of ' + s.file, a.label, W.en.chip[label(s)]);
+  const ar = (await asked(['--lang', 'ar', '--offline', list, s.path])).one; is('Arabic label of ' + s.file, ar.label, W.ar.chip[label(s)]);
   for (const x of [a, ar]) ok(`no open field, no ** in ${s.file}`, !/[{}]|\*\*|undefined/.test([x.headline, ...x.text, ...x.steps, x.note, x.limit].join(' ').replaceAll(s.name, '')));
-  const shown = await run(['--lang', 'ar', '--offline', list, s.path]); is('exit code in the terminal for ' + s.file, shown.exit, CODE[s.answer]);
+  const shown = await run(['--lang', 'ar', '--offline', list, s.path]); is('exit code in the terminal for ' + s.file, shown.exit, code(s));
   ok(`the terminal gets no control signs from ${s.file}`, !/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u202a-\u202e]/.test(shown.out));
 }));
 const text = async (n, lang = 'en') => (await asked(['--lang', lang, '--offline', list, place[n]])).one;
-is('a known file', (await text('01')).text, ['It is exactly the file that Microsoft’s public list winget records under this name, taken from example.com. It has been on the list since 7 November 2026.']);
+is('a known file', (await text('01')).text, ['It is exactly the file that Microsoft’s public list winget records under this name (entry SampleMaker.HelloTool), taken from example.com. It has been on the list since 7 November 2026.']);
+ok('and asks whether the entry belongs to the maker', (await text('01')).steps[1].startsWith('Does the entry SampleMaker.HelloTool belong to the maker you expect?'));
+for (const [n, name] of [['31', 'Remote Help 9.6'], ['32', 'Remote Help 9.5'], ['33', 'Remote Help 9.7']]) if (place[n]) { const r = await text(n); is('a disguise that the list knows, ' + n, [r.answer, r.steps[0], r.text[1].startsWith(`Inside is ${name}, and Microsoft’s public list winget knows it.`)], ['disguised', 'Do not open it.', true]) }
+ok('an entry with the name of another maker', (await text('35')).text.join().includes('An older entry with the name Twin belongs to another maker.'));
+is('taken off by a change that speaks of a harmful program', (r => [r.report, r.text[1]])(await text('36')), ['https://example.com/change', 'The change that took it off speaks of a harmful program. Nobody here has read the report yet.']);
+ok('apps for phones', (await text('41')).text.includes(W.en.unknown.phone) && (await text('41', 'ar')).text.includes(W.ar.unknown.phone) && !(await text('17')).text.includes(W.en.unknown.phone));
+for (const n of ['12', '05']) ok('right name or replaced: a way out, and how to look at the signature ' + n, (await text(n)).steps.at(-1).startsWith('The same file again from the maker’s own site?') && (await run(['--lang', 'en', '--offline', list, place[n]])).out.includes(W.en.sig.h));
 ok('two programs, both named', (await text('11')).text.join().includes('Twin Pro 7.0'));
 ok('a miss begins with "That is not a warning"', (await text('17')).text[0].startsWith('That is not a warning.') && (await text('17', 'ar')).text[0].startsWith('هذا ليس تحذيرًا.'));
 is('a miss with a known name says so', (await text('16')).text.length, 2);
@@ -72,6 +79,10 @@ const later = (await asked(['--offline', list, place['02']], { KNOWNFILE_TODAY: 
 is('a list of 23 days ago is called old', later.one.stale, true);
 ok('and the terminal says it before the answer', /^\s*The list is old: it is from 28 December 2026\./.test((await run(['--offline', list, place['01']], { KNOWNFILE_TODAY: '2027-01-20' })).out));
 
+for (const [day, exit, answer] of [['2027-01-11', 0, 'known'], ['2027-01-12', 4, 'known'], ['2027-12-28', 4, 'known']]) {
+  const env = { KNOWNFILE_TODAY: day }, r = await asked(['--lang', 'en', '--offline', list, place['01']], env); is(`a known file on ${day}`, [r.exit, r.one.answer, r.one.text.includes('Our list is more than two weeks old. If somebody has reported the file since then, we do not know it.')], [exit, answer, exit === 4]);
+  ok('the old list says what it may have missed', (await run(['--offline', list, place['01']], env)).out.includes('A file that was taken off since then still shows as known.')) }
+
 // ---- files that cannot be read ----
 is('no such file', (r => [r.exit, r.one.answer, r.one.text[0]])(await asked([join(lab, 'nothing.exe')])), [2, 'readerr', W.en.cmd.readmissing]);
 mkdirSync(join(lab, 'Hello.app')); is('an opened Mac program', (r => [r.exit, r.one.answer])(await asked([join(lab, 'Hello.app')])), [2, 'appfolder']);
@@ -88,7 +99,15 @@ mkdirSync(join(lab, 'none')); ok('an empty folder', (await run([join(lab, 'none'
 
 // ---- comparing, fingerprint ----
 copyFileSync(place['01'], join(lab, 'again.exe'));
-is('two equal downloads', (r => [r.exit, r.one.answer, r.one.text[0]])(await asked(['--compare', place['01'], join(lab, 'again.exe')])), [0, 'same', 'HelloTool-2.4.1-setup.exe and again.exe are the same, down to the last letter.']);
+is('two equal downloads, without the list', (r => [r.exit, r.one.answer, r.one.text[0]])(await asked(['--compare', place['01'], join(lab, 'again.exe')])), [3, 'same', 'HelloTool-2.4.1-setup.exe and again.exe are the same, down to the last letter.']);
+{ const twin = async n => { const to = join(lab, 'second', n); mkdirSync(to, { recursive: true }); const p = join(to, all.find(s => s.file.startsWith(n)).name); copyFileSync(place[n], p); return (r => [r.exit, r.one.answer, r.one.text.at(-1).startsWith('Both downloads are the same: ')])(await asked(['--lang', 'en', '--offline', list, '--compare', place[n], p])) };
+  is('twice the same file with the right name and something else inside', await twin('12'), [4, 'nameclue', true]);
+  is('twice the same file that was replaced', await twin('05'), [4, 'replaced', true]);
+  is('twice the same file that was taken off', await twin('07'), [5, 'withdrawn', true]);
+  is('twice the same known file', await twin('01'), [0, 'known', true]);
+  is('twice the same file that nobody knows', (await twin('17')).slice(0, 2), [3, 'same']);
+  ok('and that this proves little', (await run(['--lang', 'en', '--offline', list, '--compare', place['17'], join(lab, 'second/17', all.find(s => s.file === '17.bin').name)])).out.includes('Two downloads from the same place prove nothing'));
+  is('one of two is taken off', (r => [r.exit, r.one.answer])(await asked(['--offline', list, '--compare', place['01'], place['07']])), [5, 'withdrawn']) }
 is('two other downloads', (r => [r.exit, r.one.answer])(await asked(['--compare', place['01'], place['02']])), [4, 'diff']);
 is('three to compare', (await run(['--compare', 'a', 'b', 'c'])).exit, 2);
 is('one of the two is missing', (await run(['--compare', place['01'], 'missing.exe'])).exit, 2);
@@ -126,6 +145,9 @@ const hub = (n, more = []) => asked(['--project', 'https://github.com/some/tool'
 github = answers(project, [release('v1.8', [asset('a.exe', 'a'.repeat(64))]), release('v1.7', [asset('b.exe', mine, 8310)])]); let g = await hub('17');
 is('found on GitHub', [g.exit, g.one.answer, g.one.headline, g.one.text[0]], [0, 'project', 'This is the file that the project some/tool published', 'GitHub records exactly this file in version v1.7, published on 1 December 2026.']);
 github = answers({ ...project, stargazers_count: 3 }, [release('v1.7', [asset('b.exe', mine)])]); ok('a little known project is called so', (await hub('17')).one.text.join().includes('young or little known'));
+github = answers({ ...project, stargazers_count: 20, created_at: '2026-09-29T00:00:00Z' }, [{ ...release('v1.7', [asset('b.exe', mine, 3)]), published_at: '2026-12-27T09:00:00Z' }]); g = await hub('17'); is('a version of yesterday that nobody has fetched yet', [g.exit, g.one.text.join().includes('few people have fetched it so far')], [4, true]);
+github = answers({ ...project, stargazers_count: 200 }, [release('v1.7', [asset('b.exe', mine, 8310)])]); is('a project that only the visitor has named is never "known"', (await hub('17')).exit, 4);
+github = answers({ ...project, full_name: 'other/tool' }, [release('v1.7', [asset('b.exe', mine, 8310)])]); g = await hub('17'); is('GitHub leads to another project', [g.exit, g.one.text[1]], [4, 'You typed some/tool. GitHub leads to other/tool. Is that the project you meant?']);
 github = answers(project, [release('v1.7', [asset('SomethingNobodyKnows-1.2.3.exe', 'b'.repeat(64)), asset('old.exe', null)])]); g = await hub('17');
 is('not found on GitHub', [g.exit, g.one.answer, ...g.one.text], [4, 'noproject', 'We compared it with the files of its newest versions (files: 1, versions: 1). None is the same.', 'The project has a file with the same name, but it is another one.', 'Files there without a fingerprint at GitHub, because they are older than June 2025: 1. We cannot compare those.']);
 github = answers(project, []); is('a project without files', (r => [r.exit, r.one.answer, r.one.github_error])(await hub('17')), [2, 'unknown', W.en.gerr.norel]);

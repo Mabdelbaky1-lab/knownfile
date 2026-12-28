@@ -57,35 +57,43 @@ const steps = (list, v) => el('ol', { class: 'steps' }, list.map(s => el('li', {
 
 // ---- the words of one answer ----
 const family = e => e.src.startsWith('scoop') ? 'scoop' : e.src;
-const TONE = { known: 'blue', project: 'blue', same: 'blue', old: 'steel', part: 'steel', fresh: 'gold', replaced: 'gold', nameclue: 'gold', noproject: 'gold', diff: 'gold', withdrawn: 'red', disguised: 'red' };
+const TONE = { known: 'blue', project: 'blue', old: 'steel', part: 'steel', fresh: 'gold', replaced: 'gold', nameclue: 'gold', noproject: 'gold', diff: 'gold', withdrawn: 'red', disguised: 'red' };
 const tone = a => a.tone || TONE[a.key] || 'grey';   // the core names the tone; the table is for buttons and links without a file
 const stale = d => !!d && d < plusDays(today(), -2);
 
+/** The label. Some answers have a closer one. */
+const chip = a => { const c = t().chip; return ['known', 'old'].includes(a.key) && a.doubts ? c.doubt : a.key === 'script' && c[a.why] || c[a.key] };
 /** What to say: h headline, go what to do in one line, b paragraphs, s steps, n note, limit. nameless: without the file's name. */
 function say(a, nameless = !a.file || !a.file.name) {
-  const w = t(), k = a.key, e = a.entry, x = w[k] || {}, bare = nameless && w.bare[k];
+  const w = t(), e = a.entry, k = a.key === 'script' && w[a.why] ? a.why : a.key, x = w[k] || {}, bare = nameless && w.bare[k], doubts = a.doubts || [];   // script: also "starter" and "macros"
   const o = { h: x.h, go: w.go[k], b: [], s: x.s ? [...x.s] : [], n: x.n || null, limit: null, vars: {} };
   const v = o.vars = { file: nameless ? '' : a.file.name };
-  if (e) Object.assign(v, { p: full(e), name: e.name, host: e.host || e.id, list: w.list[family(e)] || e.src, day: e.day && day(e.day), sday: e.sday && day(e.sday), ver: e.ver, id: e.id });
+  if (e) Object.assign(v, { p: full(e), name: e.name, host: e.host || e.id, list: w.list[family(e)] || e.src, day: e.day && day(e.day), sday: e.sday && day(e.sday), ver: e.ver, id: ['own', 'own-part'].includes(e.src) || !e.id ? e.name : e.id });
   if (k === 'known' || k === 'fresh') {
-    o.h = w.known.h; o.s = [...w.known.s]; o.limit = w.limit;
+    o.h = w.known.h; o.s = [...(['own', 'github'].includes(e.src) ? w.own : w.known).s]; o.limit = w.limit;
     o.b = [e.src === 'own' ? w.own.b : e.src === 'github' ? w.github.b : k === 'fresh' || !e.day ? w.known.b0 : w.known.b];
     if (k === 'fresh') { o.b.push(w.fresh.b2); o.s.push(w.fresh.s); v.later = day(a.later) }
+    for (const d of doubts) o.b.push(w.doubt[d]);
     for (const y of (a.also || []).slice(0, 3)) o.b.push([w.also, { p: full(y) }]);
   } else if (k === 'project' || k === 'noproject') {
     const g = a.g;
-    Object.assign(v, { repo: g.repo, ver: g.tag, day: g.published && day(g.published), n: num(g.compared), r: num(g.versions), k: num(g.nodigest) });
-    o.b = [x.b];
-    if (k === 'project') { if (g.fork) o.b.push(x.fork); if (g.young) { o.b.push(x.young); o.go = w.go.young } o.limit = x.limit } else { if (g.same) o.b.push(x.same); if (g.nodigest) o.b.push(x.nodig); if (g.source) { o.go = w.archive.go; o.b.push(x.source); o.s = [] } }
+    Object.assign(v, { repo: g.repo, ver: g.tag, day: g.published && day(g.published), n: num(g.compared), r: num(g.versions), k: num(g.nodigest), typed: g.typed });
+    o.b = [x.b]; if (g.renamed) o.b.push(w.project.renamed);
+    if (k === 'project') { if (g.fork) o.b.push(x.fork); if (g.young) { o.b.push(x.young); o.go = w.go.young } if (g.new) { o.b.push(x.new); o.go = w.go.new } o.limit = x.limit } else { if (g.same) o.b.push(x.same); if (g.nodigest) o.b.push(x.nodig); if (g.source) { o.go = w.archive.go; o.b.push(x.source); o.s = [] } }
   } else {
     if (a.second) Object.assign(v, { a: a.file.name, b: a.second.name });
     if (a.app) { Object.assign(v, { name: a.app.name, signer: a.app.signer, seen: day(a.app.day), host: a.app.host }); if (!a.app.signer) { o.s = [...x.mac]; o.go = w.go.visitorMac } }   // no signer: a file for the Mac
     if (bare) o.h = bare.h;
     if (bare && k === 'visitor') o.s = o.s.slice(1);
-    o.b = [bare ? bare.b : k === 'old' && !e.sday ? x.b0 : x.b];
+    o.b = [bare ? bare.b : k === 'old' ? !e.sday ? x.b0 : doubts.includes('said') ? x.b1 : x.b : x.b];
+    for (const d of doubts) o.b.push(w.doubt[d]);
     if (k === 'part') o.limit = w.limit;
-    if (k === 'unknown') { if (e) o.b.push([x.same, { p: full(e) }]); if (a.file.typed) o.go = w.go.typed }
+    if (k === 'same') o.limit = x.limit;
+    if (k === 'disguised' && e) o.b.push(x.known);
+    if (k === 'unknown') { if (e) o.b.push([x.same, { p: full(e) }]); if (a.phone) o.b.push(x.phone); if (a.file.typed) o.go = w.go.typed; if (a.pick === 'o') { o.go = w.go.other; o.b[0] = w.elsewhere } }
   }
+  if (doubts.length && k !== 'fresh' && k !== 'replaced') o.go = w.go[doubts[0]];
+  if (a.twice) o.b.push([w.same.also, a.twice]);
   if (a.shared) {
     if (tone(a) !== 'red') o.go = w.shared.go;
     if (k !== 'withdrawn') { o.s = []; o.n = null }
@@ -163,6 +171,12 @@ function githubForm(a) {
   };
   return [el('form', { class: 'line', onsubmit: ask }, el('label', { for: 'repo' }, w.gl), el('div', { class: 'row' }, i, go)), err, el('p', { class: 'hint', id: 'repo-note' }, w.gn)];
 }
+/** The place where it comes from changes what comes first: the line on top, the colour and the first reason. */
+const mainTone = a => a.pick === 'o' ? 'gold' : tone(a);
+function mood(a) {
+  const o = say(a);
+  out.className = 'answer ' + mainTone(a); $('#go').replaceChildren(...rich(o.go, o.vars)); $('.lead.why', out).replaceChildren(...richPart(o.b[0], o.vars));
+}
 function askPanel(a) {
   const w = t().ask, box = el('div', { class: 'askbody' });
   if (a.shared) return a.repo ? el('section', { class: 'ask' }, el('p', {}, rich(t().shared.gh, { repo: a.repo })), githubForm(a)) : null;
@@ -173,7 +187,7 @@ function askPanel(a) {
     if (p === 'w') box.append(steps(w.ws, {}), compareButton(a), signature());
     if (p === 'o') box.append(steps(w.os, {}));
   };
-  const row = el('div', { class: 'picks', role: 'group', 'aria-label': w.h }, ['g', 'w', 'o'].map(p => button('', w[p], () => show(p), { 'data-p': p, 'aria-pressed': 'false' })));
+  const row = el('div', { class: 'picks', role: 'group', 'aria-label': w.h }, ['g', 'w', 'o'].map(p => button('', w[p], () => { show(p); mood(a) }, { 'data-p': p, 'aria-pressed': 'false' })));
   if (a.pick) show(a.pick);
   return el('section', { class: 'ask' }, el('h3', {}, w.h), row, box);
 }
@@ -194,7 +208,7 @@ const base = /^https?:$/.test(location.protocol) ? location.origin + location.pa
 function answerPicture(a) {
   const w = t(), o = say({ ...a, shared: false }, true), hold = s => `\u2068${s}\u2069`;
   const v = { ...o.vars };
-  return drawPicture({ tone: tone(a), hash: PLAIN_KINDS.includes(a.key) ? null : a.file.hash, chip: w.chip[a.key], head: plain(o.h, v, hold), go: plain(w.share.go[a.key] || o.go, v, hold), small: w.share.lim, on: plain(w.share.on, { day: day(today()) }), at: w.share.at, address: base.replace(/^https?:\/\/|\/$/g, ''), made: a.example ? w.exNote : '', rtl: lang === 'ar' });
+  return drawPicture({ tone: tone(a), hash: PLAIN_KINDS.includes(a.key) ? null : a.file.hash, chip: chip(a), head: plain(o.h, v, hold), go: plain(w.share.go[a.key] || o.go, v, hold), small: w.share.lim, on: plain(w.share.on, { day: day(today()) }), at: w.share.at, address: base.replace(/^https?:\/\/|\/$/g, ''), made: a.example ? w.exNote : '', rtl: lang === 'ar' });
 }
 function sharePanel(a, text) {
   const w = t().share, box = el('section', { class: 'share' }, el('h3', { tabindex: '-1' }, w.h)), acts = el('div', { class: 'acts' }), link = a.example ? '' : shareLink(a, base);
@@ -209,39 +223,41 @@ function sharePanel(a, text) {
     acts.insertBefore(save, last);
     if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare(data)) acts.prepend(button('main', w.send, () => navigator.share(data).catch(() => {})));
   }));
-  const last = button('plain', w.text, () => copy(text, last)); acts.append(last);
+  const last = button('plain', w.text, () => copy(text(), last)); acts.append(last);
   return box;
 }
 
 function drawAnswer(a, focus) {
   const w = t(), o = say(a), v = o.vars, f = a.file || {};
-  out.className = 'answer ' + tone(a); out.hidden = false; loom.hidden = true;
-  const h = el('h2', { tabindex: '-1', id: 'verdict', 'aria-describedby': 'go' }, rich(o.h, v));
-  const text = plain(w.copyText, { h: plain(o.h, v), b: o.b.map(b => words(b, v)).join(' '), file: f.name || '', hash: f.hash || '', day: day(today()), limit: o.limit || '' }).replace(/\ufffd/g, '\n').trim();
+  out.className = 'answer ' + mainTone(a); out.hidden = false; loom.hidden = true;
+  const h = el('h2', { tabindex: '-1', id: 'verdict', 'aria-describedby': 'go' }, rich(o.h, v)), doubts = a.doubts || [], worried = OPENED.includes(a.key) || doubts.includes('said');
+  const text = () => { const o = say(a), v = o.vars; return plain(w.copyText, { h: plain(o.h, v), b: o.b.map(b => words(b, v)).join(' '), file: f.name || '', hash: f.hash || '', day: day(today()), limit: o.limit || '' }).replace(/\ufffd/g, '\n').trim() };
   const g = a.key === 'project' ? a.g : null, bands = bandsOf(a);
   const sharing = button('plain', w.share.b, () => { a.sharing = true; const p = sharePanel(a, text); sharing.replaceWith(p); $('h3', p).focus() });
   out.replaceChildren(...[
     a.shared && el('div', { class: 'sent' }, el('p', {}, el('strong', {}, w.shared.h), ' ', w.shared.p), button('main', w.shared.b, () => { reset(); $('#one').click() })),
     a.stale && el('p', { class: 'aged' }, rich(w.listold, { day: day(a.listday) })),
     el('div', { class: 'verdict' },
-      el('p', { class: 'chips' }, el('span', { class: 'chip' }, w.chip[a.key]), a.example && el('span', { class: 'made' }, w.exNote), (f.typed || f.name) && !a.second && el('span', { class: 'fname' }, f.typed ? bdi(w.fpFile) : fileName(f.name))),
-      h, el('p', { class: 'go', id: 'go' }, rich(o.go, v)),
-      OPENED.includes(a.key) && !a.shared && button('jump', w.opened.h2, () => { const d = $('.opened', out); d.open = true; d.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); $('summary', d).focus({ preventScroll: true }) })),
-    a.key === 'unknown' && el('div', { class: 'words first' }, askPanel(a)),
+      el('p', { class: 'chips' }, el('span', { class: 'chip' }, chip(a)), a.example && el('span', { class: 'made' }, w.exNote), (f.typed || f.name) && !a.second && el('span', { class: 'fname' }, f.typed ? bdi(w.fpFile) : fileName(f.name))),
+      h, el('p', { class: 'go', id: 'go', 'aria-live': 'polite' }, rich(o.go, v)),
+      worried && !a.shared && button('jump', w.opened.h2, () => { const d = $('.opened', out); d.open = true; d.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); $('summary', d).focus({ preventScroll: true }) })),
+    a.key === 'unknown' && el('div', { class: 'words first' }, a.phone && el('p', { class: 'lead' }, w.unknown.phone), askPanel(a)),
     bands.length > 0 && el('div', { class: 'bands' + (calm || !focus ? '' : ' fresh') }, bands),
     el('div', { class: 'words' },
       a.key === 'listfail' && el('p', { class: 'acts' }, button('main', w.listfail.again, () => askAgain(a)), compareButton(a)),
-      o.b.map(b => el('p', { class: 'lead' }, richPart(b, v))),
+      doubts.includes('behind') && el('p', { class: 'acts' }, button('main', w.listfail.again, () => askAgain(a))),
+      o.b.filter(b => b !== w.unknown.phone).map((b, i) => el('p', { class: i ? 'lead' : 'lead why' }, richPart(b, v))),
       a.key === 'unknown' && SMALL && !a.example && el('p', { class: 'hint' }, rich(w.small, { n: num(LIST.now ? LIST.now.files : 0), day: day(SMALL.day) })),
       a.key === 'withdrawn' && /^https:/.test(a.entry.link) && !a.example && el('p', {}, outside(a.entry.link, rich(w.reportOf, { host: new URL(a.entry.link).hostname }))),
+      doubts.includes('said') && /^https:/.test(a.entry.link) && el('p', {}, outside(a.entry.link, w.doubt.link)),
       g && el('dl', { class: 'tiles' }, [[w.project.since, g.created && day(g.created)], [w.project.stars, num(g.stars)], [w.project.down, num(g.downloads)]].map(([k, x]) => el('div', {}, el('dt', {}, k), el('dd', {}, x)))),
       a.key !== 'unknown' && o.s.length > 0 && el('section', {}, el('h3', {}, w.next), steps(o.s, v)),
       o.n && el('p', { class: 'aside' }, o.n),
       ['nameclue', 'replaced'].includes(a.key) && !a.shared && compareButton(a),
       a.key === 'noproject' && a.more && olderButton(a),
-      (a.key === 'part' || (a.key === 'visitor' && !(a.app && !a.app.signer))) && signature(),
+      a.sign && signature(),
       ['script', 'noprogram', 'nameclue', 'replaced'].includes(a.key) && !a.shared && el('details', { class: 'more', open: !!a.err }, el('summary', {}, w.ask.g), githubForm(a)),
-      OPENED.includes(a.key) && openedPanel(w.opened.h2),
+      worried && openedPanel(w.opened.h2),
       o.limit && el('section', { class: 'limit' }, el('h3', {}, w.limitH), el('p', {}, o.limit)),
       details(a),
       el('div', { class: 'acts' },
@@ -254,8 +270,9 @@ function drawAnswer(a, focus) {
 
 // ---- drawing a folder ----
 function drawFolder(f, focus) {
-  const w = t(), sum = {}, list = [...f.list].sort((a, b) => (a.rank ?? 5) - (b.rank ?? 5) || a.file.name.localeCompare(b.file.name));
-  for (const a of list) sum[a.key] = (sum[a.key] || 0) + 1;
+  const w = t(), list = [...f.list].sort((a, b) => (a.rank ?? 5) - (b.rank ?? 5) || a.file.name.localeCompare(b.file.name));
+  const kinds = new Map(), failed = list.filter(a => a.key === 'listfail').length;
+  for (const a of list) { const k = chip(a), s = kinds.get(k) || { n: 0, tone: tone(a) }; s.n++; kinds.set(k, s) }
   const n = c => list.filter(a => tone(a) === c && a.key !== 'listfail').length, worst = n('red') ? 'red' : n('gold') ? 'gold' : null;
   out.className = 'answer ' + (worst || 'grey'); out.hidden = false; loom.hidden = true;
   const h = el('h2', { tabindex: '-1', id: 'verdict' }, list.length ? rich(w.fold.h, { n: num(list.length) }) : w.fold.none), old = list.find(a => a.stale);
@@ -264,10 +281,10 @@ function drawFolder(f, focus) {
     el('div', { class: 'verdict' }, f.example && el('p', { class: 'chips' }, el('span', { class: 'made' }, w.exNote)), h,
       worst && el('p', { class: 'go' }, rich(w.see[worst], { n: num(n(worst)) }))),
     el('div', { class: 'words wide' },
-      sum.listfail && el('p', { class: 'lead' }, rich(w.see.fail, { n: num(sum.listfail) }), ' ', button('second', w.see.again, () => askFolderAgain(f))),
-      el('p', { class: 'sum' }, Object.keys(sum).map(k => el('span', { class: 'count ' + tone({ key: k }) }, el('b', {}, num(sum[k])), ' ' + w.chip[k]))),
+      failed > 0 && el('p', { class: 'lead' }, rich(w.see.fail, { n: num(failed) }), ' ', button('second', w.see.again, () => askFolderAgain(f))),
+      el('p', { class: 'sum' }, [...kinds].map(([k, s]) => el('span', { class: 'count ' + s.tone }, el('b', {}, num(s.n)), ' ' + k))),
       f.stopped && el('p', { class: 'hint' }, w.fold.stop),
-      el('ul', { class: 'files' }, list.map(a => { const o = say(a); return el('li', {}, button(tone(a), [el('span', { class: 'mini' }, a.file.hash ? weave(a.file.hash, 2) : null), el('span', { class: 'who' }, fileName(a.file.name), el('small', {}, rich(o.h, o.vars))), el('span', { class: 'chip' }, w.chip[a.key])], () => { folderView = f; view = { kind: 'answer', a }; draw(true) })) })),
+      el('ul', { class: 'files' }, list.map(a => { const o = say(a); return el('li', {}, button(tone(a), [el('span', { class: 'mini' }, a.file.hash ? weave(a.file.hash, 2) : null), el('span', { class: 'who' }, fileName(a.file.name), el('small', {}, rich(o.h, o.vars))), el('span', { class: 'chip' }, chip(a))], () => { folderView = f; view = { kind: 'answer', a }; draw(true) })) })),
       f.left > 0 && el('p', { class: 'hint' }, plain(w.fold.left, { k: num(f.left) })),
       n('red') + n('gold') > 0 && openedPanel(w.opened.h2),
       el('section', { class: 'limit' }, el('h3', {}, w.limitH), el('p', {}, w.limit)),
@@ -338,7 +355,8 @@ async function checkOne(file) {
   if (a) show(a); else reset();
 }
 
-// Two downloads compared. This needs no list, but if the list knows something bad about one of them, that comes first.
+// Two downloads compared. This needs no list. But two copies of a bad file are the same too, so what the list says about the file comes first.
+const SAYS_MORE = ['withdrawn', 'disguised', 'replaced', 'nameclue', 'known', 'fresh', 'old', 'part'];
 function startPair(first) { pair = { first: first || null }; view = { kind: 'idle' }; draw(); $('#pickpair').focus({ preventScroll: true }); toTop() }
 async function checkPair(files) {
   const reads = [];
@@ -351,8 +369,9 @@ async function checkPair(files) {
   const first = pair.first || reads.shift(), second = reads[0];
   if (!second) { loom.classList.remove('busy'); return startPair(first) }
   pair = null;
-  for (const f of first.hash === second.hash ? [second] : [first, second]) { const a = await LIST.decide(f); if (tone(a) === 'red') return show(a) }
-  show({ key: first.hash === second.hash ? 'same' : 'diff', file: first, second });
+  const same = first.hash === second.hash;
+  for (const f of [first, second]) { const a = await LIST.decide(f); if (tone(a) === 'red' || (same && SAYS_MORE.includes(a.key))) return show(same ? { ...a, twice: { a: first.name, b: second.name } } : a) }
+  show({ key: same ? 'same' : 'diff', file: first, second });
 }
 
 /** Is this file of a folder a program? Papers and pictures are left out, unless a program is inside. */
@@ -450,7 +469,7 @@ async function examples() {
   files['now.json'] = JSON.stringify({ form: 1, day: d, earliest: d, name_signs: 3, fingerprints: table.length });
   for (const [f, state, on, off, name, ver] of table) {
     const h = (await finger.of(f)).hash; if (!h) return null;
-    (put[`p/${h.slice(0, 3)}`] ||= []).push([h.slice(3, 32), state, on, off, 'example', 'Example', ver, '', 'example.com', name, '', f.name, state === 'withdrawn' ? 'https://example.com/report' : ''].join('\t'));
+    (put[`p/${h.slice(0, 3)}`] ||= []).push([h.slice(3, 32), state, on, off, 'example', name.replaceAll(' ', '.'), ver, '', 'example.com', name, '', f.name, state === 'withdrawn' ? 'https://example.com/report' : ''].join('\t'));
     if (!state) { const key = askCore(core, { do: 'tidy', name: f.name }).key; (put[`n/${key.slice(0, 3)}`] ||= []).push(`${key}\t${h.slice(0, 32)}`) }
   }
   const program = (await finger.of(new Blob([[0, 152], [156, 216], [224, 512]].map(([from, to]) => F.part.slice(from, to))))).hash;
@@ -475,7 +494,7 @@ async function openLink() {
   const l = readLink(location.hash);
   if (!l || isBusy()) return;
   if (l.bad) return note(t().shared.bad);
-  if (l.kind) return show({ key: l.kind, file: {}, shared: true });
+  if (l.kind) return show({ ...(PLAIN_WHYS.includes(l.kind) ? { key: 'script', why: l.kind } : { key: l.kind }), file: {}, shared: true });
   busy(''); $('#busyname').textContent = t().asking; $('#busysub').textContent = '';
   const a = await LIST.decide({ hash: l.hash });
   show({ ...a, shared: true, repo: l.repo });

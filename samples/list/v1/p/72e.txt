@@ -1,4 +1,4 @@
-#knownfile 1 72e 2026-12-28 6
+#knownfile 1 72e 2026-12-28 6 8bdf9a90
 1504eae8911da772ea0377dfc9d13		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0		neighbour-72e-0.0.exe	
 1f0a217fb80023d8f517fa6ef382e		2025-06-15		winget	Neighbour.App5	5.0	x86	example.net	Neighbour 5		neighbour-72e-5.0.exe	
 4c6a22ce76d98c1187b067d60d1db		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2		neighbour-72e-2.0.exe	

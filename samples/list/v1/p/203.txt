@@ -1,4 +1,4 @@
-#knownfile 1 203 2026-12-28 7
+#knownfile 1 203 2026-12-28 7 8bdf9a90
 0d7dd3d4fc2fef8efc9862de755a5		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1		neighbour-203-1.0.exe	
 1d08bd8731c4f097cd68ac76e0135		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4		neighbour-203-4.0.exe	
 1eed65a2bbeb83118e7c6e8b4d4ca		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3		neighbour-203-3.0.exe	

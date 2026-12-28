@@ -1,4 +1,4 @@
-//! The values that must come out (SPEC, chapter 7), and the 30 made-up files of samples/.
+//! The values that must come out (SPEC, chapter 7), and the made-up files of samples/.
 mod common;
 use common::*;
 use knownfile_core::json::{self, J};
@@ -22,7 +22,7 @@ fn fingerprint() {
 }
 
 #[test]
-fn thirty_files() {
+fn the_sample_files() {
     let table = std::fs::read_to_string(samples().join("expected.tsv")).unwrap();
     let mut n = 0;
     for line in table.lines().filter(|l| !l.starts_with('#')) {
@@ -43,7 +43,7 @@ fn thirty_files() {
         assert_eq!(key, f[2], "{line}");
         n += 1;
     }
-    assert_eq!(n, 30);
+    assert_eq!(n, 41);
 }
 
 #[test]
@@ -750,5 +750,7 @@ fn without_the_signature_part() {
 
 /// The samples, and an empty piece for every other place.
 fn around_part(path: &str) -> Option<String> {
-    from_samples(path).or_else(|| Some(format!("#knownfile 1 {} 2026-12-28 0\n", path.trim_start_matches("p/").trim_end_matches(".txt"))))
+    let now = json::read(&from_samples("now.json").unwrap()).unwrap();
+    from_samples(path)
+        .or_else(|| Some(format!("#knownfile 1 {} 2026-12-28 0 {}\n", path.trim_start_matches("p/").trim_end_matches(".txt"), now.get("edition").str())))
 }

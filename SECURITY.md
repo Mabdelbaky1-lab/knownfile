@@ -20,6 +20,9 @@ An entry is wrong and nobody can misuse that? [This form](https://github.com/Mab
 
 - **No answer is never a good answer.** If a piece of the list is missing, cut off, too old or belongs to another place, the answer is "No answer yet", not "unknown" and not "known".
 - **Taken off stays taken off.** Such entries never leave the list, and a match on GitHub cannot replace that answer.
+- **A piece from before the last report is noticed.** Every piece of the list names its day and edition. If it does not fit, it is asked for again; if that does not help, nothing is called known without saying so.
+- **A disguise is said first.** A real program that is on a list, but is dressed as a paper or a picture, gets "Do not open it".
+- **A list that nobody looks after stops praising.** After two weeks "known" is no longer said in blue.
 - **32 signs are compared, not fewer.** With 16, somebody could have built a file that fits an entry in days. With 32 that is out of reach.
 - **A loader that differs only in its signature part is never called the same file.** The program can read what stands in that part, so the answer says that something is different, and where to get the file again.
 - **Lists, file names and GitHub's answers are only text.** The page never puts them in as HTML. Signs that turn the reading direction or control a terminal are shown as a mark.

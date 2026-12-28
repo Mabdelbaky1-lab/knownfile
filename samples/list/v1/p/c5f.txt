@@ -1,4 +1,4 @@
-#knownfile 1 c5f 2026-12-28 6
+#knownfile 1 c5f 2026-12-28 6 8bdf9a90
 1fd9b13c6cfa65677251a70d8ab93		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2		neighbour-c5f-2.0.exe	
 385da26fc2e37224de0a1a783efab		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0		neighbour-c5f-0.0.exe	
 5a82f3fd5ea7fc234e4aea064d673		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3		neighbour-c5f-3.0.exe	
