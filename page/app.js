@@ -434,7 +434,7 @@ async function examples() {
     visitor: made('Firefox Installer.exe', 'MZ ' + b + 'made for a visitor'), unknown: made('small-tool-0.9.exe', 'MZ ' + b + 'on no list'), project: made('example-tool-1.7.zip', 'PK ' + b + 'on GitHub'),
     noproject: made('example-tool-1.7.zip', 'PK ' + b + 'not on GitHub'), disguised: made('invoice-2026.pdf.exe', 'MZ ' + b + 'in disguise'), noprogram: made('holiday-photo.jpg', b + 'a picture')
   };
-  const table = [[F.known, '', '2026-10-05', '', 'Example Notes', '3.2'], [F.fresh, '', plusDays(d, -2), '', 'Example Notes', '3.3'], [F.old, 'old', '2025-03-11', '', 'Example Notes', '2.9'], [F.replaced, 'replaced', '2026-11-02', '2026-11-20', 'Example Player', '1.4'],
+  const table = [[F.known, '', '2026-10-05', '', 'Example Notes', '3.2'], [F.fresh, '', plusDays(d, -2), '', 'Example Notes', '3.3'], [F.old, 'old', '2025-03-11', '2025-06-02', 'Example Notes', '2.9'], [F.replaced, 'replaced', '2026-11-02', '2026-11-20', 'Example Player', '1.4'],
     [made(player, 'MZ ' + b + 'replaced, the new one'), '', '2026-11-20', '', 'Example Player', '1.4'], [F.withdrawn, 'withdrawn', '2026-11-22', '2026-11-26', 'Example PDF', '5.1']];
   // The made-up list has the same form as the real one and goes the same way through the core.
   const core = await CORE, files = { 'visitor.tsv': `#knownfile 1 visitor ${d} 1\nfirefox installer.exe\tMozilla Firefox\tMozilla Corporation\t2026-12-28\twww.firefox.com\n` }, put = {};

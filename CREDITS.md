@@ -2,7 +2,7 @@
 
 KnownFile lives from the work of people who keep public lists of programs. Thank you.
 
-We take facts from these lists: names, versions, makers, addresses, fingerprints and days. No descriptions and no logos. None of these projects has checked KnownFile or stands behind it. KnownFile is not connected with any of the makers whose programs stand in the list.
+We take facts from these lists: names, versions, addresses, fingerprints and days. No descriptions and no logos. None of these projects has checked KnownFile or stands behind it. KnownFile is not connected with any of the makers whose programs stand in the list.
 
 | Source | Used for | Licence |
 |---|---|---|

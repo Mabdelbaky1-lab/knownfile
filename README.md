@@ -17,7 +17,8 @@ Drop the file on **[the page](https://mabdelbaky1-lab.github.io/knownfile/)**. I
 |---|---|
 | **Known file** | It is the file that a public list recorded, under which name, from which address and since when |
 | **Known, but new on the list** | The same, but it came in less than seven days ago. If it can wait, wait |
-| **Known, older version** | The list has moved on to a newer version |
+| **Known, no longer on the list** | It was recorded once and then dropped, usually because there is a newer version |
+| **Same program, other notes** | A loader that the maker makes anew for each download, such as those of Chrome and Firefox. The program inside is the one that we fetched ourselves, only the maker's notes in it differ |
 | **Right name, other file** | The list knows a file with this name, but yours is another one inside |
 | **Replaced on the list** | Another file took its place under the same version number |
 | **Taken off the list** | It was recorded and then taken off after a public report. The page says when, and shows the report. Do not open it |
@@ -30,7 +31,7 @@ After a miss, the page can also ask GitHub whether a certain project published t
 
 - **It is no promise that a program does no harm.** It tells you which file you have, not how the file behaves.
 - If the maker's own server was broken into, a list may have recorded the bad file too. That happened in November 2026: a changed installer of PDFCreator stood on winget's list for four days ([the public report](https://github.com/microsoft/winget-pkgs/issues/489061)). That is why new entries are marked, and why entries that were taken off stay in our list.
-- Small loaders that are made anew for every visitor can be on no list. Chrome, Firefox, Opera and Dropbox do that. The page then shows you how to look at the signature in Windows.
+- Small loaders that are made anew for every visitor can be on no list. Chrome, Firefox, Opera and Dropbox do that. For these four we compare the program without the maker's notes. If that does not fit either, for example because the maker's program is newer than our list, the page shows you how to look at the signature in Windows.
 - It knows nothing about files that nobody has recorded.
 
 **How often does it know a file?** On 28 December 2026 we fetched well-known programs the way a person does, by the button on the maker's page. The lists knew **69 of 85** for Windows and **21 of 30** for the Mac. Most of the misses were small loaders. We fetch some of these loaders ourselves every day now.
@@ -52,10 +53,10 @@ With `knownfile menu add`, Windows shows **Which file is this?** when you click 
 
 | Exit code | Meaning |
 |---|---|
-| 0 | known, or known as an older version |
+| 0 | known, also when it is no longer on the list |
 | 2 | something failed: file not read, list not loaded |
 | 3 | not on our lists |
-| 4 | look closer: new, replaced, or right name and other file |
+| 4 | look closer: new, replaced, same program with other notes, or right name and other file |
 | 5 | do not open |
 
 With several files the most urgent one counts, in the order 5, 2, 4, 3, 0.
@@ -71,7 +72,7 @@ It fetches the list with `curl`, which Windows 10 and 11, the Mac and most Linux
 ## Who learns what
 
 - **Nobody gets your file.** Your own computer works out its fingerprint: 64 signs that stand for everything inside.
-- **The host of the page and the list** sees your internet address and which of 4,096 pieces of the list you ask for. Hundreds of files share each piece. For some answers it also sees one of 4,096 pieces with file names, and then perhaps a second piece of the list. It never sees the name itself.
+- **The host of the page and the list** sees your internet address and which of 4,096 pieces of the list you ask for. Hundreds of files share each piece. For some answers it also sees one of 4,096 pieces with file names, and then perhaps one or two more pieces of the list. It never sees the name itself.
 - **GitHub** learns the name of a project and your internet address, and only if you ask for it.
 - No statistics, no cookies, no other host. A rule in the page forbids your browser to send anything anywhere else.
 
@@ -97,9 +98,9 @@ Something that others could misuse? [SECURITY.md](SECURITY.md) says how to write
 
 | Source | What we take | Licence |
 |---|---|---|
-| [winget-pkgs](https://github.com/microsoft/winget-pkgs) | name, version, maker, address, fingerprint, day | MIT, Copyright (c) Microsoft Corporation |
-| [Homebrew Cask](https://github.com/Homebrew/homebrew-cask) | the same without the maker | BSD-2-Clause, Copyright (c) 2013-present, Homebrew contributors |
-| [Scoop](https://github.com/ScoopInstaller): Main, Extras, Versions, Java, Nonportable, and [Games](https://github.com/Calinou/scoop-games) | the same without the maker | Unlicense; Games: CC0 |
+| [winget-pkgs](https://github.com/microsoft/winget-pkgs) | name, version, address, fingerprint, day | MIT, Copyright (c) Microsoft Corporation |
+| [Homebrew Cask](https://github.com/Homebrew/homebrew-cask) | the same | BSD-2-Clause, Copyright (c) 2013-present, Homebrew contributors |
+| [Scoop](https://github.com/ScoopInstaller): Main, Extras, Versions, Java, Nonportable, and [Games](https://github.com/Calinou/scoop-games) | the same | Unlicense; Games: CC0 |
 | Makers' own addresses | the fingerprint of a few loaders | facts that we worked out ourselves |
 | GitHub, only when you ask | the fingerprints that GitHub gives for the files of a project | facts from GitHub's public interface |
 
