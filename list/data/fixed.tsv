@@ -1,21 +1,21 @@
-# first 32 signs	latest day on which it may have come in	list	host	program
-0001dd763cc74d37e3979e016ffcd051	2022-04-25	winget	download.microsoft.com	Local Administrator Password Solution
-000643a379ad6dc0fa4385582221d24f	2021-10-02	winget	github.com	mStream Server
-0007bc501e04747958f357cf987c5933	2022-11-08	winget	qn.cache.wpscdn.cn	金山文档
-000fcf5b7d8da28c0542fe2886c5de4b	2022-12-09	winget	github.com	Hydrus Network
-0ff43bf28ad1b2d09e6f7ad0134febaf	2022-10-17	winget	github.com	Playnite
-0ff9d922cb999d1b57c8d2c9171babe5	2023-09-01	winget	github.com	Dolt
-0ffd9d5883d016550c1ec633711609f8	2023-05-23	winget	groovy.jfrog.io	Groovy 4
-10707cb92346f8992a45127f6327ac1d	2023-05-30	winget	releases.wikimedia.org	mwcli
-1077061c06ec92e5b644b2d67351d38c	2022-02-08	winget	download-installer.cdn.mozilla.net	Mozilla Firefox
-107d0461d38e44c0915738be1f2adede	2022-10-17	winget	github.com	Playnite
-2212a2aceaf7780a0003d53b380873f6	2021-09-12	winget	github.com	PeaZip
-53309896c39942614f8c9ddd5356ce2c	2023-08-30	winget	github.com	Eclipse Temurin JDK with Hotspot 17
-533a81b44dfb63d8390aad82eaddff33	2023-12-06	winget	download-cdn.jetbrains.com	JetBrains Gateway
-533f2f552d9a50d592ed53548bdc0d98	2022-10-20	winget	github.com	pnpm
-84230b5f5373675b7323bcbb685476be	2023-03-01	winget	download-installer.cdn.mozilla.net	Firefox Developer Edition
-8426d57f2af2bf07f80014bfd359e87e	2021-04-16	winget	github.com	LLVM
-9b6029ef0d8a68bea76b5bcc3f814b2a	2023-10-18	winget	github.com	Password Safe
-9b6960a8a639486e4e59c483261fdc4c	2023-08-21	winget	github.com	Nyrna
-fff049a4bac1de4eca05eef9c62f2ba2	2021-09-08	winget	github.com	Simplenote
-fff4a32a59b2d78eb2807800d30a05e0	2020-12-02	winget	secure-appldnld.apple.com	iTunes
+# 20 old files that must always be in the list. First 32 signs	latest day on which it may have come in	list	host	program. Chosen on 28 December 2026.
+0f5d4dbbe5e55b7aa31b91e5925ed901	2021-05-25	winget	7-zip.org	7-Zip
+0cff2d41a69d72de30607b8fc09da90e	2021-06-19	winget	download.videolan.org	VLC media player
+ac2a1743bbfc19268c36280b50a00336	2023-03-27	winget	github.com	Rufus
+c629b9b1d16213142d845cd78f1b0aec	2023-09-08	winget	github.com	Notepad++
+cdf76510979dace4d3f5368e2f55d428	2020-05-04	winget	github.com	Git
+f5d429b2f75e85a7fb3e8dc84613fa36	2023-06-19	winget	github.com	OBS Studio
+ca614ead325513480378f6b55a570c05	2022-11-01	winget	github.com	KeePassXC
+fb3d0466f3754752ca7fd839a09ffe53	2022-11-01	winget	www.python.org	Python 3.9
+36cc31f0ab65b745f25c7e785df9e72d	2023-09-20	winget	onboardcloud.dl.sourceforge.net	WinSCP
+02c7f9e53ffbd78f602e1386c5fe8730	2023-02-16	winget	download-installer.cdn.mozilla.net	Mozilla Firefox
+a30ca5f664c27c64f0df8ed64e85844a	2020-04-10	cask	get.videolan.org	VLC media player
+be7ee93b73e759a7e14dd5587826c470	2019-09-04	cask	iterm2.com	iTerm2
+38ac310eaa7dda470d170093da3d68d1	2019-02-17	cask	download.handbrake.fr	HandBrake
+d3e6ece0c16f323650386ed51051a2cb	2020-12-29	cask	github.com	Rectangle
+4266a9dd98e433fdafaa1a251ba576d2	2021-06-07	cask	github.com	Obsidian
+ca65539faddd27a7036a4b9dcda3b1ec	2021-08-24	scoop-Main	github.com	git
+aceb76cae3df1a28ad427040c965db97	2021-07-05	scoop-Main	nodejs.org	nodejs
+d15fb524b13621719c09b3d2eda29614	2021-04-29	scoop-Main	github.com	ffmpeg
+adcc632a25c3691f15f9834ae9049581	2021-05-10	scoop-Extras	download.videolan.org	vlc
+18807a972395410ba6423c0ffe552e95	2021-01-25	scoop-Extras	github.com	obsidian

@@ -128,7 +128,7 @@ pub fn run(log: &Log, contents: &HashMap<Oid, Manifest>) -> Vec<Rec> {
         .into_iter()
         .map(|((_, print), t)| {
             let m = read(&t.content);
-            let item = m.items[t.nth as usize].clone();
+            let mut item = m.items[t.nth as usize].clone();
             let (state, sday, gone) = match t.end {
                 None => (State::Live, 0, None),
                 Some((ci, day)) => {
@@ -137,6 +137,14 @@ pub fn run(log: &Log, contents: &HashMap<Oid, Manifest>) -> Vec<Rec> {
                     (if other { State::Replaced } else { State::Old }, day, Some(log.commits[ci].hash))
                 }
             };
+            // One file for several kinds of computer: name them all
+            let mut arch: Vec<&str> = vec![];
+            for i in m.items.iter().filter(|i| i.print == print) {
+                if !arch.contains(&i.arch.as_str()) && arch.len() < 4 {
+                    arch.push(&i.arch);
+                }
+            }
+            item.arch = arch.join(", ");
             Rec { print, state, day: t.since, sday, id: m.id.clone(), name: m.name.clone(), maker: m.maker.clone(), item, gone }
         })
         .collect();
@@ -158,6 +166,13 @@ mod tests {
         let map = contents.iter().enumerate().map(|(i, m)| ([i as u8 + 1; 20], m.clone())).collect();
         let log = Log { paths: (0..9).map(|n| n.to_string()).collect(), commits: changes.iter().enumerate().map(|(i, (day, c))| Commit { hash: [i as u8; 20], day: *day, changes: c.iter().map(|&(p, n)| (p, (n > 0).then_some([n; 20]))).collect() }).collect() };
         run(&log, &map).into_iter().map(|r| (r.print[0], r.state, r.day, r.sday, r.item.version)).collect()
+    }
+
+    #[test]
+    fn one_file_for_two_kinds_of_computer() {
+        let map = HashMap::from([([1; 20], m("a", "1", &[(1, "x64"), (1, "arm64"), (1, "x64")]))]);
+        let log = Log { paths: vec!["p".into()], commits: vec![Commit { hash: [0; 20], day: 9, changes: vec![(0, Some([1; 20]))] }] };
+        assert_eq!(run(&log, &map)[0].item.arch, "x64, arm64");
     }
 
     #[test]
