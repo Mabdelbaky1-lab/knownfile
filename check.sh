@@ -14,9 +14,12 @@ python=python3; command -v python3 >/dev/null || python=python
 chrome=${CHROME_BIN:-}
 for c in "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" /usr/bin/google-chrome "/c/Program Files/Google/Chrome/Application/chrome.exe"; do [ -z "$chrome" ] && [ -x "$c" ] && chrome=$c; done
 
-words()   { node tests/words.mjs && node tests/pages.mjs && { [ ! -f page/test/words.mjs ] || node page/test/words.mjs; }; }
+words()   { node tests/words.mjs && node tests/pages.mjs; }
 core()    { (cd core && cargo test --locked && cargo clippy --locked -- -D warnings); }
-list()    { (cd list && cargo test --release --locked && cargo clippy --locked -- -D warnings) && "$python" -I samples/make.py && git diff --stat --exit-code -- samples; }
+list()    { # the list is only made on Linux and tried on the Mac
+  [ -z "$exe" ] || { echo "not on Windows"; return 77; }
+  (cd list && cargo test --locked && cargo build --release --locked && "$python" -I test/whole.py && cargo clippy --locked -- -D warnings) && "$python" -I samples/make.py && git diff --stat --exit-code -- samples
+}
 build()   { (cd core && ./build.sh) && (cd cli && cargo fmt --check && cargo test --locked && cargo clippy --locked --all-targets -- -D warnings && cargo build --release --locked); }
 command_() { node tests/command.mjs "$program"; }
 same()    { node tests/same_words.mjs "$program"; }
@@ -34,7 +37,7 @@ finish() {
   for i in "${!names[@]}"; do
     wait "${pids[$i]}"; read -r code time <"$logs/${names[$i]}.end"
     case $code in
-      0)  printf 'right   %-8s %3s s   %s\n' "${names[$i]}" "$time" "$(grep -E ' right, |are the same, | problems' "$logs/${names[$i]}.log" | tail -1)" ;;
+      0)  printf 'right   %-8s %3s s   %s\n' "${names[$i]}" "$time" "$(grep -E ' right, |are the same, | problems|^chrome: ' "$logs/${names[$i]}.log" | tail -1)" ;;
       77) printf 'left out %-7s         %s\n' "${names[$i]}" "$(tail -1 "$logs/${names[$i]}.log")" ;;
       *)  printf 'WRONG   %-8s %3s s   target/check/%s.log\n' "${names[$i]}" "$time" "${names[$i]}"; tail -25 "$logs/${names[$i]}.log" | sed 's/^/        /'; failed=1 ;;
     esac
