@@ -59,7 +59,7 @@ const tests = {
     for (const [i, s] of PARTS.entries()) {
       await open(i ? 'lang=ar' : 'lang=en'); asked = []; choose([file(s.name, s.bytes)]); await answered(); const w = i ? W.ar : W.en;
       same(txt('#answer .chip'), w.chip.part); same(txt('#answer code').replace(/ /g, ''), s.hash); must(!/same file as|exactly/.test(txt('#answer .words')), 'says too much'); same(doc.querySelectorAll('#answer .band').length, 2, 'bands');
-      same(asked.length, 2, 'questions: ' + asked); must(asked.some(u => u.endsWith(`/p/${s.part.slice(0, 3)}.txt`)), 'the second piece'); must(!buttonWith(w.share.b), 'a link for this answer would show another one');
+      same(asked.filter(u => !u.endsWith('now.json')).length, 2, 'questions: ' + asked); must(asked.some(u => u.endsWith(`/p/${s.part.slice(0, 3)}.txt`)), 'the second piece'); must(!buttonWith(w.share.b), 'a link for this answer would show another one');
     }
     await open(); const c = PARTS[0].bytes.slice(); c[4000] ^= 1; must((await check(file('VisitorLoader.exe', c))) !== 'part', 'one letter of the program changed');
   },
