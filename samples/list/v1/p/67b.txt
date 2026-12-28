@@ -1,0 +1,9 @@
+#knownfile 1 67b 2026-12-28 8
+37b703c64e0dd87ae36808669eda5		2025-01-10		winget	Neighbour.App0	0.0	x86	example.net	Neighbour 0	Neighbour	neighbour-67b-0.0.exe	
+3829a903c9ec24e89b869d579fbb9		2025-03-12		winget	Neighbour.App2	2.0	x86	example.net	Neighbour 2	Neighbour	neighbour-67b-2.0.exe	
+4ab7f814d416c82af2ac02ac29aca		2025-05-14		winget	Neighbour.App4	4.0	x86	example.net	Neighbour 4	Neighbour	neighbour-67b-4.0.exe	
+4bdc2fb830b3a831de4bb11d09cdf		2025-06-15		winget	Neighbour.App5	5.0	x86	example.net	Neighbour 5	Neighbour	neighbour-67b-5.0.exe	
+4c7bb8eda4427c6cdf95991fa4d28		2025-02-11		winget	Neighbour.App1	1.0	x86	example.net	Neighbour 1	Neighbour	neighbour-67b-1.0.exe	
+885f3e34971b7c1bff6bca5898446		2025-04-13		winget	Neighbour.App3	3.0	x86	example.net	Neighbour 3	Neighbour	neighbour-67b-3.0.exe	
+b5cfe046aa8471cf9e28491ed426a		2026-08-08		winget	SampleMaker.Twin	7.0	x64	example.com	Twin	Sample Maker	TwinSetup-7.0.exe	
+b5cfe046aa8471cf9e28491ed426a		2026-09-09		winget	SampleMaker.Twin.Pro	7.0	x64	example.com	Twin Pro	Sample Maker	TwinSetup-7.0.exe	

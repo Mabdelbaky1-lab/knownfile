@@ -1,0 +1,2 @@
+#knownfile 1 842 2026-12-28 1
+3065b80292bf8beed8be9ca260f20		2026-11-26		winget	Avanquestpdfforge.PDFCreator-Free	6.3.1	x64	download.pdfforge.org	PDFCreator Free		PDFCreator-6_3_1-Setup.exe	
