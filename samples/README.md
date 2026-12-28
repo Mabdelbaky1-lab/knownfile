@@ -18,7 +18,7 @@ First line `#knownfile 1 n/4af 2026-12-28 118`. Then two fields: first 16 signs 
 `now.json` says in `name_signs` how many signs the pieces are divided by. It is 3 and not 2 as first planned: with 2 a piece would be over 50 KB packed.
 
 ## `now.json`
-`day`: day of the list. `earliest`: pieces older than this day are to be fetched again, not used. `whole`: SHA-256 over all pieces in the order `p/`, `n/`, `visitor.tsv`, names sorted. `sources`: newest day that each list was read.
+`day`: day of the list. `earliest`: pieces older than this day are to be fetched again, not used (two days before `day`, because a browser or a server on the way may still hold a piece of yesterday). `whole`: SHA-256 over all pieces in the order `p/`, `n/`, `visitor.tsv`, names sorted. `sources`: newest day that each list was changed.
 
 ## `visitor.tsv`
 First line as in a piece. Then: tidied file name, program, signer that Windows showed, day on which we looked, the maker's address.

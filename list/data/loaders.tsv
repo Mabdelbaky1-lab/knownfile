@@ -1,0 +1,14 @@
+# Small loaders that are in no public list. Fetched once a day on GitHub's computers, twice each, counted and deleted; never started.
+# id	kind (same: one file for everybody; visitor: made anew for each visitor, only the signer is looked at)	program	maker	file name	signer that Windows must show (for a person: first 16 signs of the SHA-256 of the name)	address	words of the address, if a page holds it
+edge	same	Microsoft Edge	Microsoft	MicrosoftEdgeSetup.exe	Microsoft Corporation	https://go.microsoft.com/fwlink/?linkid=2108834&Channel=Stable&language=en	
+teams	same	Microsoft Teams	Microsoft	MSTeamsSetup.exe	Microsoft Corporation	https://go.microsoft.com/fwlink/?linkid=2281613&clcid=0x409&culture=en-us&country=us	
+brave	same	Brave	Brave Software	BraveBrowserSetup.exe	Brave Software, Inc.	https://laptop-updates.brave.com/latest/winx64	
+spotify	same	Spotify	Spotify	SpotifySetup.exe	Spotify AB	https://download.scdn.co/SpotifySetup.exe	
+malwarebytes	same	Malwarebytes	Malwarebytes	MBSetup.exe	Malwarebytes Inc	https://downloads.malwarebytes.com/file/mb-windows	
+avast	same	Avast Free Antivirus	Gen Digital	avast_free_antivirus_setup_online.exe	Gen Digital Inc.	https://bits.avcdn.net/productfamily_ANTIVIRUS/insttype_FREE/platform_WIN/installertype_ONLINE/build_RELEASE	
+avg	same	AVG AntiVirus Free	Gen Digital	avg_antivirus_free_setup.exe	Gen Digital Inc.	https://bits.avcdn.net/productfamily_ANTIVIRUS/insttype_FREE/platform_WIN_AVG/installertype_ONLINE/build_RELEASE	
+pidgin	same	Pidgin	Pidgin	pidgin-2.14.14.exe	625744c65f4e2847	https://pidgin.im/install/	sourceforge.net pidgin .exe
+chrome	visitor	Google Chrome	Google	ChromeSetup.exe	Google LLC	https://dl.google.com/tag/s/appguid%3D%7B8A69D345-D564-463C-AFF1-A69D9E530F96%7D%26iid%3D%7B00000000-0000-0000-0000-000000000000%7D%26lang%3Den%26browser%3D5%26usagestats%3D0%26appname%3DGoogle%2520Chrome%26needsadmin%3Dprefers%26ap%3D-arch_x64-statsdef_1%26installdataindex%3Dempty/update2/installers/ChromeSetup.exe	
+firefox	visitor	Mozilla Firefox	Mozilla	Firefox Installer.exe	Mozilla Corporation	https://download.mozilla.org/?product=firefox-stub&os=win&lang=en-US	
+opera	visitor	Opera	Opera	OperaSetup.exe	Opera Norway AS	https://net.geo.opera.com/opera/stable/windows	
+dropbox	visitor	Dropbox	Dropbox	DropboxInstaller.exe	Dropbox, Inc	https://www.dropbox.com/download?plat=win	

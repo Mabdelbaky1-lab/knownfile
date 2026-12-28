@@ -125,7 +125,7 @@ def main():
         ("operasetup.exe", "Opera", "Opera Norway AS", DAY, "www.opera.com")])
     whole.update(visitor.encode())
     write(os.path.join(root, "visitor.tsv"), visitor)
-    now = {"form": 1, "day": DAY, "earliest": DAY, "name_signs": 3, "fingerprints": len({(p, l.split("\t")[0]) for p in pieces for l in pieces[p]}), "lines": lines,
+    now = {"form": 1, "day": DAY, "earliest": "2026-12-26", "name_signs": 3, "fingerprints": len({(p, l.split("\t")[0]) for p in pieces for l in pieces[p]}), "lines": lines,
            "names": sum(map(len, names.values())), "sources": {"winget": DAY, "cask": DAY, "scoop": DAY, "own": DAY}, "whole": whole.hexdigest()}
     write(os.path.join(root, "now.json"), json.dumps(now, indent=1) + "\n")
     out = "#file\tname (JSON)\tanswer on %s\tfingerprint\tremark\n" % DAY
