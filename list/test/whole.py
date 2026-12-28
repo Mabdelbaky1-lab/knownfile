@@ -124,7 +124,7 @@ def data(name, text):
 
 REPORT = "\t".join([fp("trojan"), "2026-11-22", "2026-11-26", "winget", "Pdf.Maker", "6.3.1", "x64", "example.com", "PDF Maker", "Maker", "pdf-6.3.1.exe", "https://example.com/report/1"]) + "\n"
 OWN = "\t".join([fp("loader"), "99", "2026-12-20", "2026-12-25", "loader", "Loader", "Loader Ltd", "example.com", "Loader.exe", "whole"]) + "\n"
-FIXED = "".join("\t".join([fp("crowd%d" % i), "2025-01-10", "winget", "example.com", "App%d" % i]) + "\n" for i in range(20))
+FIXED = "".join("\t".join([fp("crowd%d" % i)[:32], "2025-01-10", "winget", "example.com", "App%d" % i]) + "\n" for i in range(20))
 VISITOR = open(os.path.join(ROOT, "data", "visitor.tsv")).read()
 F = {"own": data("own.tsv", OWN), "reports": data("reports.tsv", REPORT), "visitor": data("visitor.tsv", VISITOR), "fixed": data("fixed.tsv", FIXED), "log": data("log.tsv", "")}
 
@@ -233,7 +233,7 @@ try:
     shutil.copytree(B, B2)
     edit(P, "26.06", "26.07")(B2)
     spoil("the second try gives other bytes", "twice", lambda d: None, "--twin", B2)
-    spoil("an old fingerprint is missing", "fixed", lambda d: {"fixed": data("f2.tsv", FIXED + "\t".join([fp("not there"), "2025-01-10", "winget", "example.com", "X"]) + "\n")})
+    spoil("an old fingerprint is missing", "fixed", lambda d: {"fixed": data("f2.tsv", FIXED + "\t".join([fp("not there")[:32], "2025-01-10", "winget", "example.com", "X"]) + "\n")})
     spoil("old fingerprints have other names", "say something else", lambda d: {"fixed": data("f3.tsv", FIXED.replace("\tApp", "\tOther"))})
     spoil("days made younger", "say something else", lambda d: {"fixed": data("f4.tsv", FIXED.replace("2025-01-10", "2024-01-10"))})
     spoil("no old fingerprints at all", "empty", lambda d: {"fixed": data("f5.tsv", "")})

@@ -37,10 +37,13 @@ struct Track {
 /// A break of a few days (moved to another folder, taken back and forth) does not begin a new time on the list.
 const BREAK: i64 = 3;
 
-/// Words that stand where a version number should be: another file under them is nothing special.
-fn no_version(v: &str) -> bool {
-    let v = v.to_ascii_lowercase();
-    v.is_empty() || !v.bytes().any(|b| b.is_ascii_digit())
+/// So many different files under one version number: it is a test version that is made anew every day.
+const ROLLING: usize = 4;
+
+/// Words that stand where a version number should be, and test versions: another file under them is nothing special.
+fn no_version(id: &str, v: &str) -> bool {
+    let id = id.to_ascii_lowercase();
+    !v.bytes().any(|b| b.is_ascii_digit()) || ["nightly", "insider", "canary", "twilight", "developeredition", "daily"].iter().any(|w| id.contains(w) || v.to_ascii_lowercase().contains(w))
 }
 
 fn slot(id: &str, i: &Item) -> u64 {
@@ -129,7 +132,8 @@ pub fn run(log: &Log, contents: &HashMap<Oid, Manifest>) -> Vec<Rec> {
             let (state, sday, gone) = match t.end {
                 None => (State::Live, 0, None),
                 Some((ci, day)) => {
-                    let other = !no_version(&item.version) && opened.get(&slot(&m.id, &item)).is_some_and(|v| v.iter().any(|(c, p)| *c >= ci && *p != print));
+                    let other = !no_version(&m.id, &item.version)
+                        && opened.get(&slot(&m.id, &item)).is_some_and(|v| v.iter().any(|(c, p)| *c >= ci && *p != print) && v.iter().map(|x| x.1).collect::<std::collections::HashSet<_>>().len() < ROLLING);
                     (if other { State::Replaced } else { State::Old }, day, Some(log.commits[ci].hash))
                 }
             };
@@ -174,6 +178,11 @@ mod tests {
         // gone for a day: same time on the list; gone for a month: a new one
         assert_eq!(play(&[m("a", "1", &[(1, "x64")])], &[(10, &[(0, 1)]), (14, &[(0, 0)]), (15, &[(0, 1)])])[0].2, 10);
         assert_eq!(play(&[m("a", "1", &[(1, "x64")])], &[(10, &[(0, 1)]), (14, &[(0, 0)]), (44, &[(0, 1)])])[0].2, 44);
+        // a test version that is another file every day accuses nobody, neither by its name nor by its habit
+        assert_eq!(play(&[m("Nice.App.Nightly", "1", &[(1, "x64")]), m("Nice.App.Nightly", "1", &[(2, "x64")])], &[(10, &[(0, 1)]), (14, &[(0, 2)])])[0].1, Old);
+        let daily: Vec<Manifest> = (1..5).map(|n| m("a", "1", &[(n, "x64")])).collect();
+        assert_eq!(play(&daily, &[(10, &[(0, 1)]), (11, &[(0, 2)]), (12, &[(0, 3)]), (13, &[(0, 4)])]).iter().map(|x| x.1).collect::<Vec<_>>(), [Old, Old, Old, Live]);
+        assert_eq!(play(&daily[..3], &[(10, &[(0, 1)]), (11, &[(0, 2)]), (12, &[(0, 3)])])[0].1, Replaced);
         // "latest" is no version
         assert_eq!(play(&[m("a", "latest", &[(1, "")]), m("a", "latest", &[(2, "")])], &[(10, &[(0, 1)]), (14, &[(0, 2)])])[0].1, Old);
     }

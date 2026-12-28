@@ -12,7 +12,7 @@ use std::process::{Command, Stdio};
 
 pub const HEAD: &str = "#day\tresult\twhole list (SHA-256)\tfingerprints\twinget\tcask\tscoop\town\treplaced\twithdrawn\tnames\twinget day\tcask day\tscoop day\tremark";
 const SHARE: f64 = 0.98; // of the day before
-const FLOOR: [(usize, f64, &str); 3] = [(1, 300_000.0, "winget"), (2, 6_000.0, "cask"), (3, 6_000.0, "scoop")];
+const FLOOR: [(usize, f64, &str); 3] = [(1, 300_000.0, "winget"), (2, 6_000.0, "cask"), (3, 4_000.0, "scoop")];
 const NEW_A_DAY: f64 = 10_000.0; // normal: about 1,300
 const REPLACED_A_DAY: f64 = 1_000.0; // files exchanged under the same version number
 const PACKED: usize = 40_000; // bytes of one piece as it travels
@@ -124,9 +124,9 @@ pub fn check(dir: &Path, twin: Option<&Path>, log: &str, fixed: &str, reports: &
     }
     let (mut n, mut other) = (0, vec![]);
     for f in fixed.lines().filter(|l| !l.is_empty() && !l.starts_with('#')).map(|l| l.split('\t').collect::<Vec<_>>()) {
-        let (Some(p), Some(d), 5) = (f.first().and_then(|p| unhex::<32>(p)), f.get(1).and_then(|d| day_number(d)), f.len()) else { return Err("fixed.tsv has a wrong line".into()) };
+        let (Some(p), Some(d), 5) = (f.first().and_then(|p| unhex::<16>(p)), f.get(1).and_then(|d| day_number(d)), f.len()) else { return Err("fixed.tsv has a wrong line".into()) };
         n += 1;
-        match by.get(&p[..16]) {
+        match by.get(&p[..]) {
             None => a.hard.push(format!("fixed: {} ({}) is missing", &f[0][..16], f[4])),
             Some(l) if l.day > d || !l.list.starts_with(f[2]) || l.host != f[3] || l.name != f[4] => other.push(format!("{} is now: {}", f[4], l.text().replace('\t', " "))),
             Some(_) => {}

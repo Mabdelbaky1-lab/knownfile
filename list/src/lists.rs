@@ -354,6 +354,7 @@ pub fn cask(token: &str, s: &str) -> Manifest {
             continue;
         }
         let here = stack.iter().rev().find_map(|x| *x).unwrap_or(0);
+        let shut = matches!(stack.last(), Some(None)); // inside "livecheck do" and the like, where "version" means something else
         let word = t.split(|c: char| !(c.is_alphanumeric() || c == '_')).next().unwrap_or("");
         let known = matches!(word, "version" | "sha256" | "url" | "name" | "arch") && t[word.len()..].starts_with([' ', '\t', '(']);
         let what = if known { word } else { open };
@@ -367,9 +368,13 @@ pub fn cask(token: &str, s: &str) -> Manifest {
             let arch = match word {
                 "on_arm" => "arm",
                 "on_intel" => "intel",
+                "if" if t.contains("CPU.intel?") => "intel",
+                "if" if t.contains("CPU.arm?") => "arm",
                 _ => "",
             };
-            if word.starts_with("on_") || word == "language" || word == "if" {
+            if shut {
+                stack.push(None);
+            } else if word.starts_with("on_") || word == "language" || word == "if" {
                 let p = blocks[here].clone();
                 blocks.push(Block { parent: here, arch: if arch.is_empty() { p.arch } else { arch.into() }, language: p.language, ..Default::default() });
                 stack.push(Some(blocks.len() - 1));
@@ -381,6 +386,22 @@ pub fn cask(token: &str, s: &str) -> Manifest {
         if word == "end" {
             stack.pop();
             open = "";
+            continue;
+        }
+        if shut {
+            continue;
+        }
+        if matches!(word, "else" | "elsif") && here != 0 {
+            let p = blocks[here].parent;
+            let arch = match blocks[here].arch.as_str() {
+                "intel" if blocks[p].arch.is_empty() => "arm",
+                "arm" if blocks[p].arch.is_empty() => "intel",
+                a => a,
+            };
+            let b = Block { parent: p, arch: arch.into(), language: blocks[p].language.clone(), ..Default::default() };
+            blocks.push(b);
+            stack.pop();
+            stack.push(Some(blocks.len() - 1));
             continue;
         }
         // the last word in quotes of a language block is its value
@@ -533,6 +554,14 @@ mod tests {
         let m = cask("firefox", &s);
         assert_eq!(m.items.len(), 2);
         assert_eq!((m.items[1].file.as_str(), m.items[1].part.as_str()), ("Firefox 162.0.dmg", "en-US 162.0"));
+        // the form of Firefox Nightly: "version" stands in a block that only looks for news
+        let s = format!("cask \"n\" do\n  version \"164.0a1,2026\"\n  sha256 \"{A}\"\n  url \"https://x.com/n-#{{version.csv.first}}.dmg\"\n  livecheck do\n    url \"https://x.com/no\"\n    strategy :json do |json|\n      version = json[\"LATEST\"]\n      if version\n        \"x\"\n      end\n    end\n  end\n  name \"N\"\nend");
+        let m = cask("n", &s);
+        assert_eq!((m.items[0].version.as_str(), m.items[0].file.as_str(), m.name.as_str()), ("164.0a1", "n-164.0a1.dmg", "N"));
+        // the older way to say arm and intel
+        let s = format!("cask \"o\" do\n  if Hardware::CPU.intel?\n    version \"1.0\"\n    sha256 \"{A}\"\n    url \"https://x.com/i.dmg\"\n  else\n    version \"2.0\"\n    sha256 \"{B}\"\n    url \"https://x.com/a.dmg\"\n  end\nend");
+        let m = cask("o", &s);
+        assert_eq!((m.items[0].arch.as_str(), m.items[0].version.as_str(), m.items[1].arch.as_str(), m.items[1].version.as_str(), m.items[1].file.as_str()), ("intel", "1.0", "arm", "2.0", "a.dmg"));
         assert_eq!(cask("c", "cask \"c\" do\n  version :latest\n  sha256 :no_check\n  url \"https://a.com/x.dmg\"\nend").items.len(), 0);
     }
 
