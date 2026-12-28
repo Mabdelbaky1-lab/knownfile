@@ -1,0 +1,18 @@
+[package]
+name = "knownfile-list"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+description = "Reads the public lists of program files and writes the small pieces that KnownFile looks into"
+publish = false
+
+[[bin]]
+name = "knownfile-list"
+path = "src/main.rs"
+
+[dependencies]
+knownfile-core = { path = "../core" }
+
+[profile.release]
+opt-level = 3
+debug = 1

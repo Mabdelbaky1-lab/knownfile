@@ -1,0 +1,4 @@
+# Files that were taken off a public list after a public report. A person has read the report before a line comes in here.
+# whole fingerprint	day in	day out	list	name in the list	version	kind of computer	host	program	maker	file name	address of the report
+53366338d258b8538ec1e7c673655de7ef11e73de5053d1173e217a00351ff27	2026-11-22	2026-11-26	winget	Avanquestpdfforge.PDFCreator-Free	6.3.1	x64	download.pdfforge.org	PDFCreator Free	Avanquest pdfforge	PDFCreator-6_3_1-Setup.exe	https://github.com/microsoft/winget-pkgs/issues/489061
+10740116534a16fb23a5fd373d0f043b77339319ba037f0be51bfbc29c017150	2026-09-08	2026-10-15	winget	HubDev.HubDev	1.30.0	x64	apt.hubdev.io	HubDev	HubDev	HubDev_1.30.0_Setup.exe	https://github.com/microsoft/winget-pkgs/issues/452788

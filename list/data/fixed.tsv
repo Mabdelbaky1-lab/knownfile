@@ -1,0 +1,21 @@
+# 20 old files that must always be in the list. First 32 signs	latest day on which it may have come in	list	host	program. Chosen on 28 December 2026.
+0f5d4dbbe5e55b7aa31b91e5925ed901	2021-05-25	winget	7-zip.org	7-Zip
+0cff2d41a69d72de30607b8fc09da90e	2021-06-19	winget	download.videolan.org	VLC media player
+ac2a1743bbfc19268c36280b50a00336	2023-03-27	winget	github.com	Rufus
+c629b9b1d16213142d845cd78f1b0aec	2023-09-08	winget	github.com	Notepad++
+cdf76510979dace4d3f5368e2f55d428	2020-05-04	winget	github.com	Git
+f5d429b2f75e85a7fb3e8dc84613fa36	2023-06-19	winget	github.com	OBS Studio
+ca614ead325513480378f6b55a570c05	2022-11-01	winget	github.com	KeePassXC
+fb3d0466f3754752ca7fd839a09ffe53	2022-11-01	winget	www.python.org	Python 3.9
+36cc31f0ab65b745f25c7e785df9e72d	2023-09-20	winget	onboardcloud.dl.sourceforge.net	WinSCP
+02c7f9e53ffbd78f602e1386c5fe8730	2023-02-16	winget	download-installer.cdn.mozilla.net	Mozilla Firefox
+a30ca5f664c27c64f0df8ed64e85844a	2020-04-10	cask	get.videolan.org	VLC media player
+be7ee93b73e759a7e14dd5587826c470	2019-09-04	cask	iterm2.com	iTerm2
+38ac310eaa7dda470d170093da3d68d1	2019-02-17	cask	download.handbrake.fr	HandBrake
+d3e6ece0c16f323650386ed51051a2cb	2020-12-29	cask	github.com	Rectangle
+4266a9dd98e433fdafaa1a251ba576d2	2021-06-07	cask	github.com	Obsidian
+ca65539faddd27a7036a4b9dcda3b1ec	2021-08-24	scoop-Main	github.com	git
+aceb76cae3df1a28ad427040c965db97	2021-07-05	scoop-Main	nodejs.org	nodejs
+d15fb524b13621719c09b3d2eda29614	2021-04-29	scoop-Main	github.com	ffmpeg
+adcc632a25c3691f15f9834ae9049581	2021-05-10	scoop-Extras	download.videolan.org	vlc
+18807a972395410ba6423c0ffe552e95	2021-01-25	scoop-Extras	github.com	obsidian
