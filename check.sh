@@ -32,9 +32,10 @@ start() { # name, function
   ( SECONDS=0; "$2" >"$logs/$1.log" 2>&1; code=$?; echo "$code $SECONDS" >"$logs/$1.end" ) &
   names+=("$1"); pids+=($!)
 }
-finish() {
-  local i code time
+finish() { # waits for all parts, but not for the one that is named: it takes longest and goes on beside the others
+  local i code time still=() still_pids=()
   for i in "${!names[@]}"; do
+    if [ "${names[$i]}" = "${1:-}" ]; then still=("$1"); still_pids=("${pids[$i]}"); continue; fi
     wait "${pids[$i]}"; read -r code time <"$logs/${names[$i]}.end"
     case $code in
       0)  printf 'right   %-8s %3s s   %s\n' "${names[$i]}" "$time" "$(grep -E ' right, |are the same, | problems|^chrome: ' "$logs/${names[$i]}.log" | tail -1)" ;;
@@ -42,11 +43,11 @@ finish() {
       *)  printf 'WRONG   %-8s %3s s   target/check/%s.log\n' "${names[$i]}" "$time" "${names[$i]}"; tail -25 "$logs/${names[$i]}.log" | sed 's/^/        /'; failed=1 ;;
     esac
   done
-  names=() pids=()
+  names=("${still[@]}") pids=("${still_pids[@]}")
 }
 # What does not need anything of the others runs side by side. Then what needs the program and the page.
-start words words; start core core; start list list; start build build; finish
-start command command_; start same same; start page page; finish
+start words words; start core core; start list list; start build build; finish list
+start command command_; start same same; start page page; finish list
 start browser browser; finish
 [ $failed = 0 ] && echo "Everything that ran was right." || echo "Something is wrong."
 exit $failed
