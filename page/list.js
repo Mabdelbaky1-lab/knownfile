@@ -25,7 +25,7 @@ function makeList(load) {
       if (!core) return { key: 'nocore', file: f };
       const question = { do: 'decide', name: f.name || '', size: f.size || 0, hash: f.hash, head: f.head || '', today: today(), typed, got, last: false };
       for (let i = 0; i < 9; i++) {
-        const a = core.ask(question);
+        const a = askCore(core, question);
         if (a.want) await Promise.all(a.want.map(async p => { got[p] = await text(p, false) }));
         else if (a.again) { await Promise.all(a.again.map(async p => { got[p] = await text(p, true) })); question.last = true }
         else if (a.key) return { ...a, file: f };

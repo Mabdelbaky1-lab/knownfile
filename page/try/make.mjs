@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url)), out = process.argv[2], day = process.argv[3] || '2026-12-28';
 const sha = s => createHash('sha256').update(s).digest('hex');
-const { openCore } = new Function(readFileSync(join(here, '../door.js'), 'utf8') + '\nreturn { openCore }')(), core = await openCore(['b64:' + readFileSync(join(here, '../../core/dist/plain.wasm')).toString('base64')]);
+const { openCore } = new Function(readFileSync(join(here, '../../core/door.js'), 'utf8') + '\nreturn { openCore }')(), core = await openCore(readFileSync(join(here, '../../core/dist/plain.wasm')));
 const tidy = name => core.ask({ do: 'tidy', name }).tidy;
 const rows = readFileSync(join(here, 'entries.tsv'), 'utf8').trim().split('\n').map(l => l.split('\t'));
 const p = {}, n = {}, newest = {};

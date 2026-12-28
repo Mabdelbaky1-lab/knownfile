@@ -12,8 +12,8 @@ const control = q => fetch('/control?' + q);
 
 async function open(query = 'lang=en', { width = 1280, hash = '' } = {}) {
   F.style.width = width + 'px';
-  F.src = 'about:blank'; await nap(20);
-  await new Promise(r => { F.onload = r; F.src = `/index.html?fast&${query}${hash}` });
+  const go = src => new Promise((r, no) => { F.onload = r; F.src = src; setTimeout(no, 15e3, new Error('did not load: ' + src)) });
+  await go('about:blank'); await go(`/index.html?fast&${query}${hash}`);
   win = F.contentWindow; doc = F.contentDocument; asked = []; stolen = 0;
   const real = win.fetch.bind(win);
   win.fetch = (u, o) => { asked.push(String(u)); if (String(u).startsWith('https://api.github.com/')) { if (!github) return Promise.reject(new TypeError('no net')); const a = github(String(u)); return a === null ? Promise.reject(new TypeError('no net')) : Promise.resolve(new Response(JSON.stringify(a.body ?? a), { status: a.status || 200, headers: a.headers || {} })) } return real(u, o) };
@@ -71,6 +71,10 @@ const tests = {
       press('#two'); choose([file('a.exe', 'MZ 1')]); await until(() => txt('#pairhead') === W.en.two.h2 && !$('#loom').classList.contains('busy'), 'the question for the second file'); must(txt('#pairfirst').includes('a.exe'), 'the first name'); choose([file('b.exe', 'MZ 1')]); await answered(); same(KEYS[txt('#answer .chip')], 'same');
       await open(); same(await check(file(SAMPLES[0].name, SAMPLES[0].bytes)), 'listfail');
     } finally { await control('list=on') }
+    press(buttonWith(W.en.listfail.again)); await until(() => KEYS[txt('#answer .chip')] === 'known', 'the answer after asking again');
+  },
+  async 'a damaged piece is no answer, and is fetched anew when the person asks again'() {
+    await open(); await control('cut=on'); try { same(await check(file(SAMPLES[0].name, SAMPLES[0].bytes)), 'listfail') } finally { await control('cut=off') }
     press(buttonWith(W.en.listfail.again)); await until(() => KEYS[txt('#answer .chip')] === 'known', 'the answer after asking again');
   },
   async 'without the list a disguised program is never waved through'() { await open(); await control('list=off'); try { must(['disguised', 'listfail'].includes(await check(file('paper.pdf', 'MZ x'))), 'the answer'); must(/Do not open it/.test(txt('.go')), txt('.go')) } finally { await control('list=on') } },
@@ -142,7 +146,8 @@ const tests = {
     const wrong = [];
     for (const l of ['en', 'ar']) for (const theme of ['light', 'dark']) for (const width of [320, 390, 768, 1440]) {
       await open(`lang=${l}&theme=${theme}`, { width }); const where = `${l} ${theme} ${width}`;
-      const lookAt = what => { const d = doc.documentElement; if (d.scrollWidth > width) wrong.push(`${where} ${what}: ${d.scrollWidth} wide`); for (const c of contrast()) wrong.push(`${where} ${what}: ${c}`) };
+      const lookAt = what => { const d = doc.documentElement; if (d.scrollWidth > width) wrong.push(`${where} ${what}: ${d.scrollWidth} wide`); for (const e of doc.querySelectorAll('main *,header *,footer *')) { if (!e.offsetParent || e.closest('svg,.cloth,.edge,.shot,.far,#mark')) continue; const b = e.getBoundingClientRect(); if (b.width > 1 && (b.left < -1 || b.right > width + 1)) { wrong.push(`${where} ${what}: ${e.tagName} ${e.className} sticks out`); break } }
+        for (const c of contrast()) wrong.push(`${where} ${what}: ${c}`) };
       lookAt('start');
       for (const k of width === 320 || (width === 1440 && l === 'en') ? ['known', 'fresh', 'old', 'withdrawn', 'nameclue', 'visitor', 'unknown', 'project', 'noproject', 'disguised', 'folder', 'listfail'] : ['unknown', 'withdrawn', 'folder']) { press(`[data-k=${k}]`); await nap(30); await answered(); for (const x of doc.querySelectorAll('details')) x.open = true; if (k === 'unknown') press(buttonWith(W[l].ask.g)); const s = buttonWith(W[l].share.b); if (s) s.click(); lookAt(k); press(buttonWith(W[l].again)) }
     }
@@ -162,7 +167,7 @@ const tests = {
     await control('modules=off'); try { await open(); same(await check(file(SAMPLES[0].name, SAMPLES[0].bytes)), 'nocore'); same(txt('#verdict'), W.en.nocore.h) } finally { await control('modules=on') }
   },
   async 'page and core draw the same pattern'() {
-    await open(); const core = await openCore(['/simd.wasm', '/plain.wasm']);
+    await open(); const core = await openCore(await (await fetch('/plain.wasm')).arrayBuffer());
     for (const s of SAMPLES) { const m = core.ask({ do: 'cells', hash: s.hash }).motifs, grid = Array.from({ length: 16 }, () => Array(32).fill('.')); for (const [x, y, w, k] of patternCells(s.hash, 2)) for (let i = 0; i < w; i++) grid[y][x + i] = k ? 'i' : 'o'; same(grid.map(r => r.join('')).join('|'), m[0].map((r, i) => r + m[1][i]).join('|'), s.file) }
   },
   async 'a file of 60 MB, stopped and then read to the end'() {

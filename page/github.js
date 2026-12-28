@@ -10,7 +10,7 @@ async function askApi(address) {
 }
 /** Gives the answer of the core: { key: 'project' or 'noproject', g, more } or { error, reset }. `asked` keeps what has been read, for older versions. */
 async function askProject(typed, f) {
-  const core = await CORE, at = core.ask({ do: 'repo', text: typed });
+  const core = await CORE, at = askCore(core, { do: 'repo', text: typed });
   if (!at.repo) return { error: 'notgh' };
   const [project, first] = await Promise.all([askApi(at.project), askApi(at.releases)]);
   return withFile(core, { repo: at.repo, project, releases: [first] }, f);
@@ -19,4 +19,4 @@ async function askOlder(a, f) {
   if (!/^https:\/\/api\.github\.com\/repos\//.test(a.more)) return { error: 'net' };
   return withFile(await CORE, { ...a.asked, releases: [...a.asked.releases, await askApi(a.more)] }, f);
 }
-const withFile = (core, asked, f) => ({ ...core.ask({ do: 'github', ...asked, name: f.name || '', hash: f.hash, today: today() }), file: f, asked });
+const withFile = (core, asked, f) => ({ ...askCore(core, { do: 'github', ...asked, name: f.name || '', hash: f.hash, today: today() }), file: f, asked });

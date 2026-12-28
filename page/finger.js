@@ -1,7 +1,7 @@
 // The fingerprint (SHA-256) of a file. `fingerCore` runs in a worker, so that the page stays free, and reads the file piece by piece:
 // a file of several gigabytes needs little memory. Without a worker the same function runs on the page itself.
 
-function fingerCore(post, openCore) {
+function fingerCore(post, loadCore) {
   const stopped = new Set();
   let ready, line = Promise.resolve();
 
@@ -29,7 +29,7 @@ function fingerCore(post, openCore) {
       post(hash ? { id, hash, head, ms: performance.now() - t0 } : { id, stopped: true });
     } catch (err) { post({ id, error: String(err && err.name || err) }) }
   }
-  return m => { if (m.forms) ready = openCore(m.forms); else if (m.stop) stopped.add(m.stop); else line = line.then(() => one(m)) };
+  return m => { if (m.forms) ready = loadCore(m.forms); else if (m.stop) stopped.add(m.stop); else line = line.then(() => one(m)) };
 }
 
 // FORMS is written by build.mjs: addresses for the web, everything inside for the one file. The worker is made from this text and not from
@@ -43,16 +43,16 @@ const finger = (() => {
     if (!j) return;
     if (m.at !== undefined) return j.step(m.at, m.peek);
     // Safari's engine does not let the worker of a page on the disk read a chosen file. The page itself may, so it tries once more.
-    if (m.error && worker && !j.again) { j.again = true; if (!onPage) (onPage = fingerCore(got, openCore))({ forms }); return onPage({ id: m.id, file: j.file }) }
+    if (m.error && worker && !j.again) { j.again = true; if (!onPage) (onPage = fingerCore(got, loadCore))({ forms }); return onPage({ id: m.id, file: j.file }) }
     jobs.delete(m.id); j.done(m);
   }
   function withoutWorker() {
-    worker = null; send = fingerCore(got, openCore); send({ forms });
+    worker = null; send = fingerCore(got, loadCore); send({ forms });
     for (const [id, j] of jobs) send({ id, file: j.file });
   }
   function boot() {
     try {
-      const w = worker = new Worker(URL.createObjectURL(new Blob([`${openCore};const f=(${fingerCore})(m=>postMessage(m),openCore);onmessage=e=>f(e.data)`], { type: 'text/javascript' })));
+      const w = worker = new Worker(URL.createObjectURL(new Blob([`${openCore};${loadCore};const f=(${fingerCore})(m=>postMessage(m),loadCore);onmessage=e=>f(e.data)`], { type: 'text/javascript' })));
       w.onmessage = e => got(e.data);
       w.onerror = () => { if (worker === w) withoutWorker() };
       send = m => w.postMessage(m); send({ forms });
@@ -70,4 +70,6 @@ const finger = (() => {
   };
 })();
 /** The core for the questions of the page. Null if this browser cannot run it. */
-const CORE = openCore(FORMS);
+let CORE = loadCore(FORMS);
+/** One question to the core. If it ever stops, there is no answer, and it is opened anew. */
+function askCore(core, question) { try { return core.ask(question) } catch { CORE = loadCore(FORMS); return { error: 'stopped' } } }

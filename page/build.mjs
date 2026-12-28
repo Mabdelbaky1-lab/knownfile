@@ -18,7 +18,7 @@ const REPO = /REPO = '([^']+)'/.exec(text('app.js'))[1], PUBLIC = /PUBLIC = '([^
 const AR = 'U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF';
 const FONTS = [['Kufi', 'reem-kufi-latin', '400 700', ''], ['Kufi Arabic', 'reem-kufi-arabic', '400 700', AR], ['Plex', 'IBMPlexSans-Regular-Latin1', '400', ''], ['Plex', 'IBMPlexSans-SemiBold-Latin1', '600', ''], ['Plex Arabic', 'IBMPlexSansArabic-Regular', '400', AR], ['Plex Arabic', 'IBMPlexSansArabic-SemiBold', '600', AR]];
 const css = address => text('style.css').replace('/*FONTS*/', () => FONTS.map(([name, file, weight, range]) => `@font-face{font-family:'${name}';font-weight:${weight};font-display:swap;${range && `unicode-range:${range};`}src:url(${address(file + '.woff2')}) format('woff2')}`).join('\n'));
-const PARTS = ['weave.js', 'door.js', 'finger.js', 'list.js', 'github.js', 'share.js', 'app.js'];
+const PARTS = ['weave.js', '../core/door.js', 'door.js', 'finger.js', 'list.js', 'github.js', 'share.js', 'app.js'];
 const script = (forms, small) => `'use strict';\nconst FORMS = ${JSON.stringify(forms)};\nconst SMALL = ${JSON.stringify(small).replace(/</g, '\\u003c')};\n${wordFiles}\n${PARTS.map(p => `// ---- ${p} ----\n` + text(p)).join('\n')}`;
 
 const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="#fff" d="M0 0h16v16H0z"/>${[0, 1].map(k => `<path fill="${k ? '#5b9bdc' : '#2b3a9b'}" d="${patternCells('9b697f65ecc2d9b0152f5ee96d72dde5', 1).filter(c => c[3] === k).map(([x, y, w]) => `M${x} ${y}h${w}v1h${-w}z`).join('')}"/>`).join('')}</svg>`;

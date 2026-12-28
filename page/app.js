@@ -306,7 +306,7 @@ async function read(file, i = 1, n = 1) {
 async function before(file, folder = false) {
   const core = await CORE, f = { name: file.name, size: file.size };
   if (!core) return { key: 'nocore', file: f };
-  const a = core.ask({ do: 'before', name: file.name, size: file.size || 0, folder });
+  const a = askCore(core, { do: 'before', name: file.name, size: file.size || 0, folder });
   return a.key ? { ...a, file: f } : null;
 }
 /** Reads one file and says what it is. Null if the person stopped. */
@@ -347,7 +347,7 @@ async function checkPair(files) {
 async function worth(f, core) {
   if (!f.size || /^\./.test(f.name)) return false;
   let head = ''; try { head = Array.from(new Uint8Array(await f.slice(0, 64).arrayBuffer()), b => b.toString(16).padStart(2, '0')).join('') } catch { /* then only the name counts */ }
-  return !!core.ask({ do: 'worth', name: f.name, head }).worth;
+  return !!askCore(core, { do: 'worth', name: f.name, head }).worth;
 }
 async function checkMany(files, example, list = LIST) {
   if (isBusy()) return;
@@ -432,7 +432,7 @@ async function examples() {
   for (const [f, state, on, off, name, ver] of table) {
     const h = (await finger.of(f)).hash; if (!h) return null;
     (put[`p/${h.slice(0, 3)}`] ||= []).push([h.slice(3, 32), state, on, off, 'example', 'Example', ver, '', 'example.com', name, '', f.name, state === 'withdrawn' ? 'https://example.com/report' : ''].join('\t'));
-    if (!state) { const key = core.ask({ do: 'tidy', name: f.name }).key; (put[`n/${key.slice(0, 3)}`] ||= []).push(`${key}\t${h.slice(0, 32)}`) }
+    if (!state) { const key = askCore(core, { do: 'tidy', name: f.name }).key; (put[`n/${key.slice(0, 3)}`] ||= []).push(`${key}\t${h.slice(0, 32)}`) }
   }
   for (const [k, l] of Object.entries(put)) files[k + '.txt'] = `#knownfile 1 ${k.replace('p/', '')} ${d} ${l.length}\n` + l.sort().map(x => x + '\n').join('');
   EXLIST = makeList(fromInside({ day: d, files }));
@@ -520,7 +520,7 @@ $('#toytext').oninput = toy;
 $('#fpform').onsubmit = async e => {
   e.preventDefault();
   const core = await CORE, err = $('#fperr'); if (!core) return show({ key: 'nocore', file: {} });
-  const typed = core.ask({ do: 'fingerprint', text: $('#fp').value });
+  const typed = askCore(core, { do: 'fingerprint', text: $('#fp').value });
   if (!typed.hash) { err.replaceChildren(...rich(t().fpBad, { n: typed.n ?? 0 })); return }
   err.textContent = ''; if (isBusy()) return;
   folderView = null; pair = null; busy(''); $('#busyname').textContent = t().asking; $('#busysub').textContent = '';

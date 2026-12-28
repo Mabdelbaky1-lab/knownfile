@@ -46,7 +46,7 @@ const big = createHash('sha256').update(Buffer.alloc(60 << 20, 97)).digest('hex'
 
 // ---- the server: the page as on the web, the sample list, and switches for things that go wrong ----
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', wasm: 'application/wasm', woff2: 'font/woff2', txt: 'text/plain; charset=utf-8', tsv: 'text/plain; charset=utf-8', json: 'application/json', png: 'image/png' };
-let state = { list: 'on', names: 'on', modules: 'on', day: '' }, log = [], report;
+let state = { list: 'on', names: 'on', modules: 'on', cut: 'off', day: '' }, log = [], report;
 const reported = new Promise(r => { report = r });
 const MISSING = 'da3';   // the piece that is missing on purpose, see samples/README.md
 function listFile(p) {
@@ -55,6 +55,7 @@ function listFile(p) {
   const f = join(root, 'samples/list/v1', p);
   let s = existsSync(f) ? readFileSync(f, 'utf8') : null;
   if (s === null) { const m = /^(p|n)\/([0-9a-f]{3})\.txt$/.exec(p); if (!m || p === `p/${MISSING}.txt`) return 404; s = `#knownfile 1 ${m[1] === 'n' ? 'n/' : ''}${m[2]} 2026-12-28 0\n` }
+  if (state.cut === 'on' && p !== 'now.json') return s.slice(0, -9);
   if (state.day) s = p === 'now.json' ? s.replace(/("(?:day|earliest)": ")[^"]+/g, '$1' + state.day) : s.replace(/^(#knownfile 1 \S+ )\S+/, '$1' + state.day);
   return s;
 }
@@ -66,7 +67,7 @@ const server = createServer((q, a) => {
   }
   if (u.pathname === '/result') { let b = ''; q.on('data', d => { b += d }); q.on('end', () => { send(200, ''); report(JSON.parse(b)) }); return }
   if (u.pathname === '/test/') return send(200, readFileSync(join(here, 'index.html')), TYPES.html);
-  if (u.pathname === '/test/suite.js') return send(200, ['../weave.js', '../door.js', 'suite.js'].map(f => readFileSync(join(here, f), 'utf8')).join('\n').replace('/*BIG*/', big), TYPES.js);
+  if (u.pathname === '/test/suite.js') return send(200, ['../weave.js', '../../core/door.js', 'suite.js'].map(f => readFileSync(join(here, f), 'utf8')).join('\n').replace('/*BIG*/', big), TYPES.js);
   if (u.pathname === '/test/data.json') return send(200, JSON.stringify({ samples, words: W }), TYPES.json);
   log.push(decodeURIComponent(q.url));
   if (u.pathname.startsWith('/list/v1/')) { const s = listFile(u.pathname.slice(9)); return s === null ? q.socket.destroy() : s === 404 ? send(404, 'not here') : send(200, s, TYPES.txt) }
