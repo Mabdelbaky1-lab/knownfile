@@ -97,7 +97,7 @@ is('unknown, over the network', (await asked([place['17']], env)).one.answer, 'u
 ok('and the server learns neither name nor fingerprint', seen.length <= 4 && seen.every(u => /^\/list\/(now\.json|visitor\.tsv|[pn]\/[0-9a-f]{3}\.txt)$/.test(u)));
 is('a piece is missing (404)', (await asked([place['28']], env)).one.answer, 'listfail');
 is('no server at all', (r => [r.exit, r.one.answer])(await asked([place['01']])), [2, 'listfail']);
-is('a redirect is not followed', (await asked([place['01']], { KNOWNFILE_LIST: at + 'round/' })).one.answer, 'listfail');
+seen.length = 0; is('a redirect is no answer', (await asked([place['01']], { KNOWNFILE_LIST: at + 'round/' })).one.answer, 'listfail'); ok('and is not followed', seen.length && seen.every(u => u.startsWith('/round/')));
 is('3.5 MB instead of a piece', (await asked([place['01']], { KNOWNFILE_LIST: at + 'big/' })).one.answer, 'listfail');
 is('no plain http to other hosts', (await asked([place['01']], { KNOWNFILE_LIST: 'http://example.com/list/' })).one.answer, 'listfail');
 const many = join(lab, 'many'); mkdirSync(many); for (let i = 0; i < 40; i++) writeFileSync(join(many, `t${i}.exe`), 'MZ ' + i); seen.length = 0;
@@ -111,7 +111,7 @@ github = answers(project, [release('v1.8', [asset('a.exe', 'a'.repeat(64))]), re
 is('found on GitHub', [g.exit, g.one.answer, g.one.headline, g.one.text[0]], [0, 'project', 'This is the file that the project some/tool published', 'GitHub records exactly this file in version v1.7, published on 1 December 2026.']);
 github = answers({ ...project, stargazers_count: 3 }, [release('v1.7', [asset('b.exe', mine)])]); ok('a little known project is called so', (await hub('17')).one.text.join().includes('young or little known'));
 github = answers(project, [release('v1.7', [asset('SomethingNobodyKnows-1.2.3.exe', 'b'.repeat(64)), asset('old.exe', null)])]); g = await hub('17');
-is('not found on GitHub', [g.exit, g.one.answer, g.one.text.length], [4, 'noproject', 3]);
+is('not found on GitHub', [g.exit, g.one.answer, ...g.one.text], [4, 'noproject', 'We compared it with 1 files from its newest versions (1). None is the same.', 'The project has a file with the same name, but it is another one.', '1 files there have no fingerprint at GitHub, because they are older than June 2025. We cannot compare those.']);
 github = answers(project, []); is('a project without files', (r => [r.exit, r.one.answer, r.one.github_error])(await hub('17')), [2, 'unknown', W.en.gerr.norel]);
 github = {}; is('no such project', (await hub('17')).one.github_error, W.en.gerr.none);
 github = { '/hub/repos/some/tool': { status: 403, head: { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': '1798480800' }, body: {} } }; is('too many questions', (await hub('17')).one.github_error, 'GitHub allows 60 questions an hour from one internet address. Try again after 18:00 UTC.');
