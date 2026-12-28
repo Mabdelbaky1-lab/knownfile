@@ -550,8 +550,8 @@ mod tests {
         assert_eq!(get(&v, "tool.exe"), Some(2));
         // many languages with one name: the one with the shortest name
         assert_eq!(get(&[mk(1, "Mozilla.Firefox.ar", "Fox 1.exe", 10, ""), mk(2, "Mozilla.Firefox", "Fox 1.exe", 10, "")], "fox 1.exe"), Some(2));
-        // setup.exe belongs to nobody
-        assert_eq!(get(&[mk(1, "A.A", "setup.exe", 1, ""), mk(2, "B.B", "setup.exe", 1, ""), mk(3, "C.C", "setup.exe", 1, ""), mk(4, "D.D", "setup.exe", 1, "")], "setup.exe"), None);
+        // client.exe belongs to nobody
+        assert_eq!(get(&[mk(1, "A.A", "client.exe", 1, ""), mk(2, "B.B", "client.exe", 1, ""), mk(3, "C.C", "client.exe", 1, ""), mk(4, "D.D", "client.exe", 1, "")], "client.exe"), None);
         // an old one only if there is none of today; never one that was replaced
         assert_eq!(get(&[mk(1, "A.A", "a.exe", 1, "old"), mk(2, "A.A", "a.exe", 1, "")], "a.exe"), Some(2));
         assert_eq!(get(&[mk(1, "A.A", "a.exe", 1, "old")], "a.exe"), Some(1));

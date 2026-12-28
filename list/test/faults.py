@@ -15,7 +15,7 @@ FAULTS = [  # file, what stands there, what comes instead, what it would mean
     ("lists.rs", "if shut {\n            continue;", "if false {\n            continue;", "'version' inside livecheck counts"),
     ("lists.rs", "at == column", "at >= column", "an inner 'Architecture' counts"),
     ("join.rs", "today - r.sday <= 30", "today - r.sday <= -1", "a file that one list has just replaced is called known"),
-    ("join.rs", "if families.len() > 3 {", "if false {", "setup.exe leads to somebody"),
+    ("join.rs", "if families.len() > 3 {", "if false {", "client.exe leads to somebody"),
     ("join.rs", ".min_by_key(|l| (l.day, family(l)))", ".max_by_key(|l| (l.day, family(l)))", "a stolen file name leads to the thief"),
     ("join.rs", 'l.state == "withdrawn");\n    } else if', 'l.state != "withdrawn");\n    } else if', "a report is ignored"),
     ("join.rs", "l.list != \"own-part\" && ", "", "(no test: only for size)"),
@@ -58,6 +58,8 @@ try:
     print("without a fault:", r or "green")
     bad += bool(r)
     for f, a, b, what in FAULTS:
+        if len(sys.argv) > 1 and sys.argv[1] not in what:  # only one: python3 -I list/test/faults.py WORDS
+            continue
         p = os.path.join(L, "src", f)
         s = open(p, encoding="utf-8").read()
         assert s.count(a) >= 1, (f, a)
