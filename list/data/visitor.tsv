@@ -1,7 +1,7 @@
 # file name in small letters, one * may stand for a version	program	signer that Windows showed (empty: a file for the Mac)	day on which we looked	the maker's address
-chromesetup.exe	Google Chrome	Google LLC	2026-12-30	www.google.com
-dropboxinstaller.exe	Dropbox	Dropbox, Inc	2026-12-30	www.dropbox.com
+chromesetup.exe	Google Chrome	Google LLC	2026-12-31	www.google.com
+dropboxinstaller.exe	Dropbox	Dropbox, Inc	2026-12-31	www.dropbox.com
 firefox *.dmg	Mozilla Firefox		2026-12-28	www.firefox.com
-firefox installer.exe	Mozilla Firefox	Mozilla Corporation	2026-12-30	www.firefox.com
-firefox setup *.exe	Mozilla Firefox	Mozilla Corporation	2026-12-30	www.firefox.com
-operasetup.exe	Opera	Opera Norway AS	2026-12-30	www.opera.com
+firefox installer.exe	Mozilla Firefox	Mozilla Corporation	2026-12-31	www.firefox.com
+firefox setup *.exe	Mozilla Firefox	Mozilla Corporation	2026-12-31	www.firefox.com
+operasetup.exe	Opera	Opera Norway AS	2026-12-31	www.opera.com
